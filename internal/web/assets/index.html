@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>上下文预算可视化</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>上下文预算可视化</h1>
+      <p class="subtitle">系统指令 · 历史 · 检索 · 工具结果 · 保留空间，全部按真实 Token 计数</p>
+    </div>
+    <div class="top-actions">
+      <label class="sort-control">重新排布
+        <select id="sortMode">
+          <option value="canonical">规范顺序</option>
+          <option value="status">按状态严重度</option>
+          <option value="usage">按占用率</option>
+        </select>
+      </label>
+      <button id="snapshotBtn" type="button">生成快照</button>
+      <button id="refreshBtn" type="button" class="ghost">刷新</button>
+    </div>
+  </header>
+
+  <section id="summary" class="summary" aria-live="polite"></section>
+
+  <main>
+    <section id="blocks" class="blocks" aria-live="polite"></section>
+
+    <div class="panels">
+      <section class="panel">
+        <h2>压缩前后差异（本地 mock）</h2>
+        <div id="compressLog" class="log-list"></div>
+      </section>
+      <section class="panel">
+        <h2>快照与回执</h2>
+        <div id="snapshotList" class="log-list"></div>
+      </section>
+      <section class="panel">
+        <h2>失败记录</h2>
+        <div id="failureList" class="log-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="engineMeta" class="engine-meta"></footer>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
