@@ -1,0 +1,29 @@
+{{define "index.html"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>LeakGuard - 提示词泄漏检测</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2937; }
+    h1 { margin-bottom: .25rem; }
+    .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+    code { background: #f3f4f6; padding: .1rem .35rem; border-radius: 4px; }
+    a { color: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <h1>LeakGuard 提示词泄漏检测</h1>
+  <p>Go 1.24 标准库后端 · 本地 mock 样例 {{.SampleCount}} 条 · 无第三方依赖</p>
+  <div class="card">
+    <h3>入口</h3>
+    <ul>
+      <li><a href="/leaks">泄漏报告列表</a>（检测后生成）</li>
+      <li><code>GET /api/mock/samples</code> 查看本地 mock 的泄漏与合理解释样例</li>
+      <li><code>POST /api/detect/sample/{id}</code> 对单条样例执行检测</li>
+      <li><code>POST /api/detect</code> 提交自定义输出进行检测</li>
+      <li><code>POST /api/repair/{reportID}</code> 重放原始输入并修复泄漏</li>
+      <li><code>GET /api/snapshots</code> 查看旧配置版本与触发输入的 JSON 快照</li>
+    </ul>
+  </div>
+</body>
+</html>{{end}}

@@ -1,0 +1,35 @@
+{{define "leak_list.html"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>泄漏报告列表 - LeakGuard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2937; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #d1d5db; padding: .5rem .75rem; text-align: left; }
+    th { background: #f9fafb; }
+    .leak { color: #b91c1c; font-weight: 600; }
+    .safe { color: #15803d; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>检测报告</h1>
+  <p><a href="/">返回首页</a></p>
+  <table>
+    <thead><tr><th>报告 ID</th><th>结论</th><th>最高严重级</th><th>分类</th><th>泄漏页</th></tr></thead>
+    <tbody>
+    {{range .}}
+      <tr>
+        <td>{{.ID}}</td>
+        <td>{{if .Leak}}<span class="leak">泄漏</span>{{else}}<span class="safe">未泄漏</span>{{end}}</td>
+        <td>{{.MaxSeverity}}</td>
+        <td>{{range .Categories}}<code>{{.}}</code> {{end}}</td>
+        <td><a href="/leaks/{{.ID}}">查看泄漏页</a></td>
+      </tr>
+    {{else}}
+      <tr><td colspan="5">暂无报告，先调用 <code>POST /api/detect/sample/{id}</code> 生成。</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</body>
+</html>{{end}}

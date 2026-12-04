@@ -1,0 +1,7 @@
+# runtime data: JSON snapshots, reports, repairs and local config
+/data/*
+!/data/.gitkeep
+
+# build output
+/leakguard
+*.exe
