@@ -1,0 +1,20 @@
+{
+  "policy_version": "1.0",
+  "description": "敏感字段脱敏策略：导出时原值替换为展示掩码 + 确定性哈希，哈希用于跨事件/跨调用链关联同一敏感值。",
+  "salt_env": "AUDIT_MASK_SALT",
+  "salt": "uid4-0018-local-demo-salt",
+  "hash_algorithm": "hmac-sha256",
+  "hash_prefix_len": 16,
+  "fields": [
+    { "name": "api_key", "strategy": "redact", "correlate": true },
+    { "name": "token", "strategy": "redact", "correlate": true },
+    { "name": "secret", "strategy": "redact", "correlate": true },
+    { "name": "password", "strategy": "redact", "correlate": true },
+    { "name": "email", "strategy": "partial_email", "correlate": true },
+    { "name": "phone", "strategy": "partial_phone", "correlate": true },
+    { "name": "prompt", "strategy": "redact", "correlate": true },
+    { "name": "user_input", "strategy": "redact", "correlate": true },
+    { "name": "query", "strategy": "partial_query", "correlate": true },
+    { "name": "client_ip", "strategy": "partial_ip", "correlate": true }
+  ]
+}

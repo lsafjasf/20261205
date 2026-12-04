@@ -1,0 +1,94 @@
+{{define "receipt"}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>导出回执 {{.Receipt.ExportID}} · 操作审计</title>
+  {{template "styles"}}
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🛡️ 操作审计导出 <span class="sub">Call-Chain Audit · Go 1.24 stdlib</span></div>
+    <div class="who">
+      <span>按权限回执页</span>
+      <span class="role-pill">{{.PrincipalRole}}</span>
+      <span class="muted">{{.PrincipalID}}</span>
+      <a href="/audit">审计总览</a>
+    </div>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>审计导出回执 <code>{{.Receipt.ExportID}}</code></h1>
+        <p class="muted">版本 v{{.Receipt.Version}} · 模式 {{.Receipt.Mode}} · 生成于 {{fmttime .Receipt.CreatedAt}} UTC ·
+          申请人 {{.Receipt.RequestedBy.ID}}（角色 {{.Receipt.RequestedBy.Role}}）{{if .Receipt.Note}} · 备注：{{.Receipt.Note}}{{end}}</p>
+      </div>
+      <div class="hero-badges">
+        {{if eq .Receipt.Mode "full"}}<span class="badge badge-ok">全量导出 v{{.Receipt.Version}}</span>{{else}}<span class="badge badge-info">增量版本 v{{.Receipt.Version}}</span>{{end}}
+        <span class="badge badge-muted">{{.Receipt.ChainCount}} 调用链</span>
+        <span class="badge badge-muted">{{.Receipt.EventCount}} 事件</span>
+        {{if .Bundle}}<span class="badge badge-warn">{{.Bundle.Stats.AnomalousChains}} 异常链</span>{{end}}
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>导出增量范围（JSON 留存于 manifest）</h2>
+        <table class="kv">
+          <tr><td>导出模式</td><td>{{.Receipt.Range.Mode}}</td></tr>
+          <tr><td>基准版本</td><td>{{if .Receipt.Range.BaseVersion}}v{{.Receipt.Range.BaseVersion}}（<code>{{.Receipt.Range.BaseExportID}}</code>）{{else}}全量起点（无基准）{{end}}</td></tr>
+          <tr><td>Seq 区间</td><td><code>({{.Receipt.Range.AfterSeq}}, {{.Receipt.Range.ThroughSeq}}]</code> 左开右闭</td></tr>
+          <tr><td>起始时间</td><td>{{if .Receipt.Range.AfterTS.IsZero}}-{{else}}{{fmttime .Receipt.Range.AfterTS}} UTC{{end}}</td></tr>
+          <tr><td>截止时间</td><td>{{fmttime .Receipt.Range.ThroughTS}} UTC</td></tr>
+          <tr><td>范围内事件</td><td>{{.Receipt.Range.EventCount}} 条</td></tr>
+          <tr><td>事件 ID 清单</td><td><div class="chips">{{range .Receipt.Range.EventIDs}}<span class="chip"><code>{{.}}</code></span>{{end}}</div></td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>脱敏字段与哈希关联</h2>
+        <table class="kv">
+          <tr><td>脱敏策略文件</td><td><code>{{.Receipt.Masking.PolicyFile}}</code></td></tr>
+          <tr><td>哈希算法</td><td>{{.Receipt.Masking.HashAlgorithm}}（确定性 HMAC，跨导出稳定）</td></tr>
+          <tr><td>盐值指纹</td><td><code>{{.Receipt.Masking.SaltFingerprint}}</code>（盐本身不落盘）</td></tr>
+          <tr><td>脱敏字段</td><td><div class="chips">{{range .Receipt.Masking.MaskedFieldNames}}<span class="chip">{{.}}</span>{{end}}</div></td></tr>
+          <tr><td>脱敏出现次数</td><td>{{.Receipt.Masking.MaskedOccurrences}} 处</td></tr>
+          <tr><td>哈希关联组</td><td>{{len .Receipt.Masking.CorrelationKeys}} 组</td></tr>
+          <tr><td>Bundle 校验</td><td><code>{{.Receipt.BundleSHA256}}</code></td></tr>
+          <tr><td>产物路径</td><td><code>{{.Receipt.Files.Bundle}}</code><br><code>{{.Receipt.Files.Manifest}}</code><br><code>{{.Receipt.Files.Receipt}}</code></td></tr>
+        </table>
+      </div>
+    </section>
+
+    {{if .Bundle}}
+    <section class="card">
+      <h2>异常事件关联样例（本地 mock）</h2>
+      {{if .Bundle.AnomalySamples}}
+      {{range .Bundle.AnomalySamples}}
+      <div class="sample-box" style="margin-bottom:10px">
+        <div><span class="sample-id">{{.SampleID}}</span><b>{{.Title}}</b>
+          <span class="badge {{if eq .Severity "high"}}badge-deny{{else}}badge-warn{{end}}" style="margin-left:8px">{{.Severity}}</span>
+          <span class="muted" style="margin-left:8px">trace: <code>{{.TraceID}}</code> · source: {{.Source}}</span>
+        </div>
+        <p>{{.Note}}</p>
+        <div class="linked">关联事件：{{range .LinkedEvents}}<code>{{.}}</code>{{end}}</div>
+      </div>
+      {{end}}
+      {{else}}<p class="muted">本次范围无 mock 异常样例。</p>{{end}}
+    </section>
+
+    <h2 class="section-title">按调用链汇总：模型 · 检索 · 工具 · 权限</h2>
+    {{range .Bundle.Chains}}{{template "chain_card" .}}{{end}}
+    {{else}}
+    <p class="muted">回执已生成，但 bundle 内容不可用。</p>
+    {{end}}
+
+    <footer class="footer">
+      本页是“按权限的回执”审计页：路由 <code>{{.Receipt.PageURL}}</code> 经 <code>audit:view</code> 权限校验后渲染；
+      未携带凭据返回 401，角色权限不足返回 403。<br>
+      增量范围与脱敏字段同时留存于 <code>{{.Receipt.Files.Manifest}}</code> 与 <code>export_ledger.json</code>。
+    </footer>
+  </main>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,26 @@
+{
+  "policy_version": "1.0",
+  "description": "删除请求字段白名单：只有 allowed_fields 中的字段允许被删除；event_id/seq/trace_id 等审计完整性字段与凭据字段受保护，拒绝整单且不做任何修改。",
+  "tombstone_marker": "[deleted]",
+  "allowed_fields": [
+    "payload.prompt",
+    "payload.user_input",
+    "payload.query",
+    "payload.client_ip",
+    "actor.email",
+    "actor.phone"
+  ],
+  "protected_fields": [
+    "seq",
+    "event_id",
+    "trace_id",
+    "kind",
+    "ts",
+    "status",
+    "actor.user_id",
+    "actor.role",
+    "payload.api_key",
+    "payload.token",
+    "payload.secret"
+  ]
+}

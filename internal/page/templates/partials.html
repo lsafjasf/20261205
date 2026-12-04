@@ -1,0 +1,115 @@
+{{define "styles"}}
+<style>
+:root{--bg:#0b1220;--panel:#151f33;--panel2:#1c2942;--line:#2b3a57;--txt:#e6edf7;--muted:#8fa3c0;--accent:#60a5fa;--ok:#34d399;--warn:#fbbf24;--err:#f87171;--info:#38bdf8}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#0b1220,#0e1626);color:var(--txt);line-height:1.6}
+a{color:var(--accent)}code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em;background:#0d1626;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#cfe3ff;word-break:break-all}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1px solid var(--line);background:rgba(13,22,38,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+.brand{font-weight:700;font-size:17px;letter-spacing:.5px}.brand .sub{color:var(--muted);font-weight:400;font-size:12px;margin-left:10px}
+.who{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.role-pill{background:#1e3a5f;color:#bfdbfe;border:1px solid #2c5282;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:600}
+.container{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:22px}
+.hero h1{margin:0 0 6px;font-size:26px}.hero h1 code{font-size:18px}
+.muted{color:var(--muted);font-size:13px}.hero-badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.badge-ok{background:rgba(52,211,153,.12);color:var(--ok);border-color:rgba(52,211,153,.35)}
+.badge-deny{background:rgba(248,113,113,.12);color:var(--err);border-color:rgba(248,113,113,.4)}
+.badge-err{background:rgba(248,113,113,.12);color:var(--err);border-color:rgba(248,113,113,.4)}
+.badge-warn,.badge-anom{background:rgba(251,191,36,.12);color:var(--warn);border-color:rgba(251,191,36,.4)}
+.badge-info{background:rgba(56,189,248,.12);color:var(--info);border-color:rgba(56,189,248,.4)}
+.badge-muted{background:rgba(143,163,192,.12);color:var(--muted);border-color:var(--line)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}@media(max-width:860px){.grid-2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card h2,.section-title{font-size:16px;margin:0 0 12px}.section-title{margin:26px 0 12px;font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+.kv td{padding:7px 8px;border-bottom:1px dashed var(--line);vertical-align:top}.kv td:first-child{color:var(--muted);width:150px;white-space:nowrap}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 9px;font-size:12px}
+.chain-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.chain-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.chain-head h3{margin:0;font-size:16px}.chain-meta{color:var(--muted);font-size:12px;margin-top:2px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.kind-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.kind-chip{font-size:12px;font-weight:600;border-radius:8px;padding:3px 10px;border:1px solid var(--line);background:var(--panel2)}
+.kind-model{color:#c4b5fd;border-color:#4c3f86}.kind-retrieval{color:#7dd3fc;border-color:#27566e}.kind-tool{color:#fcd34d;border-color:#7a5c1e}.kind-permission{color:#86efac;border-color:#2f6b46}
+.sample-box{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.28);border-radius:10px;padding:12px 14px;margin:10px 0}
+.sample{padding:8px 0;border-top:1px dashed rgba(251,191,36,.25)}.sample:first-of-type{border-top:none}.sample p{margin:6px 0;font-size:13px;color:#f3e2b3}
+.sample-id{font-size:11px;font-weight:700;color:var(--warn);border:1px solid rgba(251,191,36,.4);border-radius:6px;padding:1px 7px;margin-right:6px}
+.linked{font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+details{margin-top:10px}summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;padding:6px 0}
+.corr-table,.evt-table{margin-top:8px}.payload{background:#0d1626;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-height:260px;overflow:auto;font-size:12px;margin:0;white-space:pre-wrap;word-break:break-all}
+.evt-table td:nth-child(2),.evt-table td:nth-child(3){white-space:nowrap}
+.footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:28px;padding-top:16px;line-height:2}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.stat .num{font-size:26px;font-weight:700}.stat .lbl{color:var(--muted);font-size:12px}
+.navlinks{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0}.navlinks a{font-size:13px}
+</style>
+{{end}}
+
+{{define "chain_card"}}
+<section class="chain-card" id="chain-{{.TraceID}}">
+  <header class="chain-head">
+    <div>
+      <h3><code>{{.TraceID}}</code></h3>
+      <div class="chain-meta">{{fmttime .StartTS}} → {{fmttime .EndTS}} · 共 {{.EventCount}} 个事件</div>
+    </div>
+    <div class="badges">
+      {{if .HasAnomaly}}<span class="badge badge-anom">异常链</span>{{else}}<span class="badge badge-ok">正常链</span>{{end}}
+      {{range .AnomalyKinds}}<span class="badge badge-warn">{{.}}</span>{{end}}
+    </div>
+  </header>
+  <div class="kind-row">
+    {{range $kind, $count := .Kinds}}<span class="kind-chip kind-{{$kind}}">{{kindCN (printf "%s" $kind)}} ×{{$count}}</span>{{end}}
+    {{range $status, $count := .Statuses}}<span class="badge {{statusClass $status}}">{{$status}} ×{{$count}}</span>{{end}}
+  </div>
+  {{if .AnomalySamples}}
+  <div class="sample-box">
+    <strong>异常事件关联样例 · 取自本地 mock</strong>
+    {{range .AnomalySamples}}
+    <div class="sample">
+      <span class="sample-id">{{.SampleID}}</span><b>{{.Title}}</b>
+      <p>{{.Note}}</p>
+      <div class="linked">关联事件：{{range .LinkedEvents}}<code>{{.}}</code>{{end}}</div>
+    </div>
+    {{end}}
+  </div>
+  {{end}}
+  {{if .Correlations}}
+  <details open>
+    <summary>脱敏哈希关联（{{len .Correlations}} 组，原值不落页面）</summary>
+    <table class="corr-table">
+      <thead><tr><th>字段</th><th>关联哈希</th><th>展示掩码</th><th>跨事件/链出现位置</th></tr></thead>
+      <tbody>
+      {{range .Correlations}}
+      <tr>
+        <td>{{.Field}}</td>
+        <td><code>{{.Hash}}</code></td>
+        <td>{{.Display}}</td>
+        <td>{{range .Occurrences}}<div><code>{{.EventID}}</code> · {{kindCN (printf "%s" .Kind)}} · <code>{{.TraceID}}</code></div>{{end}}</td>
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </details>
+  {{end}}
+  <details>
+    <summary>事件时间线（{{.EventCount}}）</summary>
+    <table class="evt-table">
+      <thead><tr><th>#</th><th>时间(UTC)</th><th>类型</th><th>状态</th><th>耗时ms</th><th>事件ID</th><th>脱敏载荷</th></tr></thead>
+      <tbody>
+      {{range .Events}}
+      <tr>
+        <td>{{.Seq}}</td>
+        <td>{{fmttime .Timestamp}}</td>
+        <td><span class="kind-chip kind-{{.Kind}}">{{kindCN (printf "%s" .Kind)}}</span></td>
+        <td><span class="badge {{statusClass .Status}}">{{.Status}}</span></td>
+        <td>{{if .DurationMS}}{{.DurationMS}}{{else}}-{{end}}</td>
+        <td><code>{{.EventID}}</code></td>
+        <td>{{if .Payload}}<pre class="payload">{{jsonPretty .Payload}}</pre>{{else}}<span class="muted">-</span>{{end}}</td>
+      </tr>
+      {{end}}
+      </tbody>
+    </table>
+  </details>
+</section>
+{{end}}

@@ -1,0 +1,8 @@
+/audit-data/
+/bin/
+*.test
+*.out
+/.tmp/
+# Demo-generated audit artifacts are kept on disk for inspection;
+# ignore only transient scratch files inside artifacts.
+artifacts/audit/**/*.tmp

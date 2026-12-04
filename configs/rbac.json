@@ -1,0 +1,20 @@
+{
+  "policy_version": "1.0",
+  "description": "按权限控制审计页与回执接口。演示环境可用 X-Audit-Role 头直接指定角色，或使用 Bearer 令牌。",
+  "roles": {
+    "viewer": {
+      "permissions": ["audit:view"]
+    },
+    "auditor": {
+      "permissions": ["audit:view", "audit:ingest", "audit:export"]
+    },
+    "admin": {
+      "permissions": ["audit:view", "audit:ingest", "audit:export", "audit:delete", "audit:config"]
+    }
+  },
+  "tokens": {
+    "demo-token-viewer": "viewer",
+    "demo-token-auditor": "auditor",
+    "demo-token-admin": "admin"
+  }
+}

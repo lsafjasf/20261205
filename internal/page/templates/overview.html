@@ -1,0 +1,84 @@
+{{define "overview"}}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>操作审计总览 · 按权限</title>
+  {{template "styles"}}
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🛡️ 操作审计导出 <span class="sub">模型 / 检索 / 工具 / 权限 · 按调用链汇总</span></div>
+    <div class="who">
+      <span>审计页</span>
+      <span class="role-pill">{{.PrincipalRole}}</span>
+      <span class="muted">{{.PrincipalID}}</span>
+      <a href="/api/chains">API /api/chains</a>
+    </div>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>操作审计总览</h1>
+        <p class="muted">实时汇总当前事件库（已脱敏）· 渲染于 {{fmttime .GeneratedAt}} UTC ·
+          所有敏感字段以掩码 + 确定性哈希呈现，哈希用于跨事件关联。</p>
+        <div class="navlinks">
+          <a class="badge badge-info" href="/api/exports">导出回执列表</a>
+          <a class="badge badge-muted" href="/api/anomalies">异常关联 API</a>
+          <a class="badge badge-muted" href="/api/deletions">删除台账</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="stat-grid">
+      <div class="stat"><div class="num">{{.EventCount}}</div><div class="lbl">审计事件（四类）</div></div>
+      <div class="stat"><div class="num">{{len .Chains}}</div><div class="lbl">调用链</div></div>
+      <div class="stat"><div class="num">{{.AnomalousCount}}</div><div class="lbl">异常调用链</div></div>
+      <div class="stat"><div class="num">{{len .Samples}}</div><div class="lbl">本地 mock 异常样例</div></div>
+      <div class="stat"><div class="num">{{len .Deletions}}</div><div class="lbl">删除请求台账</div></div>
+    </section>
+
+    <section class="card">
+      <h2>异常事件关联样例（本地 mock）</h2>
+      {{range .Samples}}
+      <div class="sample-box" style="margin-bottom:10px">
+        <div><span class="sample-id">{{.SampleID}}</span><b>{{.Title}}</b>
+          <span class="badge {{if eq .Severity "high"}}badge-deny{{else}}badge-warn{{end}}" style="margin-left:8px">{{.Severity}}</span>
+          <span class="muted" style="margin-left:8px"><code>{{.TraceID}}</code> · {{.Source}}</span>
+        </div>
+        <p>{{.Note}}</p>
+        <div class="linked">关联事件：{{range .LinkedEvents}}<code>{{.}}</code>{{end}}</div>
+      </div>
+      {{else}}<p class="muted">暂无 mock 异常样例。</p>{{end}}
+    </section>
+
+    <h2 class="section-title">调用链汇总</h2>
+    {{range .Chains}}{{template "chain_card" .}}{{end}}
+
+    {{if .Deletions}}
+    <section class="card">
+      <h2>删除请求记录（仅允许字段可移除）</h2>
+      <table>
+        <thead><tr><th>删除单号</th><th>时间(UTC)</th><th>申请人</th><th>目标</th><th>请求字段</th><th>结果</th></tr></thead>
+        <tbody>
+        {{range .Deletions}}
+        <tr>
+          <td><code>{{.DeletionID}}</code></td>
+          <td>{{fmttime .CreatedAt}}</td>
+          <td>{{.Actor.Role}} / {{.Actor.ID}}</td>
+          <td>{{.Target.Type}}:<code>{{.Target.ID}}</code></td>
+          <td>{{range .RequestedFields}}<code>{{.}}</code> {{end}}{{if .RejectedFields}}<br><span class="badge badge-deny">拒绝: {{range .RejectedFields}}{{.}} {{end}}</span>{{end}}</td>
+          <td>{{if eq .Status "applied"}}<span class="badge badge-ok">已删除 {{.EventsAffected}} 事件</span>{{else}}<span class="badge badge-deny">已拒绝</span>{{end}}</td>
+        </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </section>
+    {{end}}
+
+    <footer class="footer">本页受 <code>audit:view</code> 权限保护；导出动作需要 <code>audit:export</code>，删除需要 <code>audit:delete</code>。</footer>
+  </main>
+</body>
+</html>
+{{end}}
