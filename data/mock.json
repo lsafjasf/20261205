@@ -1,0 +1,90 @@
+{
+  "capabilities": [
+    {
+      "id": "chat.basic",
+      "name": "基础对话",
+      "description": "通用 AI 对话，不接触业务数据",
+      "minDataLevel": "public",
+      "impactScope": ["仅当前会话上下文", "不写入任何业务系统"],
+      "expiryPolicy": "长期有效，无需续期"
+    },
+    {
+      "id": "doc.summary",
+      "name": "文档摘要",
+      "description": "对租户内部文档生成摘要",
+      "minDataLevel": "internal",
+      "impactScope": ["读取租户文档库", "摘要结果写入会话历史"],
+      "expiryPolicy": "授权后 90 天到期，需重新评审"
+    },
+    {
+      "id": "code.assist",
+      "name": "代码助手",
+      "description": "基于租户代码仓库的补全与解释",
+      "minDataLevel": "internal",
+      "impactScope": ["读取租户代码仓库", "片段可能发送至模型推理服务"],
+      "expiryPolicy": "授权后 90 天到期，需重新评审"
+    },
+    {
+      "id": "data.query",
+      "name": "数据问答",
+      "description": "用自然语言查询业务数据库",
+      "minDataLevel": "confidential",
+      "impactScope": ["只读访问业务数据库", "查询结果含机密字段", "结果写入会话历史"],
+      "expiryPolicy": "授权后 30 天到期，到期自动回收"
+    },
+    {
+      "id": "pii.access",
+      "name": "PII 数据访问",
+      "description": "允许模型处理含个人身份信息的数据集",
+      "minDataLevel": "secret",
+      "impactScope": ["访问含 PII 的数据集", "影响范围内全部终端用户", "触发合规审计上报"],
+      "expiryPolicy": "授权后 14 天到期，不可续期，须重新申请"
+    },
+    {
+      "id": "model.finetune",
+      "name": "模型微调",
+      "description": "使用租户数据微调专属模型",
+      "minDataLevel": "confidential",
+      "impactScope": ["租户数据进入训练管道", "产出模型影响全租户用户", "训练任务产生计费"],
+      "expiryPolicy": "授权后 60 天到期，到期自动回收"
+    }
+  ],
+  "baseline": {
+    "tenant-a": {
+      "viewer": [
+        { "capabilityId": "chat.basic", "maxDataLevel": "public" }
+      ],
+      "analyst": [
+        { "capabilityId": "chat.basic", "maxDataLevel": "public" },
+        { "capabilityId": "doc.summary", "maxDataLevel": "internal" }
+      ],
+      "developer": [
+        { "capabilityId": "chat.basic", "maxDataLevel": "public" },
+        { "capabilityId": "doc.summary", "maxDataLevel": "internal" },
+        { "capabilityId": "code.assist", "maxDataLevel": "internal" }
+      ],
+      "admin": [
+        { "capabilityId": "chat.basic", "maxDataLevel": "public" },
+        { "capabilityId": "doc.summary", "maxDataLevel": "internal" },
+        { "capabilityId": "code.assist", "maxDataLevel": "internal" },
+        { "capabilityId": "data.query", "maxDataLevel": "confidential" }
+      ]
+    },
+    "tenant-b": {
+      "viewer": [
+        { "capabilityId": "chat.basic", "maxDataLevel": "public" }
+      ],
+      "analyst": [
+        { "capabilityId": "chat.basic", "maxDataLevel": "public" },
+        { "capabilityId": "doc.summary", "maxDataLevel": "internal" },
+        { "capabilityId": "data.query", "maxDataLevel": "confidential" }
+      ],
+      "admin": [
+        { "capabilityId": "chat.basic", "maxDataLevel": "public" },
+        { "capabilityId": "doc.summary", "maxDataLevel": "internal" },
+        { "capabilityId": "data.query", "maxDataLevel": "confidential" },
+        { "capabilityId": "model.finetune", "maxDataLevel": "confidential" }
+      ]
+    }
+  }
+}
