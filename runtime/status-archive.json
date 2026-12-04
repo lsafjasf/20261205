@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-05T04:19:26.176667833+08:00",
+  "service": "ai-service-degradation-ladder",
+  "current": {
+    "level": 0,
+    "code": "normal",
+    "name": "正常运行",
+    "trigger": "可用性 ≥ 95%，工具、模型与生成错误率均低于降级阈值。",
+    "userImpact": "工具调用、主模型推理、完整上下文和内容生成均可用。",
+    "since": "2026-12-05T04:19:07.469791291+08:00",
+    "durationSeconds": 18,
+    "releasePct": 100
+  },
+  "targetLevel": 0,
+  "healthScore": 90.9,
+  "recovery": {
+    "active": false,
+    "nextLevel": 0,
+    "releasePct": 100,
+    "reverseOrder": true
+  },
+  "activeTasks": 3,
+  "tasks": [
+    {
+      "id": "FIN-2041",
+      "title": "季度财报对比",
+      "startedAt": "2026-12-05T04:10:07.469791291+08:00",
+      "effectiveLevel": 0,
+      "effectiveStage": "正常运行",
+      "status": "running",
+      "statusLabel": "运行中",
+      "lastMigration": "2026-12-05T04:19:07.469791291+08:00"
+    },
+    {
+      "id": "RES-8820",
+      "title": "竞品资料检索",
+      "startedAt": "2026-12-05T04:13:07.469791291+08:00",
+      "effectiveLevel": 0,
+      "effectiveStage": "正常运行",
+      "status": "running",
+      "statusLabel": "运行中",
+      "lastMigration": "2026-12-05T04:19:07.469791291+08:00"
+    },
+    {
+      "id": "SUM-3174",
+      "title": "客服纪要生成",
+      "startedAt": "2026-12-05T04:17:07.469791291+08:00",
+      "effectiveLevel": 0,
+      "effectiveStage": "正常运行",
+      "status": "running",
+      "statusLabel": "运行中",
+      "lastMigration": "2026-12-05T04:19:07.469791291+08:00"
+    }
+  ],
+  "history": []
+}

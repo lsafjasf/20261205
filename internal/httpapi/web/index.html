@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AI 服务降级控制台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b1424'/%3E%3Cpath d='M8 22V15h5v-5h6v8h5v4H8z' fill='%235eead4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="AI 服务降级控制台">
+      <span class="brand-mark" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span>
+        <strong>AI SERVICE</strong>
+        <small>DEGRADATION LADDER</small>
+      </span>
+    </a>
+    <div class="topbar-meta">
+      <span class="live-pill" id="apiState"><span class="live-dot"></span><span id="apiLabel">API 实时读取</span></span>
+      <span class="clock" id="clock">--:--:--</span>
+      <a class="text-link" href="/api/status" target="_blank" rel="noreferrer">JSON API</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <article class="panel current-panel">
+        <div class="panel-heading">
+          <span class="eyebrow">CURRENT DEGRADATION LEVEL</span>
+          <span class="level-chip" id="levelChip">L0</span>
+        </div>
+        <div class="current-main">
+          <div class="level-orbit" id="levelOrbit" aria-hidden="true">
+            <span class="orbit-core"></span>
+            <span class="orbit-pulse"></span>
+          </div>
+          <div class="current-copy">
+            <h1 id="stageName">连接中</h1>
+            <p id="stageSummary">正在读取降级状态…</p>
+          </div>
+        </div>
+        <div class="current-facts">
+          <div><span>持续时间</span><strong id="duration">--</strong></div>
+          <div><span>目标层级</span><strong id="targetLevel">--</strong></div>
+          <div><span>容量放量</span><strong id="releasePct">--</strong></div>
+        </div>
+        <div class="capacity-track" aria-label="当前容量放量">
+          <span id="capacityBar"></span>
+        </div>
+        <div class="impact-box">
+          <span class="impact-label">用户影响</span>
+          <p id="currentImpact">等待状态接口返回。</p>
+        </div>
+        <div class="actions" aria-label="故障演练控制">
+          <button class="button primary" data-action="drill">自动演练</button>
+          <button class="button" data-action="degrade">注入故障</button>
+          <button class="button" data-action="recover">启动恢复</button>
+          <button class="button quiet" data-action="pause">暂停</button>
+          <button class="button quiet danger" data-action="reset">重置</button>
+        </div>
+        <p class="action-note" id="actionNote">演练不会访问外部服务；所有指标由本地 mock 生成。</p>
+      </article>
+
+      <article class="panel telemetry-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">LIVE TELEMETRY</span>
+            <h2>故障信号</h2>
+          </div>
+          <span class="mode-chip" id="mockMode">等待采样</span>
+        </div>
+        <div class="health-row">
+          <div>
+            <span class="metric-label">综合健康分</span>
+            <strong class="health-value" id="healthScore">--</strong>
+          </div>
+          <div class="health-gauge"><span id="healthBar"></span></div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><span>可用性</span><strong id="mAvailability">--</strong><small>%</small></div>
+          <div class="metric"><span>工具错误</span><strong id="mToolError">--</strong><small>%</small></div>
+          <div class="metric"><span>工具 P95</span><strong id="mToolLatency">--</strong><small>ms</small></div>
+          <div class="metric"><span>模型错误</span><strong id="mModelError">--</strong><small>%</small></div>
+          <div class="metric"><span>上下文占用</span><strong id="mContext">--</strong><small>%</small></div>
+          <div class="metric"><span>生成错误</span><strong id="mGeneration">--</strong><small>%</small></div>
+        </div>
+        <div class="curve-head">
+          <span>本地 mock · 故障 / 恢复曲线</span>
+          <span id="curveTarget">目标 L0</span>
+        </div>
+        <svg class="curve" id="curveChart" viewBox="0 0 640 150" preserveAspectRatio="none" role="img" aria-label="健康分曲线">
+          <defs>
+            <linearGradient id="curveFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5eead4" stop-opacity=".35"></stop>
+              <stop offset="100%" stop-color="#5eead4" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <g class="curve-grid">
+            <line x1="0" y1="25" x2="640" y2="25"></line>
+            <line x1="0" y1="75" x2="640" y2="75"></line>
+            <line x1="0" y1="125" x2="640" y2="125"></line>
+          </g>
+          <path id="curveArea" d="" fill="url(#curveFill)"></path>
+          <path id="curveLine" d="" fill="none" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle id="curveDot" cx="0" cy="0" r="4" fill="#07101d" stroke="#5eead4" stroke-width="2"></circle>
+        </svg>
+        <p class="curve-caption" id="curveCaption">等待 mock 采样。</p>
+      </article>
+    </section>
+
+    <section class="panel recovery-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">REVERSE-ORDER RELEASE</span>
+          <h2>恢复通道</h2>
+        </div>
+        <span class="recovery-note" id="recoveryNote">恢复需逐级放量</span>
+      </div>
+      <div class="recovery-rail" id="recoveryRail"></div>
+      <div class="recovery-detail">
+        <span id="recoverySummary">健康窗口满足后，按逆序一次释放一级；每级容量达到 100% 才进入下一级。</span>
+        <span class="recovery-timer" id="recoveryTimer"></span>
+      </div>
+    </section>
+
+    <section class="ladder-section">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">FAULT LADDER</span>
+          <h2>五级降级阶梯</h2>
+        </div>
+        <span class="section-meta">每次最多下探一级 · 运行中任务不跳级</span>
+      </div>
+      <div class="ladder-grid" id="ladderGrid">
+        <article class="ladder-card skeleton"></article>
+        <article class="ladder-card skeleton"></article>
+        <article class="ladder-card skeleton"></article>
+        <article class="ladder-card skeleton"></article>
+        <article class="ladder-card skeleton"></article>
+      </div>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel tasks-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">RUNNING TASK GUARD</span>
+            <h2>运行中任务</h2>
+          </div>
+          <span class="section-meta" id="taskMeta">--</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>任务</th><th>实际层级</th><th>状态</th></tr></thead>
+            <tbody id="taskRows"><tr><td colspan="3" class="empty">读取中…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="guard-note">已运行任务每次最多迁移一级，不会从“停止工具”直接跳到“只读结果”。</p>
+      </article>
+
+      <article class="panel timeline-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">TRANSITION AUDIT</span>
+            <h2>最近迁移</h2>
+          </div>
+          <span class="section-meta">JSON 已归档</span>
+        </div>
+        <div class="timeline" id="timeline"><p class="empty">尚无迁移事件。</p></div>
+      </article>
+    </section>
+
+    <section class="archive-strip">
+      <div>
+        <span class="eyebrow">DURABLE RECORD</span>
+        <h3>当前层级与用户影响持续写入 JSON</h3>
+        <p id="archivePath">runtime/status-archive.json</p>
+      </div>
+      <div class="archive-actions">
+        <a class="button" href="/api/archive" target="_blank" rel="noreferrer">查看归档 JSON</a>
+        <a class="text-link" href="/api/ladder" target="_blank" rel="noreferrer">阶梯定义 API</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>AI 服务故障降级阶梯 · Go 1.24 标准库后端</span>
+    <span id="buildTag">--</span>
+  </footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
