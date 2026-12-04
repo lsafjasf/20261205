@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>可用性 · Availability</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">🛡️</span> 可靠性控制台</div>
+    <nav class="nav">
+      <a href="/budget">错误预算消耗</a>
+      <a href="/availability" class="active">可用性</a>
+    </nav>
+    <div class="spacer"></div>
+    <span class="badge"><span class="dot" id="live-dot"></span> 实时轮询 1.5s</span>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <h1>可用性与熔断 / 降级控制</h1>
+      <p>
+        连续失败触发降级（本地 Mock 兜底）或暂停新请求；恢复前必须经过冷却与
+        <strong>稳定窗口</strong>。人工覆盖可强制模式并记录<strong>到期时间</strong>，
+        到期时间持久化到 JSON 文件 <code id="override-file-label">override.json</code>。
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="state-banner">
+        <div class="state-badge state-closed" id="state-badge">加载中…</div>
+        <div class="state-meta" id="state-reason">正在读取控制器状态…</div>
+        <div style="text-align:right">
+          <div class="muted" style="font-size:12px">窗口可用性（含取消）</div>
+          <div style="font-size:30px;font-weight:800;color:var(--ok)" id="avail-value">–</div>
+        </div>
+      </div>
+      <div class="grid cards-4 section-gap">
+        <div>
+          <div class="muted" style="font-size:12.5px">连续失败</div>
+          <div style="font-size:22px;font-weight:800" id="fail-streak">0</div>
+          <div class="progress"><div class="fill-red" id="fail-progress" style="width:0%"></div></div>
+          <div class="muted" style="font-size:11.5px;margin-top:4px" id="fail-threshold">降级 3 / 暂停 5</div>
+        </div>
+        <div>
+          <div class="muted" style="font-size:12.5px">稳定窗口进度</div>
+          <div style="font-size:22px;font-weight:800"><span id="stable-count">0</span>/<span id="stable-need">2</span> 次</div>
+          <div class="progress"><div class="fill-green" id="stable-progress" style="width:0%"></div></div>
+          <div class="muted" style="font-size:11.5px;margin-top:4px" id="stable-time">等待进入半开</div>
+        </div>
+        <div>
+          <div class="muted" style="font-size:12.5px">冷却剩余</div>
+          <div style="font-size:22px;font-weight:800" id="cooldown-left">–</div>
+          <div class="progress"><div class="fill-amber" id="cooldown-progress" style="width:0%"></div></div>
+          <div class="muted" style="font-size:11.5px;margin-top:4px" id="cooldown-label">冷却 3s</div>
+        </div>
+        <div>
+          <div class="muted" style="font-size:12.5px">预算状态</div>
+          <div style="font-size:22px;font-weight:800" id="budget-state-text">–</div>
+          <div class="muted" style="font-size:11.5px;margin-top:4px" id="budget-mini">消耗 0</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid two section-gap">
+      <div class="card">
+        <h2>人工覆盖 <span class="sub">到期时间写入 JSON</span></h2>
+        <div id="override-current"></div>
+        <div class="divider"></div>
+        <form id="override-form">
+          <div class="form-grid">
+            <label class="field">
+              <span>覆盖模式</span>
+              <select name="mode" id="ov-mode">
+                <option value="pause">暂停新请求（强制开路）</option>
+                <option value="degrade">强制降级（本地兜底）</option>
+                <option value="healthy">强制恢复正常</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>有效期（到期时间）</span>
+              <select name="ttl" id="ov-ttl">
+                <option value="300">5 分钟</option>
+                <option value="900" selected>15 分钟</option>
+                <option value="1800">30 分钟</option>
+                <option value="3600">1 小时</option>
+                <option value="60">1 分钟（快速验证）</option>
+              </select>
+            </label>
+            <label class="field full">
+              <span>覆盖原因（可选，写入 JSON）</span>
+              <input name="reason" id="ov-reason" placeholder="例如：上游故障应急，暂停新请求" maxlength="200" />
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="submit">设置覆盖并记录到期时间</button>
+            <button class="btn danger" type="button" id="ov-clear">清除覆盖</button>
+            <span class="muted" style="font-size:12px;align-self:center">
+              文件：<code id="ov-file-path">override.json</code>
+            </span>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>本地 Mock 故障注入 <span class="sub">替代真实模型</span></h2>
+        <div class="form-grid">
+          <label class="field">
+            <span>Mock 模式（探针使用）</span>
+            <select id="mock-mode">
+              <option value="ok">ok · 正常</option>
+              <option value="timeout">timeout · 超时（700ms 延迟）</option>
+              <option value="schema">schema · 返回坏 Schema</option>
+              <option value="retry_flaky">retry_flaky · 前两次 503</option>
+              <option value="retry_always">retry_always · 持续 503</option>
+              <option value="slow">slow · 慢响应</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>基础延迟 ms（ok/slow）</span>
+            <input type="number" id="mock-latency" min="0" max="5000" value="10" />
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="mock-apply">应用 Mock 配置</button>
+          <button class="btn" id="probe-once">发送 1 次探针</button>
+          <button class="btn danger" id="drill-outage">🚨 连续失败演练（6 次）</button>
+          <button class="btn ok" id="drill-recover">✅ 恢复演练（等待稳定窗口）</button>
+          <button class="btn sm" id="circuit-reset">重置断路器</button>
+        </div>
+        <div id="drill-status" class="muted" style="font-size:12.5px;margin-top:10px"></div>
+      </div>
+    </section>
+
+    <section class="grid two section-gap">
+      <div class="card">
+        <h2>恢复窗口参数 <span class="sub">阈值与稳定窗口可调</span></h2>
+        <form id="circuit-form">
+          <div class="form-grid">
+            <label class="field"><span>连续失败 → 降级阈值</span>
+              <input type="number" id="cfg-degrade" min="1" max="100" value="3" /></label>
+            <label class="field"><span>连续失败 → 暂停阈值</span>
+              <input type="number" id="cfg-pause" min="1" max="100" value="5" /></label>
+            <label class="field"><span>冷却时间（秒）</span>
+              <input type="number" id="cfg-cooldown" min="0" max="300" step="0.5" value="3" /></label>
+            <label class="field"><span>稳定窗口（秒）</span>
+              <input type="number" id="cfg-stable-window" min="0" max="300" step="0.5" value="4" /></label>
+            <label class="field"><span>稳定成功次数</span>
+              <input type="number" id="cfg-stable-min" min="1" max="50" value="2" /></label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" type="submit">应用参数</button>
+            <button class="btn" type="button" id="cfg-default">恢复默认（3/5/3s/4s/2）</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>可用性处置建议</h2>
+        <div id="availability-suggestions"></div>
+      </div>
+    </section>
+
+    <section class="card section-gap">
+      <h2>最近事件</h2>
+      <div class="feed" id="avail-feed" style="max-height:300px"></div>
+    </section>
+
+    <p class="footer-note">
+      所有失败类型均在 Go 1.24 标准库中执行 · 连续失败/降级建议来自本地 Mock 与规则引擎 ·
+      人工覆盖到期时间保存于 JSON 文件
+    </p>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+  <script src="/static/availability.js"></script>
+</body>
+</html>

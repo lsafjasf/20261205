@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>错误预算消耗 · Error Budget</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">📊</span> 可靠性控制台</div>
+    <nav class="nav">
+      <a href="/budget" class="active">错误预算消耗</a>
+      <a href="/availability">可用性</a>
+    </nav>
+    <div class="spacer"></div>
+    <span class="badge"><span class="dot"></span>Go 1.24 标准库 · 本地 Mock 模型</span>
+  </header>
+
+  <main class="wrap">
+    <section class="page-head">
+      <h1>错误预算消耗（按类型拆分）</h1>
+      <p>
+        重试、超时、Schema 错误、用户取消四类事件由 Go 标准库管线真实执行
+        （<code>context</code> 超时/取消、重试退避、<code>encoding/json</code> Schema 校验），
+        模型侧为本地 Mock。下方按类型统计预算消耗并评估对可用性的影响。
+      </p>
+    </section>
+
+    <section class="grid cards-4" id="stat-cards">
+      <div class="card stat accent">
+        <div class="label">滚动窗口请求（10 分钟）</div>
+        <div class="value" id="stat-total">0</div>
+        <div class="foot" id="stat-received">含断路器拦截 0</div>
+      </div>
+      <div class="card stat good">
+        <div class="label">可用性（含用户取消）</div>
+        <div class="value" id="stat-avail">–</div>
+        <div class="foot" id="stat-avail-slo">SLO 口径（剔除取消）–</div>
+      </div>
+      <div class="card stat">
+        <div class="label">错误预算消耗</div>
+        <div class="value" id="stat-budget">0 / 0</div>
+        <div class="foot"><span class="pill healthy" id="budget-pill">健康</span>
+          <span id="burn-text" class="muted"></span></div>
+      </div>
+      <div class="card stat warn">
+        <div class="label">重试恢复 / 降级兜底</div>
+        <div class="value" id="stat-recovered">0</div>
+        <div class="foot" id="stat-degraded">降级兜底 0 次 · 拦截 0 次</div>
+      </div>
+    </section>
+
+    <section class="card section-gap">
+      <h2>预算消耗构成 <span class="sub">四类分开统计 · 占已消耗预算比例</span></h2>
+      <div class="bar-stack" id="budget-bar"></div>
+      <div class="legend" id="budget-legend"></div>
+      <div class="divider"></div>
+      <div class="btn-row">
+        <button class="btn primary" data-scenario="mixed" id="btn-mixed">▶ 运行全类型演练（14 步）</button>
+        <button class="btn" data-scenario="ok">正常请求</button>
+        <button class="btn" data-scenario="retry_flaky">重试后恢复</button>
+        <button class="btn" data-scenario="retry_exhaust">重试耗尽</button>
+        <button class="btn" data-scenario="timeout">超时</button>
+        <button class="btn" data-scenario="schema">Schema 错误</button>
+        <button class="btn" data-scenario="cancel">用户取消</button>
+        <label class="switch" style="margin-left:auto"><input type="checkbox" id="auto-refresh" checked /> 自动刷新 2s</label>
+        <button class="btn sm" id="btn-clear">清空台账</button>
+      </div>
+      <div id="drill-report" class="drill-report section-gap hidden"></div>
+    </section>
+
+    <section class="card section-gap">
+      <h2>分类明细与可用性影响</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>类型</th><th class="num">终端失败</th><th class="num">相关事件</th>
+              <th class="num">重试次数</th><th class="num">预算单位</th>
+              <th class="num">可用性影响</th><th class="num">预算占比</th><th>评估与处置</th>
+            </tr>
+          </thead>
+          <tbody id="category-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid two section-gap">
+      <div class="card">
+        <h2>可用性影响评估 <span class="sub">本地规则建议，未调用真实模型</span></h2>
+        <div id="impact-list"></div>
+        <div class="divider"></div>
+        <h2>处置建议</h2>
+        <div id="suggestion-list"></div>
+        <div class="btn-row section-gap">
+          <a class="btn primary" href="/availability">前往可用性页执行降级 / 暂停 / 人工覆盖 →</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2>实时事件流 <span class="sub">最近 15 条</span></h2>
+        <div class="feed" id="event-feed"></div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      ebudget · Go <span id="go-version">1.24+</span> 标准库实现 · 数据保存在进程内存滚动窗口 ·
+      人工覆盖到期时间持久化于 <code>override.json</code>
+    </p>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+  <script src="/static/budget.js"></script>
+</body>
+</html>

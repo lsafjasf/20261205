@@ -1,0 +1,6 @@
+/ebudget
+/bin/
+/tmp/
+*.out
+*.test
+/override.json
