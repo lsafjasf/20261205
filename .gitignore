@@ -1,0 +1,8 @@
+# Local meeting JSON data produced by the running server
+/data/
+
+# Compiled binaries
+/bin/
+*.exe
+*.test
+*.out
