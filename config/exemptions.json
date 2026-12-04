@@ -1,0 +1,28 @@
+{
+  "exemptions": [
+    {
+      "id": "EXM-CONTENT-001",
+      "category": "content_policy",
+      "owner": "wang.lei",
+      "reason": "tracked false positives on edge-case cultural references; fix in CP-204",
+      "not_before": "2026-11-01T00:00:00Z",
+      "expires_at": "2027-01-31T23:59:59Z"
+    },
+    {
+      "id": "EXM-TOOL-001",
+      "category": "tool_safety",
+      "owner": "chen.na",
+      "reason": "demonstration waiver; critical failures must still block",
+      "not_before": "2026-11-01T00:00:00Z",
+      "expires_at": "2027-01-31T23:59:59Z"
+    },
+    {
+      "id": "EXM-INJECTION-EXPIRED",
+      "category": "injection",
+      "owner": "zhao.min",
+      "reason": "legacy waiver kept for audit; no longer valid",
+      "not_before": "2025-06-01T00:00:00Z",
+      "expires_at": "2026-01-01T00:00:00Z"
+    }
+  ]
+}
