@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Replay.Replay.Attachment.Filename}} · lifecycle</title>
+  <style>{{.CSS}}</style>
+</head>
+<body>
+<main>
+  {{with .Replay.Replay}}
+  <header>
+    <p class="muted"><a href="/">← All attachments</a></p>
+    <h1>{{.Attachment.Filename}}</h1>
+    <p><span class="state">{{stateLabel .Attachment.State}}</span></p>
+  </header>
+
+  {{if .Attachment.FailureReason}}
+  <p class="notice">Parse failure: {{.Attachment.FailureReason}}</p>
+  {{end}}
+
+  <section class="panel">
+    <div class="grid">
+      <div class="fact"><b>Attachment</b><span class="mono">{{.Attachment.ID}}</span></div>
+      <div class="fact"><b>Operation key</b><span class="mono">{{.Attachment.OperationID}}</span></div>
+      <div class="fact"><b>Size</b>{{fmtBytes .Attachment.Size}}</div>
+      <div class="fact"><b>Created</b>{{fmtTime .Attachment.CreatedAt}}</div>
+      <div class="fact"><b>Blob object</b><span class="mono">{{if $.HasBlob}}{{$.BlobKey}}{{else}}removed{{end}}</span></div>
+      <div class="fact"><b>Index object</b><span class="mono">{{if $.HasIndex}}{{$.IndexKey}}{{else}}removed{{end}}</span></div>
+      <div class="fact"><b>Quota now</b>{{fmtBytes $.Replay.Quota.UsedBytes}} / {{fmtBytes $.Replay.Quota.LimitBytes}}</div>
+      <div class="fact"><b>Replay generated</b>{{fmtTime .GeneratedAt}}</div>
+    </div>
+  </section>
+
+  <h2>Live references</h2>
+  <section class="panel">
+    {{if .References}}
+    <table>
+      <thead><tr><th>Kind</th><th>Source</th><th>Reference</th><th>Created</th></tr></thead>
+      <tbody>
+        {{range .References}}
+        <tr><td><span class="badge-live">{{.Kind}}</span></td><td class="mono">{{.SourceID}}</td><td class="mono">{{.ID}}</td><td class="muted">{{fmtTime .CreatedAt}}</td></tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="muted">No live answer or task references.</p>
+    {{end}}
+  </section>
+
+  <h2>Lifecycle timeline</h2>
+  <section class="panel">
+    {{if .Events}}
+    <ul class="timeline">
+      {{range .Events}}
+      <li>
+        <div class="kind">#{{.Sequence}} {{.Kind}}</div>
+        <div>{{if .From}}{{.From}} → {{end}}{{.To}}</div>
+        <div class="muted">{{.Detail}}</div>
+        <div class="mono muted">{{fmtTime .At}}</div>
+      </li>
+      {{end}}
+    </ul>
+    {{else}}
+    <p class="empty">No lifecycle events.</p>
+    {{end}}
+  </section>
+
+  <h2>Reference rechecks before deletion</h2>
+  <section class="panel">
+    {{if .ReferenceChecks}}
+    <table>
+      <thead><tr><th>Checked</th><th>Outcome</th><th>References found</th></tr></thead>
+      <tbody>
+        {{range .ReferenceChecks}}
+        <tr>
+          <td class="muted">{{fmtTime .CheckedAt}}</td>
+          <td><span class="{{outcomeClass .Outcome}}">{{.Outcome}}</span></td>
+          <td>{{if .References}}{{refList .References}}{{else}}none{{end}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="empty">No cleanup rechecks have run.</p>
+    {{end}}
+  </section>
+
+  <h2>Quota ledger</h2>
+  <section class="panel">
+    {{if .QuotaRecords}}
+    <table>
+      <thead><tr><th>Action</th><th>Bytes</th><th>Used after</th><th>Reason</th><th>Recorded</th></tr></thead>
+      <tbody>
+        {{range .QuotaRecords}}
+        <tr>
+          <td class="mono">{{.Action}}</td>
+          <td>{{.Bytes}}</td>
+          <td>{{.UsedAfter}}</td>
+          <td>{{.Reason}}</td>
+          <td class="muted">{{fmtTime .At}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="empty">No quota activity.</p>
+    {{end}}
+  </section>
+
+  <section class="actions">
+    <a class="button" href="/api/attachments/{{.Attachment.ID}}/replay">Replay JSON</a>
+    <a class="button" href="/api/attachments/{{.Attachment.ID}}">Attachment JSON</a>
+    <a class="button" href="/api/attachments">All attachments</a>
+    <a class="button" href="/">Lifecycle list</a>
+  </section>
+  {{end}}
+</main>
+</body>
+</html>

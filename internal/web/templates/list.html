@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attachment lifecycle</title>
+  <style>{{.CSS}}</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Attachment lifecycle</h1>
+    <p class="lede">Parsing, indexing, live answer/task references, guarded cleanup, and an idempotent quota ledger.</p>
+  </header>
+
+  <section class="panel">
+    <div class="grid">
+      <div class="fact"><b>Attachments</b>{{len .Attachments}}</div>
+      <div class="fact"><b>Quota used</b>{{fmtBytes .Quota.UsedBytes}}</div>
+      <div class="fact"><b>Quota remaining</b>{{fmtBytes .Quota.RemainingBytes}}</div>
+      <div class="fact"><b>Limit</b>{{fmtBytes .Quota.LimitBytes}}</div>
+    </div>
+  </section>
+
+  <h2>Recent uploads</h2>
+  <section class="panel">
+    {{if .Attachments}}
+    <table>
+      <thead><tr><th>File</th><th>State</th><th>Size</th><th>Live references</th><th>Created</th><th>Replay</th></tr></thead>
+      <tbody>
+        {{range .Attachments}}
+        <tr>
+          <td><a href="/attachments/{{.Attachment.ID}}">{{.Attachment.Filename}}</a><br><span class="mono muted">{{.Attachment.ID}}</span></td>
+          <td><span class="state">{{stateLabel .Attachment.State}}</span></td>
+          <td>{{fmtBytes .Attachment.Size}}</td>
+          <td>{{.LiveReferences}}</td>
+          <td class="muted">{{fmtTime .Attachment.CreatedAt}}</td>
+          <td><a href="/api/attachments/{{.Attachment.ID}}/replay">JSON</a></td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p class="empty">No attachments yet. Use the API to start an upload.</p>
+    {{end}}
+  </section>
+
+  <section class="actions">
+    <a class="button" href="/api/attachments">All attachments JSON</a>
+    <a class="button" href="/api/quota">Quota ledger JSON</a>
+    <a class="button" href="/health">Health</a>
+  </section>
+</main>
+</body>
+</html>

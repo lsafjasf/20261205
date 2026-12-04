@@ -1,0 +1,23 @@
+{
+  "description": "Deterministic local parse fixtures. No network or parser service is used.",
+  "samples": [
+    {
+      "filename": "research-notes.txt",
+      "content_type": "text/plain",
+      "pages": 2,
+      "error": ""
+    },
+    {
+      "filename": "broken.pdf",
+      "content_type": "application/pdf",
+      "pages": 0,
+      "error": "mock sample: truncated PDF header"
+    },
+    {
+      "filename": "scratch.txt",
+      "content_type": "text/plain",
+      "pages": 1,
+      "error": ""
+    }
+  ]
+}
