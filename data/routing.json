@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-05T00:00:00Z",
+  "strategy": "percent_split",
+  "hold_percent": 0,
+  "stages": [
+    { "name": "canary-10", "percent": 10, "dwell_seconds": 2 },
+    { "name": "canary-25", "percent": 25, "dwell_seconds": 2 },
+    { "name": "canary-50", "percent": 50, "dwell_seconds": 2 },
+    { "name": "full-100", "percent": 100, "dwell_seconds": 0 }
+  ],
+  "ramp": {
+    "mode": "auto",
+    "phase": "idle",
+    "armed": false,
+    "stage_index": -1,
+    "traffic_percent": 0,
+    "hold_percent": 0,
+    "confirm_seconds": 2,
+    "recovered_at": null,
+    "stage_entered_at": null,
+    "history": [
+      {
+        "at": "2026-12-05T00:00:00Z",
+        "from_percent": 0,
+        "to_percent": 0,
+        "reason": "路由文件初始化：故障恢复前新请求全部走稳定基线",
+        "stage": ""
+      }
+    ]
+  },
+  "endpoints": [
+    {
+      "id": "candidate",
+      "name": "本地 Mock 模型端点（受监控，故障剧本）",
+      "base_url": "http://127.0.0.1:28081",
+      "path": "/v1/chat/completions",
+      "role": "candidate",
+      "enabled": true,
+      "weight": 1
+    },
+    {
+      "id": "stable",
+      "name": "本地 Mock 稳定基线端点",
+      "base_url": "http://127.0.0.1:28081",
+      "path": "/stable/v1/chat/completions",
+      "role": "fallback",
+      "enabled": true,
+      "weight": 1
+    }
+  ],
+  "routes": [
+    {
+      "name": "chat-completions",
+      "match_path": "/v1/chat/completions",
+      "method": "POST",
+      "strategy": "percent_split",
+      "candidate_endpoint": "candidate",
+      "fallback_endpoint": "stable"
+    }
+  ]
+}

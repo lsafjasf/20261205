@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型端点健康页 · 成功率 / TTFT / 结构错误 / 限流 / 恢复曲线</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel2: #273449; --line: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+    --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --purple: #a855f7;
+    --blue: #3b82f6; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #1e3a5f 0%, var(--bg) 55%); color: var(--text); font-size: 14px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 22px 48px; }
+  header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 18px; }
+  header.top h1 { font-size: 22px; margin: 0; letter-spacing: .5px; }
+  header.top .sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+    font-weight: 700; font-size: 14px; border: 1px solid transparent; }
+  .badge .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgba(255,255,255,.08); }
+  .badge.healthy { color: #bbf7d0; background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.4); }
+  .badge.degraded { color: #fde68a; background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.4); }
+  .badge.unhealthy { color: #fecaca; background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.45); animation: pulse 1.2s infinite; }
+  .badge.unknown { color: #cbd5e1; background: rgba(148,163,184,.14); border-color: rgba(148,163,184,.35); }
+  @keyframes pulse { 50% { opacity: .65; } }
+  .spacer { flex: 1; }
+  .updated { color: var(--muted); font-size: 12px; text-align: right; line-height: 1.6; }
+  .grid { display: grid; gap: 14px; }
+  .kpis { grid-template-columns: repeat(5, minmax(0,1fr)); margin-bottom: 14px; }
+  .card { background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)), var(--panel);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 16px 14px; }
+  .kpi .label { color: var(--muted); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+  .kpi .value { font-size: 28px; font-weight: 800; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi .value small { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .kpi .foot { color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .kpi .value.good { color: var(--green); } .kpi .value.warn { color: var(--amber); } .kpi .value.bad { color: var(--red); }
+  .main-grid { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); align-items: start; }
+  .card h2 { font-size: 15.5px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .tag { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid rgba(56,189,248,.4);
+    padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.08); }
+  .chart-box { position: relative; width: 100%; }
+  canvas#curveChart { width: 100%; height: 340px; display: block; }
+  #chartTooltip { position: absolute; pointer-events: none; background: rgba(15,23,42,.96); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.6; color: var(--text); display: none; z-index: 5;
+    white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+  .legend label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .swatch { width: 16px; height: 4px; border-radius: 2px; display: inline-block; }
+  .meta-line { color: var(--muted); font-size: 12px; margin-top: 8px; word-break: break-all; }
+  .meta-line code, .links code { color: #bae6fd; }
+  .links { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .links a { font-size: 12px; border: 1px solid var(--line); background: var(--panel2); padding: 4px 9px; border-radius: 8px; }
+  .links a:hover { border-color: var(--accent); text-decoration: none; }
+  .ramp-bar { height: 14px; border-radius: 999px; background: #0b1220; border: 1px solid var(--line); overflow: hidden; margin: 10px 0 6px; }
+  .ramp-bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #22c55e); transition: width .8s cubic-bezier(.22,1,.36,1); }
+  .ramp-num { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .phase-pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+  .step { text-align: center; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); font-size: 11.5px; color: var(--muted); }
+  .step b { display: block; font-size: 15px; color: var(--text); margin-top: 2px; }
+  .step.active { border-color: var(--green); background: rgba(34,197,94,.12); color: #bbf7d0; }
+  .step.done { border-color: rgba(34,197,94,.35); color: #86efac; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(51,65,85,.6); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; white-space: nowrap; position: sticky; top: 0; background: var(--panel); }
+  .table-scroll { max-height: 300px; overflow: auto; }
+  .kind { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .kind-ok { background: rgba(34,197,94,.16); color: #86efac; }
+  .kind-rate_limited { background: rgba(245,158,11,.18); color: #fcd34d; }
+  .kind-structural_error { background: rgba(168,85,247,.18); color: #d8b4fe; }
+  .kind-http_error { background: rgba(239,68,68,.18); color: #fca5a5; }
+  .kind-timeout { background: rgba(245,158,11,.14); color: #fbbf24; }
+  .kind-network_error { background: rgba(148,163,184,.18); color: #cbd5e1; }
+  .mono { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .detail-cell { color: var(--muted); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+  button, input[type=number] { font: inherit; }
+  button { cursor: pointer; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+    padding: 8px 14px; font-weight: 600; transition: transform .08s ease, border-color .15s, background .15s; }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: #0284c7; border-color: #0ea5e9; color: #fff; }
+  button.danger { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.5); color: #fecaca; }
+  button.good { background: rgba(34,197,94,.16); border-color: rgba(34,197,94,.5); color: #bbf7d0; }
+  input[type=number] { width: 74px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: #0b1220; color: var(--text); }
+  .two-col { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+  .endpoint-name { color: var(--text); }
+  .role-pill { font-size: 10.5px; padding: 1px 7px; border-radius: 6px; margin-left: 6px; }
+  .role-candidate { background: rgba(56,189,248,.16); color: #7dd3fc; }
+  .role-fallback { background: rgba(148,163,184,.18); color: #cbd5e1; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: #0b1220;
+    border: 1px solid var(--accent); color: var(--text); padding: 10px 18px; border-radius: 10px; opacity: 0;
+    transition: all .25s ease; pointer-events: none; z-index: 50; box-shadow: 0 12px 32px rgba(0,0,0,.5); max-width: 90vw; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .audit-ok { color: var(--green); font-weight: 700; } .audit-bad { color: var(--red); font-weight: 700; }
+  footer { margin-top: 26px; color: var(--muted); font-size: 12px; line-height: 1.8; text-align: center; }
+  @media (max-width: 1080px) { .kpis { grid-template-columns: repeat(2, 1fr); } .main-grid, .two-col { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } .steps { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>模型端点健康页 <span style="font-size:13px;color:var(--muted);font-weight:500">Go 1.24 标准库 · 本地 Mock</span></h1>
+      <div class="sub">持续评估成功率、首 Token 延迟（TTFT）、结构错误、限流与恢复时间；恢复曲线与新请求路由由 JSON 文件维护</div>
+    </div>
+    <span class="badge unknown" id="statusBadge"><span class="dot"></span><span id="statusText">初始化中</span></span>
+    <div class="spacer"></div>
+    <div class="updated">
+      <div id="updatedAt">尚未刷新</div>
+      <div id="auditLine"></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <button class="primary" id="btnProbe">立即探测一次</button>
+    <button class="danger" id="btnOutage">Mock 注入故障（429 + 结构错误）</button>
+    <button class="good" id="btnRecover">Mock 恢复健康</button>
+    <button id="btnAuto">恢复自动剧本</button>
+    <button id="btnResumeAuto">路由恢复自动放量</button>
+  </div>
+
+  <section class="grid kpis">
+    <div class="card kpi">
+      <div class="label">成功率 <span title="默认 30s 滑动窗口">ⓘ</span></div>
+      <div class="value" id="kpiSuccess">--<small>%</small></div>
+      <div class="foot" id="kpiSuccessFoot">等待采样</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">首 Token 延迟 TTFT</div>
+      <div class="value" id="kpiTTFT">--<small>ms p95</small></div>
+      <div class="foot" id="kpiTTFTFoot">p50 -- · 均值 --</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">结构错误样例</div>
+      <div class="value" id="kpiStruct">--</div>
+      <div class="foot" id="kpiStructFoot">占比 --</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">限流（HTTP 429）</div>
+      <div class="value" id="kpiRate">--</div>
+      <div class="foot" id="kpiRateFoot">占比 --</div>
+    </div>
+    <div class="card kpi">
+      <div class="label">最近恢复时间</div>
+      <div class="value" id="kpiRecover">--<small>s</small></div>
+      <div class="foot" id="kpiRecoverFoot">尚未发生恢复事件</div>
+    </div>
+  </section>
+
+  <section class="grid main-grid">
+    <div class="card">
+      <h2>健康度恢复曲线 <span class="tag" id="curvePointTag">0 点</span></h2>
+      <div class="chart-box">
+        <canvas id="curveChart"></canvas>
+        <div id="chartTooltip"></div>
+      </div>
+      <div class="legend">
+        <label><input type="checkbox" id="toggleHealth" checked> <span class="swatch" style="background:#22c55e"></span>健康度</label>
+        <label><input type="checkbox" id="toggleSR" checked> <span class="swatch" style="background:#3b82f6;background:repeating-linear-gradient(90deg,#3b82f6 0 6px,transparent 6px 10px)"></span>成功率（近 10 次）</label>
+        <span><span class="swatch" style="background:rgba(239,68,68,.35)"></span>故障窗口</span>
+        <span style="color:#fca5a5">┊ 恢复事件</span>
+      </div>
+      <div class="meta-line" id="curveMeta">曲线数据来自 <code>data/recovery_curve.json</code>（<code>GET /api/recovery-curve</code>）</div>
+      <div class="links">
+        <a href="/api/overview" target="_blank">/api/overview</a>
+        <a href="/api/metrics?window=30s" target="_blank">/api/metrics?window=30s</a>
+        <a href="/api/samples?limit=50" target="_blank">/api/samples?limit=50</a>
+        <a href="/api/recovery-curve" target="_blank">/api/recovery-curve</a>
+        <a href="/api/audit" target="_blank">/api/audit</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>新请求路由与逐步放量 <span class="tag" id="routingPhaseTag">idle</span></h2>
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <div class="ramp-num" id="rampPercent">0%</div>
+        <span class="phase-pill" id="rampMode">auto · 未武装</span>
+        <div class="spacer"></div>
+        <label style="color:var(--muted);font-size:12px">手动比例
+          <input type="number" id="manualPercent" min="0" max="100" value="0"> %
+          <button id="btnApplyPercent" style="padding:6px 10px">应用</button>
+        </label>
+      </div>
+      <div class="ramp-bar"><div id="rampBarFill"></div></div>
+      <div class="steps" id="stageSteps"></div>
+      <div class="meta-line" id="routingMeta">路由事实来源：<code>data/routing.json</code>（<code>GET /api/routing</code>）；代理入口 <code>POST /v1/chat/completions</code></div>
+      <h2 style="margin-top:16px">路由端点</h2>
+      <div id="endpointRows"></div>
+      <h2 style="margin-top:16px">最近路由决策 <a href="/api/routing/decisions?limit=20" target="_blank" style="font-size:11px">JSON</a></h2>
+      <div class="table-scroll" style="max-height:190px">
+        <table>
+          <thead><tr><th>时间</th><th>分桶</th><th>比例</th><th>选中端点</th><th>状态</th></tr></thead>
+          <tbody id="decisionRows"><tr><td colspan="5" style="color:var(--muted)">暂无新请求，可向 <code>/v1/chat/completions</code> 发 POST</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid two-col">
+    <div class="card">
+      <h2>最近探测样本 <span class="tag">原始记录可核对</span>
+        <a href="/api/samples?limit=100" target="_blank" style="margin-left:auto;font-size:12px">全部 JSON</a>
+      </h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>时间</th><th>分类</th><th>HTTP</th><th>TTFT</th><th>总延迟</th><th>说明</th></tr></thead>
+          <tbody id="sampleRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>核对与运行说明</h2>
+      <div id="auditDetail" style="font-size:12.5px;line-height:1.9;color:var(--muted)">正在加载审计结果…</div>
+      <div class="links">
+        <a href="/api/routing" target="_blank">/api/routing</a>
+        <a href="/api/routing/decisions?limit=50" target="_blank">/api/routing/decisions</a>
+        <a href="/api/mock/state" target="_blank">/api/mock/state</a>
+        <a href="/api/healthz" target="_blank">/api/healthz</a>
+      </div>
+      <div class="meta-line" style="margin-top:12px">
+        启动：<code>go run ./cmd/healthpage</code>（默认 28080/28081，剧本约 45s 走完）<br>
+        快速演示：<code>go run ./cmd/healthpage --fast</code>（约 10s 走完 故障→恢复→100% 放量）<br>
+        新请求验证：<code>curl -X POST http://127.0.0.1:28080/v1/chat/completions -d '{"model":"mock-model"}' -H 'Content-Type: application/json'</code>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    所有指标均由 <code>net/http</code>、<code>context</code>、<code>time</code> 等 Go 1.24 标准库真实探测计算；
+    限流与结构错误样例来自内置本地 mock；恢复曲线与路由状态持久化在 <code>data/*.json</code>。
+  </footer>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const state = { curve: null };
+const KIND_LABEL = { ok: "成功", rate_limited: "限流 429", structural_error: "结构错误", http_error: "HTTP 错误", timeout: "超时", network_error: "网络错误" };
+const STATUS_LABEL = { healthy: "健康", degraded: "降级", unhealthy: "故障中", unknown: "初始化" };
+const PHASE_LABEL = { auto: "自动", baseline: "健康基线", outage: "故障窗口", recovered: "已恢复", healthy: "已恢复", idle: "空闲", confirming: "健康确认中", ramping: "逐步放量中", complete: "放量完成", rolled_back: "已回退", manual: "手动" };
+
+function pct(v, d = 1) { return (Number(v || 0) * 100).toFixed(d) + "%"; }
+function clock(t) {
+  if (!t) return "—";
+  const d = new Date(t);
+  return d.toLocaleTimeString("zh-CN", { hour12: false }) + "." + String(d.getMilliseconds()).padStart(3, "0");
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+let toastTimer;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+async function api(path, opts) {
+  const resp = await fetch(path, opts);
+  let data = null;
+  try { data = await resp.json(); } catch (e) { /* 非 JSON */ }
+  if (!resp.ok) throw new Error((data && data.error) || "HTTP " + resp.status);
+  return data;
+}
+
+function renderOverview(o) {
+  const status = o.status || "unknown";
+  const badge = $("statusBadge");
+  badge.className = "badge " + status;
+  $("statusText").textContent = STATUS_LABEL[status] || status;
+  $("updatedAt").textContent = "更新于 " + new Date(o.generated_at).toLocaleTimeString("zh-CN", { hour12: false });
+  const m = (o.snapshot && o.snapshot.metrics) || {};
+  const r = (o.snapshot && o.snapshot.recent) || {};
+  const sr = m.success_rate || 0;
+  const kpiSuccess = $("kpiSuccess");
+  kpiSuccess.innerHTML = (sr * 100).toFixed(1) + '<small>%</small>';
+  kpiSuccess.className = "value " + (sr >= 0.9 ? "good" : sr >= 0.6 ? "warn" : "bad");
+  $("kpiSuccessFoot").textContent = `窗口 ${m.window || "30s"}：${m.success}/${m.samples} 成功 · 近 ${r.samples || 10} 次成功率 ${pct(r.success_rate)}`;
+  const ttftP95 = Math.round(m.ttft_p95_ms || 0);
+  $("kpiTTFT").innerHTML = ttftP95 + '<small>ms p95</small>';
+  $("kpiTTFT").className = "value " + (ttftP95 <= 300 ? "good" : ttftP95 <= 600 ? "warn" : "bad");
+  $("kpiTTFTFoot").textContent = `p50 ${Math.round(m.ttft_p50_ms || 0)}ms · 均值 ${Math.round(m.ttft_avg_ms || 0)}ms · 最大 ${Math.round(m.ttft_max_ms || 0)}ms`;
+  const st = m.structural_error || 0;
+  $("kpiStruct").textContent = st;
+  $("kpiStruct").className = "value " + (st > 0 ? "warn" : "good");
+  $("kpiStructFoot").textContent = `窗口占比 ${pct(m.structural_rate)} · 可查 /api/samples?kind=structural_error`;
+  const rl = m.rate_limited || 0;
+  $("kpiRate").textContent = rl;
+  $("kpiRate").className = "value " + (rl > 0 ? "warn" : "good");
+  $("kpiRateFoot").textContent = `窗口占比 ${pct(m.rate_limit_rate)} · 429 样例来自本地 mock`;
+  const rec = o.snapshot && o.snapshot.last_recovery;
+  if (rec) {
+    $("kpiRecover").innerHTML = Number(rec.recovery_seconds).toFixed(1) + '<small>s</small>';
+    $("kpiRecover").className = "value good";
+    $("kpiRecoverFoot").textContent = `首次失败 ${clock(rec.started_at)} → 首个成功 ${clock(rec.recovered_at)} · ${rec.failed_samples} 个失败样本`;
+  } else if (o.snapshot && o.snapshot.incident_active) {
+    $("kpiRecover").innerHTML = "进行中";
+    $("kpiRecover").className = "value bad";
+    $("kpiRecoverFoot").textContent = `事故开始于 ${clock(o.snapshot.incident_started_at)}，等待恢复`;
+  } else {
+    $("kpiRecover").innerHTML = '--<small>s</small>';
+    $("kpiRecover").className = "value";
+    $("kpiRecoverFoot").textContent = "尚未发生恢复事件（默认剧本约 6s 后注入故障）";
+  }
+  $("curvePointTag").textContent = `${o.curve_summary ? o.curve_summary.points : 0} 点 · ${o.curve_summary ? o.curve_summary.events : 0} 恢复事件`;
+  $("curveMeta").innerHTML = `曲线数据来自 <code>${esc((o.files && o.files.recovery_curve) || "data/recovery_curve.json")}</code>（<code>GET /api/recovery-curve</code>），页面图表直接绘制该文件内容`;
+  refreshAudit();
+}
+
+function renderSamples(list) {
+  const tb = $("sampleRows");
+  if (!list || !list.length) {
+    tb.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">暂无样本</td></tr>';
+    return;
+  }
+  tb.innerHTML = list.slice(0, 15).map((s) => `<tr>
+    <td class="mono">${clock(s.time)}</td>
+    <td><span class="kind kind-${s.kind}">${KIND_LABEL[s.kind] || s.kind}</span></td>
+    <td class="mono">${s.status_code || "—"}</td>
+    <td class="mono">${s.ttft_ms ? Math.round(s.ttft_ms) + " ms" : "—"}</td>
+    <td class="mono">${Math.round(s.latency_ms)} ms</td>
+    <td class="detail-cell" title="${esc(s.detail || "")}">${esc(s.detail || "")}</td>
+  </tr>`).join("");
+}
+
+function renderRouting(cfg) {
+  const ramp = cfg.ramp || {};
+  const pv = ramp.traffic_percent || 0;
+  $("rampPercent").textContent = pv + "%";
+  $("rampBarFill").style.width = pv + "%";
+  $("routingPhaseTag").textContent = PHASE_LABEL[ramp.phase] || ramp.phase || "idle";
+  $("rampMode").textContent = `${ramp.mode === "manual" ? "手动" : "自动"} · ${ramp.armed ? "已武装" : "未武装"} · ${PHASE_LABEL[ramp.phase] || ramp.phase || ""}`;
+  $("manualPercent").value = pv;
+  const stages = cfg.stages || [];
+  const idx = ramp.stage_index == null ? -1 : ramp.stage_index;
+  $("stageSteps").innerHTML = stages.map((st, i) => {
+    let cls = "step";
+    if (ramp.phase === "complete" || i < idx) cls += " done";
+    if (i === idx && ramp.phase !== "complete") cls += " active";
+    if (ramp.phase === "complete") cls = "step done";
+    return `<div class="${cls}">${esc(st.name)}<b>${st.percent}%</b><span>${st.dwell_seconds}s 驻留</span></div>`;
+  }).join("");
+  $("endpointRows").innerHTML = (cfg.endpoints || []).map((e) => `<div style="display:flex;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(51,65,85,.5)">
+    <span class="role-pill role-${e.role}">${e.role === "candidate" ? "受监控候选" : "稳定基线"}</span>
+    <div><div class="endpoint-name">${esc(e.name)}</div>
+    <div class="meta-line" style="margin:2px 0 0">${esc(e.base_url)}${esc(e.path)}${e.enabled ? "" : " · 已停用"}</div></div></div>`).join("");
+}
+
+function renderDecisions(list) {
+  const tb = $("decisionRows");
+  if (!list || !list.length) return;
+  tb.innerHTML = list.slice(0, 12).map((d) => `<tr>
+    <td class="mono">${clock(d.at)}</td>
+    <td class="mono">#${d.bucket}</td>
+    <td class="mono">${d.percent}%</td>
+    <td>${esc(d.chosen_endpoint)}${d.error ? ` <span style="color:#fca5a5">${esc(d.error)}</span>` : ""}</td>
+    <td class="mono">${d.status_code ? d.status_code + (d.upstream_ms ? ` / ${Math.round(d.upstream_ms)}ms` : "") : "—"}</td>
+  </tr>`).join("");
+}
+
+async function refreshAudit() {
+  try {
+    const a = await api("/api/audit");
+    $("auditLine").innerHTML = a.all_ok
+      ? '<span class="audit-ok">✓ 可核对查询全部通过</span>'
+      : '<span class="audit-bad">● 部分核对项待样本出现（故障注入前属正常）</span>';
+    const rows = (a.checks || []).map((c) => {
+      const extra = Object.entries(c).filter(([k]) => k !== "name" && k !== "ok")
+        .map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`).join(" ");
+      return `<div>${c.ok ? '<span class="audit-ok">✓</span>' : '<span class="audit-bad">○</span>'} ${esc(c.name)} <span style="color:var(--muted)">${esc(extra)}</span></div>`;
+    }).join("");
+    const counts = Object.entries(a.kind_counts || {})
+      .map(([k, v]) => `<span class="kind kind-${k}" style="margin:2px 6px 2px 0">${KIND_LABEL[k] || k}: ${v}</span>`).join("");
+    $("auditDetail").innerHTML = rows + `<div style="margin-top:8px">${counts}</div>`;
+  } catch (e) {
+    $("auditDetail").textContent = "审计加载失败: " + e.message;
+  }
+}
+
+async function refreshOverview() {
+  try { renderOverview(await api("/api/overview")); }
+  catch (e) { $("statusText").textContent = "连接失败"; }
+}
+async function refreshSamples() {
+  try { const d = await api("/api/samples?limit=50"); renderSamples(d.samples); } catch (e) { /* 轮询忽略 */ }
+}
+async function refreshRouting() {
+  try { renderRouting(await api("/api/routing")); } catch (e) { /* 轮询忽略 */ }
+  try { const d = await api("/api/routing/decisions?limit=20"); renderDecisions(d.decisions); } catch (e) { /* 轮询忽略 */ }
+}
+async function refreshCurve() {
+  try { state.curve = await api("/api/recovery-curve"); drawChart(); } catch (e) { /* 轮询忽略 */ }
+}
+
+const canvas = $("curveChart");
+const chartCtx = canvas.getContext("2d");
+const tooltip = $("chartTooltip");
+let chartGeom = null;
+
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function setupCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth || 800;
+  const cssH = canvas.clientHeight || 340;
+  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
+  chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w: cssW, h: cssH };
+}
+
+function drawChart() {
+  const { w, h } = setupCanvas();
+  chartCtx.clearRect(0, 0, w, h);
+  const pad = { l: 46, r: 18, t: 22, b: 32 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+  roundRectPath(chartCtx, pad.l, pad.t, pw, ph, 8);
+  chartCtx.fillStyle = "rgba(11,18,32,.55)";
+  chartCtx.fill();
+
+  chartCtx.font = "11px system-ui, sans-serif";
+  chartCtx.textBaseline = "middle";
+  for (let g = 0; g <= 4; g++) {
+    const y = pad.t + ph - (ph * g) / 4;
+    chartCtx.strokeStyle = "rgba(148,163,184,.16)";
+    chartCtx.lineWidth = 1;
+    chartCtx.beginPath();
+    chartCtx.moveTo(pad.l, y);
+    chartCtx.lineTo(pad.l + pw, y);
+    chartCtx.stroke();
+    chartCtx.fillStyle = "#94a3b8";
+    chartCtx.textAlign = "right";
+    chartCtx.fillText(String(g * 25), pad.l - 8, y);
+  }
+
+  const pts = (state.curve && state.curve.points) || [];
+  if (pts.length === 0) {
+    chartCtx.fillStyle = "#94a3b8";
+    chartCtx.textAlign = "center";
+    chartCtx.font = "13px system-ui, sans-serif";
+    chartCtx.fillText("等待曲线点… 每个评估周期写入一个点到 recovery_curve.json", pad.l + pw / 2, pad.t + ph / 2);
+    chartGeom = null;
+    return;
+  }
+
+  const t0 = Date.parse(pts[0].time);
+  const t1 = Date.parse(pts[pts.length - 1].time);
+  const span = Math.max(1000, t1 - t0);
+  const xOf = (p) => pad.l + ((Date.parse(p.time) - t0) / span) * pw;
+  const yOf = (v) => pad.t + ph - Math.max(0, Math.min(1, Number(v) || 0)) * ph;
+
+  let bandX0 = null, bandX1 = null;
+  const flushBand = () => {
+    if (bandX0 === null) return;
+    chartCtx.fillStyle = "rgba(239,68,68,.10)";
+    chartCtx.fillRect(bandX0, pad.t, Math.max(2, bandX1 - bandX0), ph);
+    chartCtx.fillStyle = "rgba(252,165,165,.9)";
+    chartCtx.textAlign = "left";
+    chartCtx.textBaseline = "top";
+    chartCtx.font = "11px system-ui, sans-serif";
+    chartCtx.fillText("故障窗口", bandX0 + 6, pad.t + 5);
+    bandX0 = null;
+  };
+  pts.forEach((p) => {
+    const x = xOf(p);
+    if (p.phase === "outage") {
+      if (bandX0 === null) bandX0 = x;
+      bandX1 = x;
+    } else {
+      flushBand();
+    }
+  });
+  flushBand();
+
+  chartCtx.fillStyle = "#94a3b8";
+  chartCtx.textAlign = "center";
+  chartCtx.textBaseline = "top";
+  chartCtx.font = "10.5px system-ui, sans-serif";
+  for (let i = 0; i <= 4; i++) {
+    const t = t0 + (span * i) / 4;
+    const x = pad.l + (pw * i) / 4;
+    chartCtx.fillText(new Date(t).toLocaleTimeString("zh-CN", { hour12: false }), x, pad.t + ph + 9);
+  }
+
+  const events = (state.curve && state.curve.recovery_events) || [];
+  events.forEach((ev) => {
+    const x = pad.l + ((Date.parse(ev.recovered_at) - t0) / span) * pw;
+    if (x < pad.l - 2 || x > pad.l + pw + 2) return;
+    chartCtx.strokeStyle = "rgba(248,113,113,.85)";
+    chartCtx.setLineDash([4, 4]);
+    chartCtx.lineWidth = 1.2;
+    chartCtx.beginPath();
+    chartCtx.moveTo(x, pad.t);
+    chartCtx.lineTo(x, pad.t + ph);
+    chartCtx.stroke();
+    chartCtx.setLineDash([]);
+    const label = "恢复 " + Number(ev.recovery_seconds).toFixed(1) + "s";
+    chartCtx.font = "bold 11px system-ui, sans-serif";
+    const tw = chartCtx.measureText(label).width + 12;
+    const lx = Math.max(pad.l, Math.min(pad.l + pw - tw, x - tw / 2));
+    roundRectPath(chartCtx, lx, pad.t + 2, tw, 18, 6);
+    chartCtx.fillStyle = "rgba(127,29,29,.92)";
+    chartCtx.fill();
+    chartCtx.fillStyle = "#fecaca";
+    chartCtx.textAlign = "center";
+    chartCtx.textBaseline = "middle";
+    chartCtx.fillText(label, lx + tw / 2, pad.t + 11);
+  });
+
+  const strokeLine = (getV, color, dash, width) => {
+    chartCtx.strokeStyle = color;
+    chartCtx.lineWidth = width;
+    chartCtx.setLineDash(dash || []);
+    chartCtx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(p);
+      const y = yOf(getV(p));
+      if (i === 0) chartCtx.moveTo(x, y);
+      else chartCtx.lineTo(x, y);
+    });
+    chartCtx.stroke();
+    chartCtx.setLineDash([]);
+  };
+
+  if ($("toggleSR").checked) strokeLine((p) => p.success_rate, "#3b82f6", [6, 4], 1.8);
+  if ($("toggleHealth").checked) {
+    chartCtx.beginPath();
+    pts.forEach((p, i) => {
+      const x = xOf(p);
+      const y = yOf(p.health);
+      if (i === 0) chartCtx.moveTo(x, y);
+      else chartCtx.lineTo(x, y);
+    });
+    const last = pts[pts.length - 1];
+    chartCtx.lineTo(xOf(last), pad.t + ph);
+    chartCtx.lineTo(xOf(pts[0]), pad.t + ph);
+    chartCtx.closePath();
+    const grad = chartCtx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+    grad.addColorStop(0, "rgba(34,197,94,.38)");
+    grad.addColorStop(1, "rgba(34,197,94,0)");
+    chartCtx.fillStyle = grad;
+    chartCtx.fill();
+    strokeLine((p) => p.health, "#22c55e", [], 2.4);
+    if (pts.length <= 160) {
+      pts.forEach((p) => {
+        chartCtx.beginPath();
+        chartCtx.arc(xOf(p), yOf(p.health), 2.4, 0, Math.PI * 2);
+        chartCtx.fillStyle = "#86efac";
+        chartCtx.fill();
+      });
+    }
+  }
+  chartGeom = { xOf, yOf, pts, rect: canvas.getBoundingClientRect() };
+}
+
+canvas.addEventListener("mousemove", (e) => {
+  if (!chartGeom || !chartGeom.pts.length) { tooltip.style.display = "none"; return; }
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  let best = null, bestDist = 1e9;
+  chartGeom.pts.forEach((p) => {
+    const d = Math.abs(chartGeom.xOf(p) - mx);
+    if (d < bestDist) { bestDist = d; best = p; }
+  });
+  if (!best || bestDist > 26) { tooltip.style.display = "none"; return; }
+  const x = chartGeom.xOf(best);
+  tooltip.innerHTML =
+    `时间 ${clock(best.time)}<br>阶段 ${PHASE_LABEL[best.phase] || best.phase || "—"}<br>` +
+    `健康度 <b>${(best.health * 100).toFixed(1)}%</b> · 成功率 ${(best.success_rate * 100).toFixed(1)}%<br>` +
+    `TTFT p95 ${Math.round(best.ttft_p95_ms || 0)}ms · 限流 ${best.window_rate_limited} · 结构错误 ${best.window_structural}<br>` +
+    `当时新请求路由比例 ${best.traffic_percent}%`;
+  tooltip.style.display = "block";
+  const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+  let tx = x + 14;
+  if (tx + tw > rect.width) tx = x - tw - 14;
+  let ty = e.clientY - rect.top - th / 2;
+  ty = Math.max(4, Math.min(rect.height - th - 4, ty));
+  tooltip.style.left = tx + "px";
+  tooltip.style.top = ty + "px";
+});
+canvas.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+window.addEventListener("resize", drawChart);
+$("toggleHealth").addEventListener("change", drawChart);
+$("toggleSR").addEventListener("change", drawChart);
+
+function refreshAll() { refreshOverview(); refreshSamples(); refreshRouting(); refreshCurve(); }
+
+$("btnProbe").addEventListener("click", async () => {
+  try {
+    const d = await api("/api/evaluate", { method: "POST" });
+    toast("已触发立即探测：" + (KIND_LABEL[d.sample.kind] || d.sample.kind));
+    refreshAll();
+  } catch (e) { toast("探测失败：" + e.message); }
+});
+$("btnOutage").addEventListener("click", async () => {
+  try {
+    await api("/api/mock/scenario", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phase: "outage" }) });
+    toast("已注入故障：接下来的探测将出现 429 限流与结构错误样例");
+    refreshAll();
+  } catch (e) { toast("场景切换失败：" + e.message); }
+});
+$("btnRecover").addEventListener("click", async () => {
+  try {
+    await api("/api/mock/scenario", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phase: "recovered" }) });
+    toast("Mock 已切回健康：监控将确认恢复并触发逐步放量");
+    refreshAll();
+  } catch (e) { toast("场景切换失败：" + e.message); }
+});
+$("btnAuto").addEventListener("click", async () => {
+  try {
+    await api("/api/mock/scenario", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phase: "auto" }) });
+    toast("Mock 已恢复自动剧本（基线 6s → 故障 20s → 恢复）");
+    refreshAll();
+  } catch (e) { toast("场景切换失败：" + e.message); }
+});
+$("btnResumeAuto").addEventListener("click", async () => {
+  try { await api("/api/routing/resume-auto", { method: "POST" }); toast("路由已恢复自动逐步放量"); refreshRouting(); }
+  catch (e) { toast("操作失败：" + e.message); }
+});
+$("btnApplyPercent").addEventListener("click", async () => {
+  const p = Math.max(0, Math.min(100, Number($("manualPercent").value) || 0));
+  try {
+    await api("/api/routing", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ traffic_percent: p, reason: "健康页手动设置新请求流量比例" }) });
+    toast(`routing.json 已更新：新请求 ${p}% 走受监控候选端点`);
+    refreshRouting();
+  } catch (e) { toast("更新路由失败：" + e.message); }
+});
+
+refreshAll();
+setInterval(refreshOverview, 1000);
+setInterval(refreshSamples, 1000);
+setInterval(refreshRouting, 2000);
+setInterval(refreshCurve, 2000);
+</script>
+</body>
+</html>

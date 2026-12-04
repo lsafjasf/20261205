@@ -1,0 +1,13 @@
+# 构建产物
+/bin/
+/healthpage
+*.test
+
+# 本地快速演示数据目录（运行时自动生成）
+/data-fast/
+
+# 编辑器/系统
+.idea/
+.vscode/
+*.swp
+.DS_Store
