@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>结果详情</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <p><a href="/">← 返回首页</a></p>
+  <h1 id="title">结果详情</h1>
+  <section class="card actions">
+    <a id="download" class="btn" href="#">下载原始 JSON</a>
+    <button id="btn-interpret">解释结果（mock 模型）</button>
+    <button id="btn-extend">新增回包（mock 模型）</button>
+    <button id="btn-new-view">创建派生视图</button>
+  </section>
+  <section class="card" id="interp-card" hidden>
+    <h2>模型解释（mock）</h2>
+    <p id="interpretation"></p>
+  </section>
+  <section class="card">
+    <h2>内容（按类型可展开）</h2>
+    <div id="content"></div>
+  </section>
+  <section class="card">
+    <h2>该结果的派生视图</h2>
+    <ul id="views"></ul>
+  </section>
+  <script src="/app.js"></script>
+  <script>initResult();</script>
+</body>
+</html>

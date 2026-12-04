@@ -1,0 +1,22 @@
+{
+  "id": "view-4f2ac32f3738",
+  "resultId": "res-9764ca19a70e",
+  "name": "错误排查",
+  "filter": {
+    "query": "retry"
+  },
+  "marks": {
+    "line-3": {
+      "flagged": true,
+      "note": "需要排查",
+      "updatedAt": "2026-12-05T01:36:51.751617581+08:00"
+    },
+    "line-5": {
+      "flagged": true,
+      "note": "视图操作",
+      "updatedAt": "2026-12-05T01:37:02.027762177+08:00"
+    }
+  },
+  "createdAt": "2026-12-05T01:36:51.73901173+08:00",
+  "updatedAt": "2026-12-05T01:37:02.032186633+08:00"
+}

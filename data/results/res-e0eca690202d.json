@@ -1,0 +1,81 @@
+{
+  "id": "res-e0eca690202d",
+  "type": "tree",
+  "title": "目录扫描树",
+  "createdAt": "2026-12-05T01:36:43.171563972+08:00",
+  "payload": {
+    "root": {
+      "name": "/",
+      "path": "/",
+      "children": [
+        {
+          "name": "etc",
+          "path": "/etc",
+          "children": [
+            {
+              "name": "hosts",
+              "path": "/etc/hosts",
+              "size": 220
+            },
+            {
+              "name": "resolv.conf",
+              "path": "/etc/resolv.conf",
+              "size": 92
+            },
+            {
+              "name": "nginx",
+              "path": "/etc/nginx",
+              "children": [
+                {
+                  "name": "nginx.conf",
+                  "path": "/etc/nginx/nginx.conf",
+                  "size": 2048
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "var",
+          "path": "/var",
+          "children": [
+            {
+              "name": "log",
+              "path": "/var/log",
+              "children": [
+                {
+                  "name": "syslog",
+                  "path": "/var/log/syslog",
+                  "size": 102400
+                },
+                {
+                  "name": "auth.log",
+                  "path": "/var/log/auth.log",
+                  "size": 4096
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "home",
+          "path": "/home",
+          "children": [
+            {
+              "name": "deploy",
+              "path": "/home/deploy",
+              "children": [
+                {
+                  "name": "app.bin",
+                  "path": "/home/deploy/app.bin",
+                  "size": 8388608
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "mergeCount": 0
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>工具结果查看器</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <h1>工具结果查看器</h1>
+  <section class="card">
+    <h2>运行工具（Go 标准库执行）</h2>
+    <button onclick="runTool('table')">返回表格</button>
+    <button onclick="runTool('tree')">返回树</button>
+    <button onclick="runTool('log')">返回日志</button>
+  </section>
+  <section class="card">
+    <h2>结果列表</h2>
+    <ul id="results"></ul>
+  </section>
+  <section class="card">
+    <h2>派生视图</h2>
+    <ul id="views"></ul>
+  </section>
+  <script src="/app.js"></script>
+  <script>initIndex();</script>
+</body>
+</html>

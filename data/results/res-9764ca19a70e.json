@@ -1,0 +1,124 @@
+{
+  "id": "res-9764ca19a70e",
+  "type": "log",
+  "title": "服务运行日志",
+  "createdAt": "2026-12-05T01:36:51.713457723+08:00",
+  "payload": {
+    "lines": [
+      {
+        "index": 1,
+        "ts": "2026-12-05T01:24:51+08:00",
+        "level": "INFO",
+        "source": "worker",
+        "msg": "connection reset by peer (seq=1)"
+      },
+      {
+        "index": 2,
+        "ts": "2026-12-05T01:25:51+08:00",
+        "level": "INFO",
+        "source": "scheduler",
+        "msg": "job completed (seq=2)"
+      },
+      {
+        "index": 3,
+        "ts": "2026-12-05T01:26:51+08:00",
+        "level": "WARN",
+        "source": "auth",
+        "msg": "slow query detected (seq=3)"
+      },
+      {
+        "index": 4,
+        "ts": "2026-12-05T01:27:51+08:00",
+        "level": "ERROR",
+        "source": "api",
+        "msg": "token refreshed (seq=4)"
+      },
+      {
+        "index": 5,
+        "ts": "2026-12-05T01:28:51+08:00",
+        "level": "DEBUG",
+        "source": "worker",
+        "msg": "disk usage above threshold (seq=5)"
+      },
+      {
+        "index": 6,
+        "ts": "2026-12-05T01:29:51+08:00",
+        "level": "INFO",
+        "source": "scheduler",
+        "msg": "cache miss (seq=6)"
+      },
+      {
+        "index": 7,
+        "ts": "2026-12-05T01:30:51+08:00",
+        "level": "INFO",
+        "source": "auth",
+        "msg": "retrying upstream (seq=7)"
+      },
+      {
+        "index": 8,
+        "ts": "2026-12-05T01:31:51+08:00",
+        "level": "WARN",
+        "source": "api",
+        "msg": "request handled (seq=8)"
+      },
+      {
+        "index": 9,
+        "ts": "2026-12-05T01:32:51+08:00",
+        "level": "ERROR",
+        "source": "worker",
+        "msg": "connection reset by peer (seq=9)"
+      },
+      {
+        "index": 10,
+        "ts": "2026-12-05T01:33:51+08:00",
+        "level": "DEBUG",
+        "source": "scheduler",
+        "msg": "job completed (seq=10)"
+      },
+      {
+        "index": 11,
+        "ts": "2026-12-05T01:34:51+08:00",
+        "level": "INFO",
+        "source": "auth",
+        "msg": "slow query detected (seq=11)"
+      },
+      {
+        "index": 12,
+        "ts": "2026-12-05T01:35:51+08:00",
+        "level": "INFO",
+        "source": "api",
+        "msg": "token refreshed (seq=12)"
+      },
+      {
+        "index": 13,
+        "ts": "2026-12-05T01:32:51+08:00",
+        "level": "WARN",
+        "source": "worker",
+        "msg": "disk usage above threshold (seq=13)"
+      },
+      {
+        "index": 14,
+        "ts": "2026-12-05T01:33:51+08:00",
+        "level": "ERROR",
+        "source": "scheduler",
+        "msg": "cache miss (seq=14)"
+      },
+      {
+        "index": 15,
+        "ts": "2026-12-05T01:34:51+08:00",
+        "level": "DEBUG",
+        "source": "auth",
+        "msg": "retrying upstream (seq=15)"
+      },
+      {
+        "index": 16,
+        "ts": "2026-12-05T01:35:51+08:00",
+        "level": "INFO",
+        "source": "api",
+        "msg": "request handled (seq=16)"
+      }
+    ]
+  },
+  "interpretation": "[mock] 日志共 12 行：ERROR=2，WARN=2，INFO=6，DEBUG=2。建议先排查 ERROR。",
+  "mergeCount": 1
+}

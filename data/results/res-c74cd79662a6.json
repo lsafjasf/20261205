@@ -1,0 +1,74 @@
+{
+  "id": "res-c74cd79662a6",
+  "type": "table",
+  "title": "主机监控表格",
+  "createdAt": "2026-12-05T01:36:05.03464398+08:00",
+  "payload": {
+    "columns": [
+      "id",
+      "host",
+      "cpu",
+      "mem",
+      "status"
+    ],
+    "rows": [
+      {
+        "cpu": 47,
+        "host": "web-01",
+        "id": 1,
+        "mem": 73,
+        "status": "ok"
+      },
+      {
+        "cpu": 84,
+        "host": "web-02",
+        "id": 2,
+        "mem": 56,
+        "status": "ok"
+      },
+      {
+        "cpu": 36,
+        "host": "db-01",
+        "id": 3,
+        "mem": 39,
+        "status": "ok"
+      },
+      {
+        "cpu": 73,
+        "host": "db-02",
+        "id": 4,
+        "mem": 22,
+        "status": "ok"
+      },
+      {
+        "cpu": 25,
+        "host": "cache-01",
+        "id": 5,
+        "mem": 75,
+        "status": "warn"
+      },
+      {
+        "cpu": 62,
+        "host": "mq-01",
+        "id": 6,
+        "mem": 58,
+        "status": "ok"
+      },
+      {
+        "cpu": 14,
+        "host": "api-01",
+        "id": 7,
+        "mem": 41,
+        "status": "crit"
+      },
+      {
+        "cpu": 51,
+        "host": "api-02",
+        "id": 8,
+        "mem": 24,
+        "status": "ok"
+      }
+    ]
+  },
+  "mergeCount": 0
+}

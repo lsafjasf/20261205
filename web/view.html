@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>派生视图</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <p><a id="back" href="#">← 返回结果</a></p>
+  <h1 id="title">派生视图</h1>
+  <p class="hint">筛选与标记仅作用于本派生视图，不会修改原始结果；新增回包合并后人工注释保留。</p>
+  <section class="card actions">
+    <input id="filter-query" type="text" placeholder="筛选关键字…">
+    <select id="filter-level" hidden>
+      <option value="">全部级别</option>
+      <option>DEBUG</option>
+      <option>INFO</option>
+      <option>WARN</option>
+      <option>ERROR</option>
+    </select>
+    <label><input id="filter-flagged" type="checkbox"> 仅看已标记</label>
+    <button id="btn-apply-filter">应用筛选</button>
+    <a id="download" class="btn" href="#">下载原始 JSON</a>
+  </section>
+  <section class="card">
+    <h2>条目</h2>
+    <div id="items"></div>
+  </section>
+  <script src="/app.js"></script>
+  <script>initView();</script>
+</body>
+</html>
