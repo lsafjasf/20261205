@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>内容安全策略模拟器</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">LOCAL MOCK · NO MODEL CALLS</p>
+        <h1>内容安全策略模拟器</h1>
+        <p class="lede">用固定样本比较旧版与新版策略。分类结果来自本地 mock，发布前必须复核全部高风险差异。</p>
+      </div>
+      <button id="run-button" class="primary" type="button">运行新模拟</button>
+    </header>
+
+    <section id="error" class="alert" hidden></section>
+
+    <section class="policy-grid">
+      <article class="panel policy old">
+        <div class="panel-heading">
+          <span class="tag">旧版策略</span>
+          <strong id="old-version">--</strong>
+        </div>
+        <p id="old-description" class="muted">加载中…</p>
+      </article>
+      <article class="panel policy new">
+        <div class="panel-heading">
+          <span class="tag accent">新版策略</span>
+          <strong id="new-version">--</strong>
+        </div>
+        <p id="new-description" class="muted">加载中…</p>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>固定样本</h2>
+          <p class="muted">每次模拟都使用同一组样本，mock 结果完全可重复。</p>
+        </div>
+        <span id="sample-count" class="count">--</span>
+      </div>
+      <ul id="sample-list" class="sample-list"></ul>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>模拟运行记录</h2>
+          <p class="muted">每次运行都会保存完整 JSON 快照。</p>
+        </div>
+      </div>
+      <div id="run-list" class="run-list"><p class="empty">加载中…</p></div>
+    </section>
+  </main>
+  <script src="/static/index.js"></script>
+</body>
+</html>

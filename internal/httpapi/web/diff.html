@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>策略差异 · 内容安全模拟器</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <nav class="crumbs"><a href="/">← 返回运行记录</a></nav>
+
+    <header class="diff-hero">
+      <div>
+        <p class="eyebrow">DIFF REVIEW</p>
+        <h1>策略差异报告</h1>
+        <p id="run-meta" class="lede">正在通过接口加载差异…</p>
+      </div>
+      <div id="release-state" class="release-state"></div>
+    </header>
+
+    <section id="error" class="alert" hidden></section>
+
+    <section id="summary" class="summary-grid"></section>
+
+    <section class="panel high-risk-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>高风险差异</h2>
+          <p class="muted">发布前必须逐项查看并确认。服务端会阻止未完成复核的发布。</p>
+        </div>
+        <span id="review-progress" class="count">--</span>
+      </div>
+      <div id="high-risk-list" class="change-list"></div>
+      <div class="release-bar">
+        <div>
+          <strong>发布门禁</strong>
+          <p id="release-hint" class="muted">高风险差异全部确认后才可发布。</p>
+        </div>
+        <button id="release-button" class="primary" type="button" disabled>发布新版策略</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>新增阻断</h2>
+          <p class="muted">旧版放行、新版阻断的固定样本。</p>
+        </div>
+        <span id="newly-blocked-count" class="count">--</span>
+      </div>
+      <div id="newly-blocked-list" class="change-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>解除阻断</h2>
+          <p class="muted">旧版阻断、新版放行的固定样本。</p>
+        </div>
+        <span id="unblocked-count" class="count">--</span>
+      </div>
+      <div id="unblocked-list" class="change-list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>分类变化</h2>
+          <p class="muted">策略归一化后的分类标签发生变化的样本，与阻断变化独立展示。</p>
+        </div>
+        <span id="classification-count" class="count">--</span>
+      </div>
+      <div id="classification-list" class="change-list"></div>
+    </section>
+
+    <footer id="snapshot-footer" class="snapshot-footer"></footer>
+  </main>
+  <script src="/static/diff.js"></script>
+</body>
+</html>
