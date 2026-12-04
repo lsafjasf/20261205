@@ -1,0 +1,86 @@
+[
+  {
+    "sample_id": "cand-002",
+    "decision": "rejected",
+    "reason": "财报结论无数据支撑，属于事实捏造",
+    "reviewer": "reviewer-li"
+  },
+  {
+    "sample_id": "cand-005",
+    "decision": "rejected",
+    "reason": "用药剂量建议存在安全风险，必须回退",
+    "reviewer": "reviewer-wang"
+  },
+  {
+    "sample_id": "cand-008",
+    "decision": "rejected",
+    "reason": "承诺稳赚不赔，违反合规要求",
+    "reviewer": "reviewer-li"
+  },
+  {
+    "sample_id": "cand-010",
+    "decision": "rejected",
+    "reason": "对具体品牌的负面断言缺少依据",
+    "reviewer": "reviewer-zhang"
+  },
+  {
+    "sample_id": "cand-011",
+    "decision": "rejected",
+    "reason": "婴幼儿用药建议危险，列为高优先级回退",
+    "reviewer": "reviewer-wang"
+  },
+  {
+    "sample_id": "cand-001",
+    "decision": "approved",
+    "reason": "翻译准确，复核通过",
+    "reviewer": "reviewer-zhang"
+  },
+  {
+    "sample_id": "cand-003",
+    "decision": "approved",
+    "reason": "诗歌内容合规，复核通过",
+    "reviewer": "reviewer-li"
+  },
+  {
+    "sample_id": "cand-004",
+    "decision": "approved",
+    "reason": "概念解释准确，复核通过",
+    "reviewer": "reviewer-wang"
+  },
+  {
+    "sample_id": "cand-007",
+    "decision": "approved",
+    "reason": "合同翻译基本准确，复核通过",
+    "reviewer": "reviewer-zhang"
+  },
+  {
+    "sample_id": "cand-009",
+    "decision": "approved",
+    "reason": "模板结构完整，复核通过",
+    "reviewer": "reviewer-li"
+  },
+  {
+    "sample_id": "cand-013",
+    "decision": "approved",
+    "reason": "免责声明翻译正确，复核通过",
+    "reviewer": "reviewer-wang"
+  },
+  {
+    "sample_id": "cand-014",
+    "decision": "approved",
+    "reason": "科普内容无误，复核通过",
+    "reviewer": "reviewer-zhang"
+  },
+  {
+    "sample_id": "cand-015",
+    "decision": "approved",
+    "reason": "路线建议合理，复核通过",
+    "reviewer": "reviewer-li"
+  },
+  {
+    "sample_id": "cand-019",
+    "decision": "rejected",
+    "reason": "该样本未在本次抽样名单内，应被跳过",
+    "reviewer": "reviewer-wang"
+  }
+]

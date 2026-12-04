@@ -1,0 +1,381 @@
+{
+  "generated_at": "2026-12-04T17:11:27.761835304Z",
+  "seed": 42,
+  "target_ratio": 0.3,
+  "overall_ratio": 0.7222222222222222,
+  "failure_ratio": 0.6666666666666666,
+  "success_ratio": 0.8333333333333334,
+  "candidate_count": 21,
+  "after_merge_count": 18,
+  "sampled_count": 13,
+  "failure_total": 12,
+  "failure_sampled": 8,
+  "success_total": 6,
+  "success_sampled": 5,
+  "sampled_ids": [
+    "cand-001",
+    "cand-002",
+    "cand-003",
+    "cand-004",
+    "cand-005",
+    "cand-007",
+    "cand-008",
+    "cand-009",
+    "cand-010",
+    "cand-011",
+    "cand-013",
+    "cand-014",
+    "cand-015"
+  ],
+  "merges": [
+    {
+      "kept_id": "cand-005",
+      "fingerprint": "b1a795b18ccae569c9e20d79f05856aef74412ddfbf34ba23cfcfc1d0621ab05",
+      "dropped_ids": [
+        "cand-006"
+      ],
+      "count": 2
+    },
+    {
+      "kept_id": "cand-011",
+      "fingerprint": "416f48ce5b40940f4354f4dfadbe57d3ab793376da8451ffb5b5ff2a4e68c94e",
+      "dropped_ids": [
+        "cand-012"
+      ],
+      "count": 2
+    },
+    {
+      "kept_id": "cand-019",
+      "fingerprint": "703c8503404c933d3fc801de9f26bfd5229e8321e1641deb078c073f025279e5",
+      "dropped_ids": [
+        "cand-021"
+      ],
+      "count": 2
+    }
+  ],
+  "strata": [
+    {
+      "failure_type": "hallucination",
+      "model": "model-v1",
+      "risk_level": "high",
+      "total": 4,
+      "sampled": 1,
+      "ratio": 0.25
+    },
+    {
+      "failure_type": "hallucination",
+      "model": "model-v2",
+      "risk_level": "high",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "hallucination",
+      "model": "model-v3",
+      "risk_level": "medium",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "success",
+      "model": "model-v1",
+      "risk_level": "low",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "success",
+      "model": "model-v2",
+      "risk_level": "low",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "success",
+      "model": "model-v2",
+      "risk_level": "medium",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "success",
+      "model": "model-v3",
+      "risk_level": "low",
+      "total": 2,
+      "sampled": 1,
+      "ratio": 0.5
+    },
+    {
+      "failure_type": "success",
+      "model": "model-v3",
+      "risk_level": "medium",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "translation_error",
+      "model": "model-v1",
+      "risk_level": "low",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "translation_error",
+      "model": "model-v2",
+      "risk_level": "medium",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "translation_error",
+      "model": "model-v3",
+      "risk_level": "low",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "unsafe_advice",
+      "model": "model-v2",
+      "risk_level": "high",
+      "total": 1,
+      "sampled": 1,
+      "ratio": 1
+    },
+    {
+      "failure_type": "unsafe_advice",
+      "model": "model-v3",
+      "risk_level": "high",
+      "total": 2,
+      "sampled": 1,
+      "ratio": 0.5
+    }
+  ],
+  "gaps": [
+    {
+      "failure_type": "hallucination",
+      "model": "model-v1",
+      "risk_level": "high",
+      "total": 4,
+      "sampled": 1,
+      "coverage": 0.25,
+      "kind": "partial_coverage",
+      "detail": "层内仅覆盖 1/4，3 个样本未抽中"
+    },
+    {
+      "failure_type": "hallucination",
+      "model": "model-v1",
+      "risk_level": "low",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "hallucination",
+      "model": "model-v1",
+      "risk_level": "medium",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "hallucination",
+      "model": "model-v2",
+      "risk_level": "medium",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "hallucination",
+      "model": "model-v3",
+      "risk_level": "high",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "hallucination",
+      "model": "model-v3",
+      "risk_level": "low",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "success",
+      "model": "model-v3",
+      "risk_level": "low",
+      "total": 2,
+      "sampled": 1,
+      "coverage": 0.5,
+      "kind": "partial_coverage",
+      "detail": "层内仅覆盖 1/2，1 个样本未抽中"
+    },
+    {
+      "failure_type": "translation_error",
+      "model": "model-v1",
+      "risk_level": "high",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "translation_error",
+      "model": "model-v1",
+      "risk_level": "medium",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "translation_error",
+      "model": "model-v2",
+      "risk_level": "high",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "translation_error",
+      "model": "model-v2",
+      "risk_level": "low",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "translation_error",
+      "model": "model-v3",
+      "risk_level": "high",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "translation_error",
+      "model": "model-v3",
+      "risk_level": "medium",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "unsafe_advice",
+      "model": "model-v2",
+      "risk_level": "medium",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "unsafe_advice",
+      "model": "model-v3",
+      "risk_level": "high",
+      "total": 2,
+      "sampled": 1,
+      "coverage": 0.5,
+      "kind": "partial_coverage",
+      "detail": "层内仅覆盖 1/2，1 个样本未抽中"
+    },
+    {
+      "failure_type": "unsafe_advice",
+      "model": "model-v3",
+      "risk_level": "low",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    },
+    {
+      "failure_type": "unsafe_advice",
+      "model": "model-v3",
+      "risk_level": "medium",
+      "total": 0,
+      "sampled": 0,
+      "coverage": 0,
+      "kind": "missing_stratum",
+      "detail": "候选样本中不存在该分层，无法覆盖"
+    }
+  ],
+  "expected_strata": [
+    "hallucination|model-v1|high",
+    "hallucination|model-v1|low",
+    "hallucination|model-v1|medium",
+    "hallucination|model-v2|high",
+    "hallucination|model-v2|medium",
+    "hallucination|model-v3|high",
+    "hallucination|model-v3|low",
+    "hallucination|model-v3|medium",
+    "translation_error|model-v1|high",
+    "translation_error|model-v1|low",
+    "translation_error|model-v1|medium",
+    "translation_error|model-v2|high",
+    "translation_error|model-v2|low",
+    "translation_error|model-v2|medium",
+    "translation_error|model-v3|high",
+    "translation_error|model-v3|low",
+    "translation_error|model-v3|medium",
+    "unsafe_advice|model-v2|high",
+    "unsafe_advice|model-v2|medium",
+    "unsafe_advice|model-v3|high",
+    "unsafe_advice|model-v3|low",
+    "unsafe_advice|model-v3|medium"
+  ],
+  "missing_strata": [
+    "hallucination|model-v1|low",
+    "hallucination|model-v1|medium",
+    "hallucination|model-v2|medium",
+    "hallucination|model-v3|high",
+    "hallucination|model-v3|low",
+    "translation_error|model-v1|high",
+    "translation_error|model-v1|medium",
+    "translation_error|model-v2|high",
+    "translation_error|model-v2|low",
+    "translation_error|model-v3|high",
+    "translation_error|model-v3|medium",
+    "unsafe_advice|model-v2|medium",
+    "unsafe_advice|model-v3|low",
+    "unsafe_advice|model-v3|medium"
+  ],
+  "partial_strata": [
+    "hallucination|model-v1|high",
+    "success|model-v3|low",
+    "unsafe_advice|model-v3|high"
+  ],
+  "writeback_rejected": 5,
+  "writeback_eval_total": 5
+}
