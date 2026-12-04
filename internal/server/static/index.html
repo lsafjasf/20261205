@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多模态资料上传</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, "PingFang SC", sans-serif; }
+  body { margin: 0; padding: 24px; background: #f5f7fb; color: #1f2937; }
+  .card { max-width: 980px; margin: 0 auto 20px; background: #fff; border-radius: 12px;
+         padding: 20px 24px; box-shadow: 0 1px 4px rgba(15, 23, 42, .08); }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  select, button, input[type=file] { font: inherit; padding: 8px 12px; border-radius: 8px;
+         border: 1px solid #cbd5e1; background: #fff; }
+  button { cursor: pointer; background: #2563eb; color: #fff; border-color: #2563eb; }
+  button:disabled { background: #94a3b8; border-color: #94a3b8; cursor: not-allowed; }
+  button.ghost { background: #fff; color: #2563eb; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+  .ok { background: #dcfce7; color: #166534; }
+  .fail { background: #fee2e2; color: #991b1b; }
+  .wait { background: #fef9c3; color: #854d0e; }
+  .muted { color: #64748b; }
+  .err { color: #b91c1c; font-family: ui-monospace, monospace; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>多模态资料上传页</h1>
+  <div class="row">
+    <label>角色
+      <select id="role">
+        <option value="viewer">viewer（只读访客）</option>
+        <option value="uploader" selected>uploader（上传者）</option>
+        <option value="admin">admin（管理员）</option>
+      </select>
+    </label>
+    <button id="loadCap">加载权限</button>
+    <span id="caps" class="muted"></span>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let lastBatch = null;
+
+$("loadCap").onclick = async () => {
+  const role = $("role").value;
+  const res = await fetch("/api/capabilities?role=" + role);
+  const data = await res.json();
+  $("caps").innerHTML = "允许类型: <code>" +
+    (data.allowedKinds.join(", ") || "无") + "</code> · 单批上限 " +
+    data.maxBatch + " · 重试 " + (data.canRetry ? "允许" : "禁止");
+};
+
+$("upload").onclick = async () => {
+  const files = $("files").files;
+  if (!files.length) { alert("请先选择文件"); return; }
+  const form = new FormData();
+  for (const f of files) form.append("files", f);
+  $("summary").textContent = "上传中...";
+  const res = await fetch("/api/uploads?role=" + $("role").value,
+    { method: "POST", body: form });
+  const data = await res.json();
+  lastBatch = data.batchId;
+  $("summary").textContent = "批次 " + data.batchId +
+    "：接受 " + data.accepted + " / 拒绝 " + data.rejected;
+  renderItems(data.items);
+  if (data.accepted > 0) setTimeout(pollBatch, 800);
+};
+
+function renderItems(items) {
+  $("rows").innerHTML = "";
+  for (const item of items) {
+    const tr = document.createElement("tr");
+    const att = item.attachment;
+    const id = att ? att.id : item.id || "";
+    const status = att ? att.status : ("HTTP " + item.status);
+    const err = att ? (att.errorMsg || "") : (item.error ? item.error.message : "");
+    const loc = att && att.errorAt ? "offset=" + att.errorAt.offset +
+      (att.errorAt.marker ? " marker=" + att.errorAt.marker : "") : "";
+    tr.innerHTML =
+      "<td>" + esc(item.filename) + "<div class='muted'>" + esc(id) + "</div></td>" +
+      "<td>" + esc(item.kind || "-") + " / " + esc(item.format || item.detectedType || "-") + "</td>" +
+      "<td>" + (item.size || 0) + " B</td>" +
+      "<td><span class='badge " + badgeClass(status) + "'>" + esc(status) + "</span></td>" +
+      "<td class='err'>" + esc(loc) + (loc && err ? "<br>" : "") + esc(err) + "</td>" +
+      "<td>" + (id ? "<button class='ghost' onclick='retryOne(\"" + id + "\")'>单独重试</button>" : "") + "</td>";
+    $("rows").appendChild(tr);
+  }
+}
+
+async function pollBatch() {
+  if (!lastBatch) return;
+  const res = await fetch("/api/attachments?batchId=" + lastBatch +
+    "&role=" + $("role").value);
+  if (!res.ok) return;
+  const data = await res.json();
+  const items = data.items.map((att) => ({
+    filename: att.originalName, id: att.id, size: att.size,
+    kind: att.kind, format: att.format, attachment: att, status: 200,
+  }));
+  renderItems(items);
+  const pending = data.items.some((a) =>
+    ["queued", "scanning", "received", "ready"].includes(a.status));
+  if (pending) setTimeout(pollBatch, 1000);
+}
+
+async function retryOne(id) {
+  const res = await fetch("/api/attachments/" + id + "/retry?role=" +
+    $("role").value, { method: "POST" });
+  const data = await res.json();
+  if (!res.ok) { alert(data.message || "重试被拒绝"); return; }
+  setTimeout(pollBatch, 500);
+}
+
+function badgeClass(status) {
+  if (status === "parse_succeeded") return "ok";
+  if (String(status).startsWith("failed") || status === "parse_failed" ||
+      String(status).startsWith("HTTP 4")) return "fail";
+  return "wait";
+}
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+$("loadCap").click();
+</script>
+</body>
+</html>
+
+<div class="card">
+  <div class="row">
+    <input type="file" id="files" multiple>
+    <button id="upload">上传并进入解析队列</button>
+    <span id="summary" class="muted"></span>
+  </div>
+  <p class="muted">真实类型 / 大小 / 权限由 Go 标准库校验；格式识别与解析为本地 mock。
+     损坏与失败文件会保留原文件，可对单个附件重试。</p>
+</div>
+
+<div class="card">
+  <table>
+    <thead><tr>
+      <th>文件</th><th>真实类型</th><th>大小</th><th>状态</th>
+      <th>错误位置 / 信息</th><th>操作</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>

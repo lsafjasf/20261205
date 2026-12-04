@@ -1,0 +1,7 @@
+# 运行时数据（原文件与 state.json）
+/data/
+
+# 编译产物
+*.out
+*.test
+/upload-server
