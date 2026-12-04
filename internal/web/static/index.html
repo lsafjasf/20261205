@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提示词场景矩阵编辑器</title>
+<style>
+:root {
+  --bg: #0f1420; --panel: #171e2e; --line: #26304a;
+  --text: #e6ebf5; --muted: #8b97b0; --accent: #5b8cff;
+  --pass: #2fbf71; --fail: #ff5d6c; --warn: #f0a93b; --pending: #7a86a3;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font: 14px/1.5 system-ui, "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--text);
+}
+header {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 22px; border-bottom: 1px solid var(--line); background: var(--panel);
+}
+header h1 { font-size: 17px; margin: 0; }
+header .spacer { flex: 1; }
+main { padding: 20px 22px; display: grid; gap: 18px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.panel h2 { margin: 0 0 12px; font-size: 14px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+button {
+  background: var(--accent); color: #fff; border: 0; border-radius: 7px;
+  padding: 8px 14px; cursor: pointer; font-weight: 600;
+}
+button.secondary { background: #2a3550; }
+button.danger { background: var(--fail); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button + button { margin-left: 8px; }
+input, textarea, select {
+  width: 100%; background: #0d1322; color: var(--text);
+  border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; font: inherit;
+}
+textarea { min-height: 64px; resize: vertical; }
+label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.badge.pass { background: rgba(47,191,113,.15); color: var(--pass); }
+.badge.fail { background: rgba(255,93,108,.15); color: var(--fail); }
+.badge.pending { background: rgba(122,134,163,.18); color: var(--pending); }
+.badge.confirmed { background: rgba(240,169,59,.18); color: var(--warn); }
+.issue { border-left: 3px solid var(--warn); padding: 6px 10px; margin-bottom: 6px; background: #121a2b; border-radius: 0 6px 6px 0; }
+.issue.blocking { border-left-color: var(--fail); }
+.muted { color: var(--muted); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; font: 12px/1.45 ui-monospace, monospace; }
+.toast {
+  position: fixed; right: 22px; bottom: 22px; max-width: 420px;
+  background: #202b45; border: 1px solid var(--line); border-radius: 9px;
+  padding: 12px 16px; opacity: 0; transform: translateY(8px); transition: .2s;
+}
+.toast.show { opacity: 1; transform: none; }
+.toast.error { border-color: var(--fail); }
+.dialog-back { position: fixed; inset: 0; background: rgba(5,8,15,.65); display: none; align-items: center; justify-content: center; }
+.dialog-back.open { display: flex; }
+.dialog { width: 560px; max-width: 92vw; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.dialog h3 { margin: 0 0 12px; }
+.dialog .actions { margin-top: 16px; text-align: right; }
+</style>
+</head>
+<body>
+<header>
+  <h1>提示词场景矩阵编辑器</h1>
+  <span class="muted" id="updatedAt"></span>
+  <span class="spacer"></span>
+  <div class="row">
+    <button class="secondary" id="btnCheck">运行前检查</button>
+    <button id="btnRun">运行全部</button>
+    <button class="secondary" id="btnRerun">仅重跑受影响组合</button>
+    <button class="secondary" id="btnExport">导出测试包</button>
+  </div>
+</header>
+<main>
+  <section class="panel" id="checkPanel">
+    <h2>运行前检查（样本覆盖 / 变量缺失 / 失效结果）</h2>
+    <div id="checkContent" class="muted">点击“运行前检查”加载报告。</div>
+  </section>
+
+  <section class="panel">
+    <h2>模板与矩阵维度</h2>
+    <div class="grid2">
+      <div>
+        <label>模板 ID</label>
+        <input id="tmplId">
+        <label style="margin-top:10px">模板正文（{{.变量}} 占位）</label>
+        <textarea id="tmplBody"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button id="btnSaveMeta">保存模板/维度</button>
+        </div>
+      </div>
+      <div>
+        <div class="grid2">
+          <div><label>语言（逗号分隔）</label><input id="languages"></div>
+          <div><label>模型（逗号分隔）</label><input id="models"></div>
+        </div>
+        <label style="margin-top:10px">输入组（每行 name=value，组之间用 --- 分隔）</label>
+        <textarea id="inputs" style="min-height:180px"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>场景组合与期望输出</h2>
+    <table>
+      <thead><tr>
+        <th>组合键</th><th>状态</th><th>期望输出</th><th>实际响应</th>
+        <th>人工确认</th><th>操作</th>
+      </tr></thead>
+      <tbody id="resultRows"></tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>版本回退</h2>
+    <table>
+      <thead><tr><th>版本</th><th>哈希</th><th>原因</th><th>操作</th></tr></thead>
+      <tbody id="versionRows"></tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>审计日志（人工确认 / 版本回退均写入 JSON）</h2>
+    <div id="auditContent" class="muted">加载中…</div>
+  </section>
+</main>
+
+<div class="dialog-back" id="dialogBack">
+  <div class="dialog">
+    <h3 id="dialogTitle">编辑期望输出</h3>
+    <label id="dialogLabel"></label>
+    <textarea id="dialogText" style="min-height:160px"></textarea>
+    <div class="actions">
+      <button class="secondary" id="dialogCancel">取消</button>
+      <button id="dialogOk">保存</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
