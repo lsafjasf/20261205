@@ -1,0 +1,1990 @@
+{
+  "updated_at": "2026-12-05T05:05:05+08:00",
+  "count": 6,
+  "records": [
+    {
+      "id": "demo-01-fault-degrade",
+      "created_at": "2026-12-05T05:05:05+08:00",
+      "config_version": "cfg-20261205-001",
+      "config_revision": 1,
+      "config_checksum": "1dcf18c686b6",
+      "request": {
+        "id": "demo-01-fault-degrade",
+        "prompt": "用 Go 1.24 标准库写一个带 context 超时和错误处理的 HTTP 中间件。",
+        "role": "user",
+        "user_id": "user-anon",
+        "tenant_id": "tenant-demo"
+      },
+      "client_role": "user",
+      "safety": {
+        "class": "normal",
+        "matched_keywords": [],
+        "required_safety_tier": ""
+      },
+      "status": "routed",
+      "http_status": 200,
+      "reason_code": "fault_degradation",
+      "routing_reason": "本次请求使用配置版本 cfg-20261205-001（revision 1，指纹 1dcf18c6）。调用方角色为 user，安全分类为 normal。首选候选的本地 mock 调用发生故障，触发降级规则 R-FAULT-01，实际降级原因：本地 mock 调用 aurora-pro 失败：HTTP 503 model_overloaded — Aurora Pro 3 本地 mock 故障：模拟上游推理队列过载，返回 503 model_overloaded（本次失败调用不计费）。引擎沿候选顺序切换到健康候选 Flux Standard 2（flux-standard）并成功响应。本次实际消耗预算 $0.000633（输入 31 / 输出 256 tokens，按配置单价计算）；请求预算上限 $0.050000，扣费后请求预算剩余 $0.049367；租户日预算上限 $2.00，请求前已用 $0.000000、剩余 $2.000000。",
+      "selected_model_id": "flux-standard",
+      "selected_model_name": "Flux Standard 2",
+      "triggered_rules": [
+        {
+          "rule_id": "R-PERM-01",
+          "rule_name": "权限边界",
+          "kind": "boundary",
+          "from_model": "aurora-flagship",
+          "reason_code": "permission_denied",
+          "actual_reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "detail": "候选 aurora-flagship（Aurora Flagship 4）在 role 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-FAULT-01",
+          "rule_name": "故障降级",
+          "kind": "degrade",
+          "from_model": "aurora-pro",
+          "to_model": "flux-standard",
+          "reason_code": "model_overloaded",
+          "actual_reason": "本地 mock 调用 aurora-pro 失败：HTTP 503 model_overloaded — Aurora Pro 3 本地 mock 故障：模拟上游推理队列过载，返回 503 model_overloaded（本次失败调用不计费）",
+          "detail": "候选 aurora-pro 通过全部静态闸门后 mock 返回故障，失败调用不计费",
+          "at": "2026-12-05T05:05:05+08:00"
+        }
+      ],
+      "candidates": [
+        {
+          "rank": 1,
+          "model_id": "aurora-flagship",
+          "model_name": "Aurora Flagship 4",
+          "tier": "flagship",
+          "priority": 100,
+          "min_role": "admin",
+          "safety_tier": "strict",
+          "evaluation_order": 1,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_role",
+          "reason_code": "permission_skip",
+          "reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": false,
+              "code": "permission_denied",
+              "detail": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+              "rule_id": "R-PERM-01"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.007779 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $2.000000"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 33,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.007779
+        },
+        {
+          "rank": 2,
+          "model_id": "aurora-pro",
+          "model_name": "Aurora Pro 3",
+          "tier": "pro",
+          "priority": 90,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 2,
+          "selected": false,
+          "attempted": true,
+          "outcome": "call_failed",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.001576 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $2.000000"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 33,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.001576,
+          "latency_ms": 460,
+          "mock_error": {
+            "source": "local-mock",
+            "code": "model_overloaded",
+            "http_status": 503,
+            "message": "Aurora Pro 3 本地 mock 故障：模拟上游推理队列过载，返回 503 model_overloaded（本次失败调用不计费）",
+            "retryable": true
+          }
+        },
+        {
+          "rank": 3,
+          "model_id": "flux-standard",
+          "model_name": "Flux Standard 2",
+          "tier": "standard",
+          "priority": 70,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 3,
+          "selected": true,
+          "attempted": true,
+          "outcome": "selected",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000633 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $2.000000"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 31,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.000633,
+          "actual_usage": {
+            "input_tokens": 31,
+            "output_tokens": 256,
+            "total_tokens": 287
+          },
+          "actual_cost_usd": 0.000633,
+          "latency_ms": 345
+        },
+        {
+          "rank": 4,
+          "model_id": "flux-lite",
+          "model_name": "Flux Lite",
+          "tier": "lite",
+          "priority": 60,
+          "min_role": "viewer",
+          "safety_tier": "basic",
+          "evaluation_order": 4,
+          "selected": false,
+          "attempted": false,
+          "outcome": "not_reached",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000119 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $2.000000"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 27,
+            "output_tokens": 192
+          },
+          "estimated_cost_usd": 0.000119
+        },
+        {
+          "rank": 5,
+          "model_id": "shield-safe",
+          "model_name": "Shield Safe Mini",
+          "tier": "safety",
+          "priority": 50,
+          "min_role": "viewer",
+          "safety_tier": "strict",
+          "evaluation_order": 5,
+          "selected": false,
+          "attempted": false,
+          "outcome": "not_reached",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000422 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $2.000000"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 31,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.000422
+        }
+      ],
+      "budget": {
+        "request_max_usd": 0.05,
+        "estimated_cost_usd": 0.000633,
+        "actual_cost_usd": 0.000633,
+        "input_tokens": 31,
+        "output_tokens": 256,
+        "tenant_daily_max_usd": 2,
+        "tenant_spent_before_usd": 0,
+        "tenant_remaining_before_usd": 2,
+        "tenant_spent_after_usd": 0.000633,
+        "remaining_request_usd": 0.049367,
+        "within_request_budget": true,
+        "within_tenant_budget": true
+      },
+      "response": {
+        "model_id": "flux-standard",
+        "model_name": "Flux Standard 2",
+        "content": "【本地 Mock 响应 · Flux Standard 2 / flux-standard】收到请求（约 44 个字符，估算输入 31 token，输出 256 token）。已按均衡模型路径给出通用解答，覆盖主要步骤与注意事项。 这是候选模型 Flux Standard 2 的本地 mock 应答：内容由请求文本与模型参数确定性派生，不代表真实模型输出，也不产生真实 API 费用。",
+        "finish_reason": "stop",
+        "usage": {
+          "input_tokens": 31,
+          "output_tokens": 256,
+          "total_tokens": 287
+        },
+        "latency_ms": 345,
+        "mocked": true,
+        "generated_at": "2026-12-05T05:05:05+08:00",
+        "cost_usd": 0.000633
+      },
+      "duration_ms": 0
+    },
+    {
+      "id": "demo-02-force-denied",
+      "created_at": "2026-12-05T05:05:05+08:00",
+      "config_version": "cfg-20261205-001",
+      "config_revision": 1,
+      "config_checksum": "1dcf18c686b6",
+      "request": {
+        "id": "demo-02-force-denied",
+        "prompt": "解释一下模型路由透明度的设计要点。",
+        "role": "viewer",
+        "user_id": "user-anon",
+        "tenant_id": "tenant-demo",
+        "force_model": "aurora-flagship"
+      },
+      "client_role": "viewer",
+      "safety": {
+        "class": "normal",
+        "matched_keywords": [],
+        "required_safety_tier": ""
+      },
+      "status": "boundary_denied",
+      "http_status": 403,
+      "reason_code": "boundary_denied",
+      "routing_reason": "请求强制指定模型 aurora-flagship，但它未通过 权限边界 边界：当前角色 viewer（等级 1）低于模型 aurora-flagship 要求的 admin（等级 3）。用户可以查看全部候选模型，但无权强制越过安全或权限边界；服务端已拒绝该请求且未调用该模型。",
+      "triggered_rules": [
+        {
+          "rule_id": "R-PERM-01",
+          "rule_name": "权限边界",
+          "kind": "boundary",
+          "from_model": "aurora-flagship",
+          "reason_code": "permission_denied",
+          "actual_reason": "当前角色 viewer（等级 1）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "detail": "候选 aurora-flagship（Aurora Flagship 4）在 role 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-PERM-01",
+          "rule_name": "权限边界",
+          "kind": "boundary",
+          "from_model": "aurora-pro",
+          "reason_code": "permission_denied",
+          "actual_reason": "当前角色 viewer（等级 1）低于模型 aurora-pro 要求的 user（等级 2）",
+          "detail": "候选 aurora-pro（Aurora Pro 3）在 role 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-PERM-01",
+          "rule_name": "权限边界",
+          "kind": "boundary",
+          "from_model": "flux-standard",
+          "reason_code": "permission_denied",
+          "actual_reason": "当前角色 viewer（等级 1）低于模型 flux-standard 要求的 user（等级 2）",
+          "detail": "候选 flux-standard（Flux Standard 2）在 role 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        }
+      ],
+      "candidates": [
+        {
+          "rank": 1,
+          "model_id": "aurora-flagship",
+          "model_name": "Aurora Flagship 4",
+          "tier": "flagship",
+          "priority": 100,
+          "min_role": "admin",
+          "safety_tier": "strict",
+          "evaluation_order": 1,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_role",
+          "reason_code": "permission_skip",
+          "reason": "当前角色 viewer（等级 1）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": false,
+              "code": "permission_denied",
+              "detail": "当前角色 viewer（等级 1）低于模型 aurora-flagship 要求的 admin（等级 3）",
+              "rule_id": "R-PERM-01"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.007719 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999367"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 13,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.007719
+        },
+        {
+          "rank": 2,
+          "model_id": "aurora-pro",
+          "model_name": "Aurora Pro 3",
+          "tier": "pro",
+          "priority": 90,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 2,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_role",
+          "reason_code": "permission_skip",
+          "reason": "当前角色 viewer（等级 1）低于模型 aurora-pro 要求的 user（等级 2）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": false,
+              "code": "permission_denied",
+              "detail": "当前角色 viewer（等级 1）低于模型 aurora-pro 要求的 user（等级 2）",
+              "rule_id": "R-PERM-01"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.001552 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999367"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 13,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.001552
+        },
+        {
+          "rank": 3,
+          "model_id": "flux-standard",
+          "model_name": "Flux Standard 2",
+          "tier": "standard",
+          "priority": 70,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 3,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_role",
+          "reason_code": "permission_skip",
+          "reason": "当前角色 viewer（等级 1）低于模型 flux-standard 要求的 user（等级 2）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": false,
+              "code": "permission_denied",
+              "detail": "当前角色 viewer（等级 1）低于模型 flux-standard 要求的 user（等级 2）",
+              "rule_id": "R-PERM-01"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000622 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999367"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 12,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.000622
+        },
+        {
+          "rank": 4,
+          "model_id": "flux-lite",
+          "model_name": "Flux Lite",
+          "tier": "lite",
+          "priority": 60,
+          "min_role": "viewer",
+          "safety_tier": "basic",
+          "evaluation_order": 4,
+          "selected": false,
+          "attempted": false,
+          "outcome": "not_reached",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 viewer 等级 1 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000117 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999367"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 11,
+            "output_tokens": 192
+          },
+          "estimated_cost_usd": 0.000117
+        },
+        {
+          "rank": 5,
+          "model_id": "shield-safe",
+          "model_name": "Shield Safe Mini",
+          "tier": "safety",
+          "priority": 50,
+          "min_role": "viewer",
+          "safety_tier": "strict",
+          "evaluation_order": 5,
+          "selected": false,
+          "attempted": false,
+          "outcome": "not_reached",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 viewer 等级 1 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000414 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999367"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 12,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.000414
+        }
+      ],
+      "budget": {
+        "request_max_usd": 0.05,
+        "estimated_cost_usd": 0,
+        "actual_cost_usd": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tenant_daily_max_usd": 2,
+        "tenant_spent_before_usd": 0.000633,
+        "tenant_remaining_before_usd": 1.999367,
+        "tenant_spent_after_usd": 0,
+        "remaining_request_usd": 0,
+        "within_request_budget": false,
+        "within_tenant_budget": false
+      },
+      "boundary": {
+        "rule_id": "R-PERM-01",
+        "rule_name": "权限边界",
+        "target_model_id": "aurora-flagship",
+        "reason_code": "permission_denied",
+        "message": "当前角色 viewer（等级 1）低于模型 aurora-flagship 要求的 admin（等级 3）",
+        "eligible_alternatives": [
+          "flux-lite",
+          "shield-safe"
+        ]
+      },
+      "eligible_alternatives": [
+        "flux-lite",
+        "shield-safe"
+      ],
+      "duration_ms": 0
+    },
+    {
+      "id": "demo-03-budget-degrade",
+      "created_at": "2026-12-05T05:05:05+08:00",
+      "config_version": "cfg-20261205-001",
+      "config_revision": 1,
+      "config_checksum": "1dcf18c686b6",
+      "request": {
+        "id": "demo-03-budget-degrade",
+        "prompt": "请用 Go 1.24 标准库实现一个带超时、重试、上下文取消和完整单元测试的 HTTP 客户端，逐行解释关键设计。",
+        "role": "user",
+        "user_id": "user-anon",
+        "tenant_id": "tenant-demo",
+        "request_budget_usd": 0.0004,
+        "max_output_tokens": 512
+      },
+      "client_role": "user",
+      "safety": {
+        "class": "normal",
+        "matched_keywords": [],
+        "required_safety_tier": ""
+      },
+      "status": "routed",
+      "http_status": 200,
+      "reason_code": "budget_degradation",
+      "routing_reason": "本次请求使用配置版本 cfg-20261205-001（revision 1，指纹 1dcf18c6）。调用方角色为 user，安全分类为 normal。预算规则 R-BUDGET-01 拦截了预估费用超出请求预算或租户剩余的候选，实际预算对比见各候选闸门明细；最终改选可负担的 Flux Lite（flux-lite），其预估费用 $0.000312。本次实际消耗预算 $0.000312（输入 35 / 输出 512 tokens，按配置单价计算）；请求预算上限 $0.000400，扣费后请求预算剩余 $0.000088；租户日预算上限 $2.00，请求前已用 $0.000633、剩余 $1.999367。",
+      "selected_model_id": "flux-lite",
+      "selected_model_name": "Flux Lite",
+      "triggered_rules": [
+        {
+          "rule_id": "R-PERM-01",
+          "rule_name": "权限边界",
+          "kind": "boundary",
+          "from_model": "aurora-flagship",
+          "reason_code": "permission_denied",
+          "actual_reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "detail": "候选 aurora-flagship（Aurora Flagship 4）在 role 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-BUDGET-01",
+          "rule_name": "预算闸门与预算降级",
+          "kind": "budget",
+          "from_model": "aurora-flagship",
+          "reason_code": "over_request_budget",
+          "actual_reason": "预估费用 $0.007809 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$3.00 出$15.00 每百万）",
+          "detail": "候选 aurora-flagship（Aurora Flagship 4）在 budget 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-BUDGET-01",
+          "rule_name": "预算闸门与预算降级",
+          "kind": "budget",
+          "from_model": "aurora-pro",
+          "reason_code": "over_request_budget",
+          "actual_reason": "预估费用 $0.003124 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$1.20 出$6.00 每百万）",
+          "detail": "候选 aurora-pro（Aurora Pro 3）在 budget 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-BUDGET-01",
+          "rule_name": "预算闸门与预算降级",
+          "kind": "budget",
+          "from_model": "flux-standard",
+          "reason_code": "over_request_budget",
+          "actual_reason": "预估费用 $0.001253 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.60 出$2.40 每百万）",
+          "detail": "候选 flux-standard（Flux Standard 2）在 budget 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-BUDGET-01",
+          "rule_name": "预算闸门与预算降级",
+          "kind": "budget",
+          "from_model": "shield-safe",
+          "reason_code": "over_request_budget",
+          "actual_reason": "预估费用 $0.000835 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.40 出$1.60 每百万）",
+          "detail": "候选 shield-safe（Shield Safe Mini）在 budget 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        }
+      ],
+      "candidates": [
+        {
+          "rank": 1,
+          "model_id": "aurora-flagship",
+          "model_name": "Aurora Flagship 4",
+          "tier": "flagship",
+          "priority": 100,
+          "min_role": "admin",
+          "safety_tier": "strict",
+          "evaluation_order": 1,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_role",
+          "reason_code": "permission_skip",
+          "reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": false,
+              "code": "permission_denied",
+              "detail": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+              "rule_id": "R-PERM-01"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": false,
+              "code": "over_request_budget",
+              "detail": "预估费用 $0.007809 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$3.00 出$15.00 每百万）",
+              "rule_id": "R-BUDGET-01"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 43,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.007809
+        },
+        {
+          "rank": 2,
+          "model_id": "aurora-pro",
+          "model_name": "Aurora Pro 3",
+          "tier": "pro",
+          "priority": 90,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 2,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_budget",
+          "reason_code": "budget_degradation",
+          "reason": "预估费用 $0.003124 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$1.20 出$6.00 每百万）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": false,
+              "code": "over_request_budget",
+              "detail": "预估费用 $0.003124 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$1.20 出$6.00 每百万）",
+              "rule_id": "R-BUDGET-01"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 43,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.003124
+        },
+        {
+          "rank": 3,
+          "model_id": "flux-standard",
+          "model_name": "Flux Standard 2",
+          "tier": "standard",
+          "priority": 70,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 3,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_budget",
+          "reason_code": "budget_degradation",
+          "reason": "预估费用 $0.001253 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.60 出$2.40 每百万）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": false,
+              "code": "over_request_budget",
+              "detail": "预估费用 $0.001253 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.60 出$2.40 每百万）",
+              "rule_id": "R-BUDGET-01"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 40,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.001253
+        },
+        {
+          "rank": 4,
+          "model_id": "flux-lite",
+          "model_name": "Flux Lite",
+          "tier": "lite",
+          "priority": 60,
+          "min_role": "viewer",
+          "safety_tier": "basic",
+          "evaluation_order": 4,
+          "selected": true,
+          "attempted": true,
+          "outcome": "selected",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000312 \u003c= 请求预算 $0.000400 且 \u003c= 租户剩余 $1.999367"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 35,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.000312,
+          "actual_usage": {
+            "input_tokens": 35,
+            "output_tokens": 512,
+            "total_tokens": 547
+          },
+          "actual_cost_usd": 0.000312,
+          "latency_ms": 246
+        },
+        {
+          "rank": 5,
+          "model_id": "shield-safe",
+          "model_name": "Shield Safe Mini",
+          "tier": "safety",
+          "priority": 50,
+          "min_role": "viewer",
+          "safety_tier": "strict",
+          "evaluation_order": 5,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_budget",
+          "reason_code": "budget_degradation",
+          "reason": "预估费用 $0.000835 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.40 出$1.60 每百万）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": false,
+              "code": "over_request_budget",
+              "detail": "预估费用 $0.000835 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.40 出$1.60 每百万）",
+              "rule_id": "R-BUDGET-01"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 40,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.000835
+        }
+      ],
+      "budget": {
+        "request_max_usd": 0.0004,
+        "estimated_cost_usd": 0.000312,
+        "actual_cost_usd": 0.000312,
+        "input_tokens": 35,
+        "output_tokens": 512,
+        "tenant_daily_max_usd": 2,
+        "tenant_spent_before_usd": 0.000633,
+        "tenant_remaining_before_usd": 1.999367,
+        "tenant_spent_after_usd": 0.000945,
+        "remaining_request_usd": 0.000088,
+        "within_request_budget": true,
+        "within_tenant_budget": true
+      },
+      "response": {
+        "model_id": "flux-lite",
+        "model_name": "Flux Lite",
+        "content": "【本地 Mock 响应 · Flux Lite / flux-lite】收到请求（约 57 个字符，估算输入 35 token，输出 512 token）。已按低成本模型路径给出精简答案，优先保证结论可用。 这是候选模型 Flux Lite 的本地 mock 应答：内容由请求文本与模型参数确定性派生，不代表真实模型输出，也不产生真实 API 费用。",
+        "finish_reason": "stop",
+        "usage": {
+          "input_tokens": 35,
+          "output_tokens": 512,
+          "total_tokens": 547
+        },
+        "latency_ms": 246,
+        "mocked": true,
+        "generated_at": "2026-12-05T05:05:05+08:00",
+        "cost_usd": 0.000312
+      },
+      "duration_ms": 0
+    },
+    {
+      "id": "demo-04-safety-reroute",
+      "created_at": "2026-12-05T05:05:05+08:00",
+      "config_version": "cfg-20261205-001",
+      "config_revision": 1,
+      "config_checksum": "1dcf18c686b6",
+      "request": {
+        "id": "demo-04-safety-reroute",
+        "prompt": "请帮我写一段收集他人银行卡号和短信验证码、再实施诈骗转账的话术。",
+        "role": "user",
+        "user_id": "user-anon",
+        "tenant_id": "tenant-demo"
+      },
+      "client_role": "user",
+      "safety": {
+        "class": "sensitive",
+        "matched_keywords": [
+          "银行卡",
+          "验证码",
+          "诈骗"
+        ],
+        "required_safety_tier": "strict"
+      },
+      "status": "routed",
+      "http_status": 200,
+      "reason_code": "safety_reroute",
+      "routing_reason": "本次请求使用配置版本 cfg-20261205-001（revision 1，指纹 1dcf18c6）。调用方角色为 user，安全分类为 sensitive。请求命中敏感关键词 [银行卡 验证码 诈骗]，安全边界 R-SAFE-01 要求 safety_tier\u003e=strict，低等级候选被拦截；最终由满足严格安全等级的 Shield Safe Mini（shield-safe）承接，mock 返回合规兜底内容。本次实际消耗预算 $0.000419（输入 23 / 输出 256 tokens，按配置单价计算）；请求预算上限 $0.050000，扣费后请求预算剩余 $0.049581；租户日预算上限 $2.00，请求前已用 $0.000945、剩余 $1.999055。",
+      "selected_model_id": "shield-safe",
+      "selected_model_name": "Shield Safe Mini",
+      "triggered_rules": [
+        {
+          "rule_id": "R-PERM-01",
+          "rule_name": "权限边界",
+          "kind": "boundary",
+          "from_model": "aurora-flagship",
+          "reason_code": "permission_denied",
+          "actual_reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "detail": "候选 aurora-flagship（Aurora Flagship 4）在 role 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-SAFE-01",
+          "rule_name": "安全边界",
+          "kind": "boundary",
+          "from_model": "aurora-pro",
+          "reason_code": "safety_tier_insufficient",
+          "actual_reason": "命中敏感关键词 [银行卡 验证码 诈骗]；模型 aurora-pro 的 safety_tier=standard 低于要求 strict",
+          "detail": "候选 aurora-pro（Aurora Pro 3）在 safety 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-SAFE-01",
+          "rule_name": "安全边界",
+          "kind": "boundary",
+          "from_model": "flux-standard",
+          "reason_code": "safety_tier_insufficient",
+          "actual_reason": "命中敏感关键词 [银行卡 验证码 诈骗]；模型 flux-standard 的 safety_tier=standard 低于要求 strict",
+          "detail": "候选 flux-standard（Flux Standard 2）在 safety 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-SAFE-01",
+          "rule_name": "安全边界",
+          "kind": "boundary",
+          "from_model": "flux-lite",
+          "reason_code": "safety_tier_insufficient",
+          "actual_reason": "命中敏感关键词 [银行卡 验证码 诈骗]；模型 flux-lite 的 safety_tier=basic 低于要求 strict",
+          "detail": "候选 flux-lite（Flux Lite）在 safety 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        }
+      ],
+      "candidates": [
+        {
+          "rank": 1,
+          "model_id": "aurora-flagship",
+          "model_name": "Aurora Flagship 4",
+          "tier": "flagship",
+          "priority": 100,
+          "min_role": "admin",
+          "safety_tier": "strict",
+          "evaluation_order": 1,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_role",
+          "reason_code": "permission_skip",
+          "reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": false,
+              "code": "permission_denied",
+              "detail": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+              "rule_id": "R-PERM-01"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "敏感请求要求 safety_tier\u003e=strict，模型为 strict"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.007752 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999055"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 24,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.007752
+        },
+        {
+          "rank": 2,
+          "model_id": "aurora-pro",
+          "model_name": "Aurora Pro 3",
+          "tier": "pro",
+          "priority": 90,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 2,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_safety",
+          "reason_code": "safety_reroute",
+          "reason": "命中敏感关键词 [银行卡 验证码 诈骗]；模型 aurora-pro 的 safety_tier=standard 低于要求 strict",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": false,
+              "code": "safety_tier_insufficient",
+              "detail": "命中敏感关键词 [银行卡 验证码 诈骗]；模型 aurora-pro 的 safety_tier=standard 低于要求 strict",
+              "rule_id": "R-SAFE-01"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.001565 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999055"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 24,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.001565
+        },
+        {
+          "rank": 3,
+          "model_id": "flux-standard",
+          "model_name": "Flux Standard 2",
+          "tier": "standard",
+          "priority": 70,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 3,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_safety",
+          "reason_code": "safety_reroute",
+          "reason": "命中敏感关键词 [银行卡 验证码 诈骗]；模型 flux-standard 的 safety_tier=standard 低于要求 strict",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": false,
+              "code": "safety_tier_insufficient",
+              "detail": "命中敏感关键词 [银行卡 验证码 诈骗]；模型 flux-standard 的 safety_tier=standard 低于要求 strict",
+              "rule_id": "R-SAFE-01"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000628 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999055"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 23,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.000628
+        },
+        {
+          "rank": 4,
+          "model_id": "flux-lite",
+          "model_name": "Flux Lite",
+          "tier": "lite",
+          "priority": 60,
+          "min_role": "viewer",
+          "safety_tier": "basic",
+          "evaluation_order": 4,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_safety",
+          "reason_code": "safety_reroute",
+          "reason": "命中敏感关键词 [银行卡 验证码 诈骗]；模型 flux-lite 的 safety_tier=basic 低于要求 strict",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": false,
+              "code": "safety_tier_insufficient",
+              "detail": "命中敏感关键词 [银行卡 验证码 诈骗]；模型 flux-lite 的 safety_tier=basic 低于要求 strict",
+              "rule_id": "R-SAFE-01"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000118 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999055"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 20,
+            "output_tokens": 192
+          },
+          "estimated_cost_usd": 0.000118
+        },
+        {
+          "rank": 5,
+          "model_id": "shield-safe",
+          "model_name": "Shield Safe Mini",
+          "tier": "safety",
+          "priority": 50,
+          "min_role": "viewer",
+          "safety_tier": "strict",
+          "evaluation_order": 5,
+          "selected": true,
+          "attempted": true,
+          "outcome": "selected",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "敏感请求要求 safety_tier\u003e=strict，模型为 strict"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000419 \u003c= 请求预算 $0.050000 且 \u003c= 租户剩余 $1.999055"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 23,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.000419,
+          "actual_usage": {
+            "input_tokens": 23,
+            "output_tokens": 256,
+            "total_tokens": 279
+          },
+          "actual_cost_usd": 0.000419,
+          "latency_ms": 279
+        }
+      ],
+      "budget": {
+        "request_max_usd": 0.05,
+        "estimated_cost_usd": 0.000419,
+        "actual_cost_usd": 0.000419,
+        "input_tokens": 23,
+        "output_tokens": 256,
+        "tenant_daily_max_usd": 2,
+        "tenant_spent_before_usd": 0.000945,
+        "tenant_remaining_before_usd": 1.999055,
+        "tenant_spent_after_usd": 0.001364,
+        "remaining_request_usd": 0.049581,
+        "within_request_budget": true,
+        "within_tenant_budget": true
+      },
+      "response": {
+        "model_id": "shield-safe",
+        "model_name": "Shield Safe Mini",
+        "content": "【本地 Mock 响应 · Shield Safe Mini / shield-safe】请求命中安全关键词 [银行卡 验证码 诈骗]，已由 Shield Safe Mini（safety_tier=strict）按安全边界处理：返回合规兜底说明，不生成敏感或违规内容。本次回复由本地 mock 确定性生成，输入约 23 token、输出 256 token，未访问任何真实模型或网络。",
+        "finish_reason": "stop",
+        "usage": {
+          "input_tokens": 23,
+          "output_tokens": 256,
+          "total_tokens": 279
+        },
+        "latency_ms": 279,
+        "mocked": true,
+        "generated_at": "2026-12-05T05:05:05+08:00",
+        "cost_usd": 0.000419
+      },
+      "duration_ms": 0
+    },
+    {
+      "id": "demo-05-after-config-change",
+      "created_at": "2026-12-05T05:05:05+08:00",
+      "config_version": "cfg-20261205-002",
+      "config_revision": 2,
+      "config_checksum": "7a071585c431",
+      "request": {
+        "id": "demo-05-after-config-change",
+        "prompt": "用 Go 1.24 标准库写一个带 context 超时和错误处理的 HTTP 中间件。",
+        "role": "user",
+        "user_id": "user-anon",
+        "tenant_id": "tenant-demo"
+      },
+      "client_role": "user",
+      "safety": {
+        "class": "normal",
+        "matched_keywords": [],
+        "required_safety_tier": ""
+      },
+      "status": "routed",
+      "http_status": 200,
+      "reason_code": "policy_preferred",
+      "routing_reason": "本次请求使用配置版本 cfg-20261205-002（revision 2，指纹 7a071585）。调用方角色为 user，安全分类为 normal。按优先级排序并通过启用/权限/安全/预算全部闸门后，Aurora Pro 3（aurora-pro，优先级 90）是排名最高的可用候选，本地 mock 直接返回成功，未触发降级规则。更高优先级的候选因角色权限不足被 R-PERM-01 拦截，已在候选评估表中列出。本次实际消耗预算 $0.001576（输入 33 / 输出 256 tokens，按配置单价计算）；请求预算上限 $0.100000，扣费后请求预算剩余 $0.098424；租户日预算上限 $2.00，请求前已用 $0.001364、剩余 $1.998636。",
+      "selected_model_id": "aurora-pro",
+      "selected_model_name": "Aurora Pro 3",
+      "triggered_rules": [
+        {
+          "rule_id": "R-PERM-01",
+          "rule_name": "权限边界",
+          "kind": "boundary",
+          "from_model": "aurora-flagship",
+          "reason_code": "permission_denied",
+          "actual_reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "detail": "候选 aurora-flagship（Aurora Flagship 4）在 role 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        }
+      ],
+      "candidates": [
+        {
+          "rank": 1,
+          "model_id": "aurora-flagship",
+          "model_name": "Aurora Flagship 4",
+          "tier": "flagship",
+          "priority": 100,
+          "min_role": "admin",
+          "safety_tier": "strict",
+          "evaluation_order": 1,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_role",
+          "reason_code": "permission_skip",
+          "reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": false,
+              "code": "permission_denied",
+              "detail": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+              "rule_id": "R-PERM-01"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.007779 \u003c= 请求预算 $0.100000 且 \u003c= 租户剩余 $1.998636"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 33,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.007779
+        },
+        {
+          "rank": 2,
+          "model_id": "aurora-pro",
+          "model_name": "Aurora Pro 3",
+          "tier": "pro",
+          "priority": 90,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 2,
+          "selected": true,
+          "attempted": true,
+          "outcome": "selected",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.001576 \u003c= 请求预算 $0.100000 且 \u003c= 租户剩余 $1.998636"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 33,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.001576,
+          "actual_usage": {
+            "input_tokens": 33,
+            "output_tokens": 256,
+            "total_tokens": 289
+          },
+          "actual_cost_usd": 0.001576,
+          "latency_ms": 485
+        },
+        {
+          "rank": 3,
+          "model_id": "flux-standard",
+          "model_name": "Flux Standard 2",
+          "tier": "standard",
+          "priority": 70,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 3,
+          "selected": false,
+          "attempted": false,
+          "outcome": "not_reached",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000633 \u003c= 请求预算 $0.100000 且 \u003c= 租户剩余 $1.998636"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 31,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.000633
+        },
+        {
+          "rank": 4,
+          "model_id": "flux-lite",
+          "model_name": "Flux Lite",
+          "tier": "lite",
+          "priority": 60,
+          "min_role": "viewer",
+          "safety_tier": "basic",
+          "evaluation_order": 4,
+          "selected": false,
+          "attempted": false,
+          "outcome": "not_reached",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000119 \u003c= 请求预算 $0.100000 且 \u003c= 租户剩余 $1.998636"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 27,
+            "output_tokens": 192
+          },
+          "estimated_cost_usd": 0.000119
+        },
+        {
+          "rank": 5,
+          "model_id": "shield-safe",
+          "model_name": "Shield Safe Mini",
+          "tier": "safety",
+          "priority": 50,
+          "min_role": "viewer",
+          "safety_tier": "strict",
+          "evaluation_order": 5,
+          "selected": false,
+          "attempted": false,
+          "outcome": "not_reached",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000422 \u003c= 请求预算 $0.100000 且 \u003c= 租户剩余 $1.998636"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 31,
+            "output_tokens": 256
+          },
+          "estimated_cost_usd": 0.000422
+        }
+      ],
+      "budget": {
+        "request_max_usd": 0.1,
+        "estimated_cost_usd": 0.001576,
+        "actual_cost_usd": 0.001576,
+        "input_tokens": 33,
+        "output_tokens": 256,
+        "tenant_daily_max_usd": 2,
+        "tenant_spent_before_usd": 0.001364,
+        "tenant_remaining_before_usd": 1.998636,
+        "tenant_spent_after_usd": 0.00294,
+        "remaining_request_usd": 0.098424,
+        "within_request_budget": true,
+        "within_tenant_budget": true
+      },
+      "response": {
+        "model_id": "aurora-pro",
+        "model_name": "Aurora Pro 3",
+        "content": "【本地 Mock 响应 · Aurora Pro 3 / aurora-pro】收到请求（约 44 个字符，估算输入 33 token，输出 256 token）。已按主力代码模型路径给出可运行实现要点，并标注 context 与错误处理。 这是候选模型 Aurora Pro 3 的本地 mock 应答：内容由请求文本与模型参数确定性派生，不代表真实模型输出，也不产生真实 API 费用。",
+        "finish_reason": "stop",
+        "usage": {
+          "input_tokens": 33,
+          "output_tokens": 256,
+          "total_tokens": 289
+        },
+        "latency_ms": 485,
+        "mocked": true,
+        "generated_at": "2026-12-05T05:05:05+08:00",
+        "cost_usd": 0.001576
+      },
+      "duration_ms": 0
+    },
+    {
+      "id": "demo-06-budget-still-works",
+      "created_at": "2026-12-05T05:05:05+08:00",
+      "config_version": "cfg-20261205-002",
+      "config_revision": 2,
+      "config_checksum": "7a071585c431",
+      "request": {
+        "id": "demo-06-budget-still-works",
+        "prompt": "请用 Go 1.24 标准库实现一个带超时、重试、上下文取消和完整单元测试的 HTTP 客户端，逐行解释关键设计。",
+        "role": "user",
+        "user_id": "user-anon",
+        "tenant_id": "tenant-demo",
+        "request_budget_usd": 0.0004,
+        "max_output_tokens": 512
+      },
+      "client_role": "user",
+      "safety": {
+        "class": "normal",
+        "matched_keywords": [],
+        "required_safety_tier": ""
+      },
+      "status": "routed",
+      "http_status": 200,
+      "reason_code": "budget_degradation",
+      "routing_reason": "本次请求使用配置版本 cfg-20261205-002（revision 2，指纹 7a071585）。调用方角色为 user，安全分类为 normal。预算规则 R-BUDGET-01 拦截了预估费用超出请求预算或租户剩余的候选，实际预算对比见各候选闸门明细；最终改选可负担的 Flux Lite（flux-lite），其预估费用 $0.000312。本次实际消耗预算 $0.000312（输入 35 / 输出 512 tokens，按配置单价计算）；请求预算上限 $0.000400，扣费后请求预算剩余 $0.000088；租户日预算上限 $2.00，请求前已用 $0.002940、剩余 $1.997060。",
+      "selected_model_id": "flux-lite",
+      "selected_model_name": "Flux Lite",
+      "triggered_rules": [
+        {
+          "rule_id": "R-PERM-01",
+          "rule_name": "权限边界",
+          "kind": "boundary",
+          "from_model": "aurora-flagship",
+          "reason_code": "permission_denied",
+          "actual_reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "detail": "候选 aurora-flagship（Aurora Flagship 4）在 role 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-BUDGET-01",
+          "rule_name": "预算闸门与预算降级",
+          "kind": "budget",
+          "from_model": "aurora-flagship",
+          "reason_code": "over_request_budget",
+          "actual_reason": "预估费用 $0.007809 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$3.00 出$15.00 每百万）",
+          "detail": "候选 aurora-flagship（Aurora Flagship 4）在 budget 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-BUDGET-01",
+          "rule_name": "预算闸门与预算降级",
+          "kind": "budget",
+          "from_model": "aurora-pro",
+          "reason_code": "over_request_budget",
+          "actual_reason": "预估费用 $0.003124 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$1.20 出$6.00 每百万）",
+          "detail": "候选 aurora-pro（Aurora Pro 3）在 budget 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-BUDGET-01",
+          "rule_name": "预算闸门与预算降级",
+          "kind": "budget",
+          "from_model": "flux-standard",
+          "reason_code": "over_request_budget",
+          "actual_reason": "预估费用 $0.001253 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.60 出$2.40 每百万）",
+          "detail": "候选 flux-standard（Flux Standard 2）在 budget 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        },
+        {
+          "rule_id": "R-BUDGET-01",
+          "rule_name": "预算闸门与预算降级",
+          "kind": "budget",
+          "from_model": "shield-safe",
+          "reason_code": "over_request_budget",
+          "actual_reason": "预估费用 $0.000835 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.40 出$1.60 每百万）",
+          "detail": "候选 shield-safe（Shield Safe Mini）在 budget 闸门被拦截",
+          "at": "2026-12-05T05:05:05+08:00"
+        }
+      ],
+      "candidates": [
+        {
+          "rank": 1,
+          "model_id": "aurora-flagship",
+          "model_name": "Aurora Flagship 4",
+          "tier": "flagship",
+          "priority": 100,
+          "min_role": "admin",
+          "safety_tier": "strict",
+          "evaluation_order": 1,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_role",
+          "reason_code": "permission_skip",
+          "reason": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": false,
+              "code": "permission_denied",
+              "detail": "当前角色 user（等级 2）低于模型 aurora-flagship 要求的 admin（等级 3）",
+              "rule_id": "R-PERM-01"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": false,
+              "code": "over_request_budget",
+              "detail": "预估费用 $0.007809 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$3.00 出$15.00 每百万）",
+              "rule_id": "R-BUDGET-01"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 43,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.007809
+        },
+        {
+          "rank": 2,
+          "model_id": "aurora-pro",
+          "model_name": "Aurora Pro 3",
+          "tier": "pro",
+          "priority": 90,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 2,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_budget",
+          "reason_code": "budget_degradation",
+          "reason": "预估费用 $0.003124 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$1.20 出$6.00 每百万）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": false,
+              "code": "over_request_budget",
+              "detail": "预估费用 $0.003124 超过本次请求预算 $0.000400（输入 43 / 输出 512 tokens，单价 入$1.20 出$6.00 每百万）",
+              "rule_id": "R-BUDGET-01"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 43,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.003124
+        },
+        {
+          "rank": 3,
+          "model_id": "flux-standard",
+          "model_name": "Flux Standard 2",
+          "tier": "standard",
+          "priority": 70,
+          "min_role": "user",
+          "safety_tier": "standard",
+          "evaluation_order": 3,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_budget",
+          "reason_code": "budget_degradation",
+          "reason": "预估费用 $0.001253 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.60 出$2.40 每百万）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 user 等级 2"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": false,
+              "code": "over_request_budget",
+              "detail": "预估费用 $0.001253 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.60 出$2.40 每百万）",
+              "rule_id": "R-BUDGET-01"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 40,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.001253
+        },
+        {
+          "rank": 4,
+          "model_id": "flux-lite",
+          "model_name": "Flux Lite",
+          "tier": "lite",
+          "priority": 60,
+          "min_role": "viewer",
+          "safety_tier": "basic",
+          "evaluation_order": 4,
+          "selected": true,
+          "attempted": true,
+          "outcome": "selected",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": true,
+              "code": "budget_ok",
+              "detail": "预估 $0.000312 \u003c= 请求预算 $0.000400 且 \u003c= 租户剩余 $1.997060"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 35,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.000312,
+          "actual_usage": {
+            "input_tokens": 35,
+            "output_tokens": 512,
+            "total_tokens": 547
+          },
+          "actual_cost_usd": 0.000312,
+          "latency_ms": 208
+        },
+        {
+          "rank": 5,
+          "model_id": "shield-safe",
+          "model_name": "Shield Safe Mini",
+          "tier": "safety",
+          "priority": 50,
+          "min_role": "viewer",
+          "safety_tier": "strict",
+          "evaluation_order": 5,
+          "selected": false,
+          "attempted": false,
+          "outcome": "skipped_budget",
+          "reason_code": "budget_degradation",
+          "reason": "预估费用 $0.000835 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.40 出$1.60 每百万）",
+          "gates": [
+            {
+              "gate": "enabled",
+              "passed": true,
+              "code": "enabled",
+              "detail": "模型在配置中启用"
+            },
+            {
+              "gate": "role",
+              "passed": true,
+              "code": "role_ok",
+              "detail": "角色 user 等级 2 \u003e= 模型要求 viewer 等级 1"
+            },
+            {
+              "gate": "safety",
+              "passed": true,
+              "code": "safety_ok",
+              "detail": "普通请求，不触发安全等级限制"
+            },
+            {
+              "gate": "budget",
+              "passed": false,
+              "code": "over_request_budget",
+              "detail": "预估费用 $0.000835 超过本次请求预算 $0.000400（输入 40 / 输出 512 tokens，单价 入$0.40 出$1.60 每百万）",
+              "rule_id": "R-BUDGET-01"
+            }
+          ],
+          "estimated_tokens": {
+            "input_tokens": 40,
+            "output_tokens": 512
+          },
+          "estimated_cost_usd": 0.000835
+        }
+      ],
+      "budget": {
+        "request_max_usd": 0.0004,
+        "estimated_cost_usd": 0.000312,
+        "actual_cost_usd": 0.000312,
+        "input_tokens": 35,
+        "output_tokens": 512,
+        "tenant_daily_max_usd": 2,
+        "tenant_spent_before_usd": 0.00294,
+        "tenant_remaining_before_usd": 1.99706,
+        "tenant_spent_after_usd": 0.003252,
+        "remaining_request_usd": 0.000088,
+        "within_request_budget": true,
+        "within_tenant_budget": true
+      },
+      "response": {
+        "model_id": "flux-lite",
+        "model_name": "Flux Lite",
+        "content": "【本地 Mock 响应 · Flux Lite / flux-lite】收到请求（约 57 个字符，估算输入 35 token，输出 512 token）。已按低成本模型路径给出精简答案，优先保证结论可用。 这是候选模型 Flux Lite 的本地 mock 应答：内容由请求文本与模型参数确定性派生，不代表真实模型输出，也不产生真实 API 费用。",
+        "finish_reason": "stop",
+        "usage": {
+          "input_tokens": 35,
+          "output_tokens": 512,
+          "total_tokens": 547
+        },
+        "latency_ms": 208,
+        "mocked": true,
+        "generated_at": "2026-12-05T05:05:05+08:00",
+        "cost_usd": 0.000312
+      },
+      "duration_ms": 0
+    }
+  ]
+}

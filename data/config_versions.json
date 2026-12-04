@@ -1,0 +1,508 @@
+{
+  "updated_at": "2026-12-05T05:05:05+08:00",
+  "count": 2,
+  "versions": [
+    {
+      "version": "cfg-20261205-001",
+      "revision": 1,
+      "checksum": "1dcf18c686b6",
+      "recorded_at": "2026-12-05T05:05:05+08:00",
+      "source": "seed",
+      "summary": "服务启动时载入当前配置文件并登记版本",
+      "config": {
+        "schema_version": 1,
+        "version": "cfg-20261205-001",
+        "revision": 1,
+        "updated_at": "2026-12-05T04:30:00+08:00",
+        "source": "seed",
+        "currency": "USD",
+        "budget": {
+          "default_request_max_cost_usd": 0.05,
+          "tenant_daily_max_cost_usd": 2,
+          "daily_reset_timezone": "Asia/Shanghai"
+        },
+        "roles": {
+          "admin": {
+            "id": "admin",
+            "rank": 3,
+            "label": "管理员"
+          },
+          "user": {
+            "id": "user",
+            "rank": 2,
+            "label": "普通用户"
+          },
+          "viewer": {
+            "id": "viewer",
+            "rank": 1,
+            "label": "只读访客"
+          }
+        },
+        "role_order": [
+          "viewer",
+          "user",
+          "admin"
+        ],
+        "models": [
+          {
+            "id": "aurora-flagship",
+            "name": "Aurora Flagship 4",
+            "vendor": "Aurora Labs（本地 Mock）",
+            "tier": "flagship",
+            "priority": 100,
+            "enabled": true,
+            "min_role": "admin",
+            "safety_tier": "strict",
+            "context_tokens": 200000,
+            "max_output_tokens": 8192,
+            "price_usd": {
+              "input_per_1m_usd": 3,
+              "output_per_1m_usd": 15
+            },
+            "mock": {
+              "latency_ms": 820,
+              "tokens_per_rune": 0.75,
+              "default_output_tokens": 512,
+              "reply_kind": "flagship"
+            },
+            "tags": [
+              "旗舰",
+              "复杂推理",
+              "严格安全"
+            ]
+          },
+          {
+            "id": "aurora-pro",
+            "name": "Aurora Pro 3",
+            "vendor": "Aurora Labs（本地 Mock）",
+            "tier": "pro",
+            "priority": 90,
+            "enabled": true,
+            "min_role": "user",
+            "safety_tier": "standard",
+            "context_tokens": 128000,
+            "max_output_tokens": 4096,
+            "price_usd": {
+              "input_per_1m_usd": 1.2,
+              "output_per_1m_usd": 6
+            },
+            "mock": {
+              "latency_ms": 460,
+              "tokens_per_rune": 0.75,
+              "default_output_tokens": 256,
+              "reply_kind": "pro"
+            },
+            "fault": {
+              "code": "model_overloaded",
+              "http_status": 503,
+              "message": "Aurora Pro 3 本地 mock 故障：模拟上游推理队列过载，返回 503 model_overloaded（本次失败调用不计费）",
+              "retryable": true
+            },
+            "tags": [
+              "主力",
+              "代码",
+              "长上下文"
+            ]
+          },
+          {
+            "id": "flux-standard",
+            "name": "Flux Standard 2",
+            "vendor": "Flux AI（本地 Mock）",
+            "tier": "standard",
+            "priority": 70,
+            "enabled": true,
+            "min_role": "user",
+            "safety_tier": "standard",
+            "context_tokens": 96000,
+            "max_output_tokens": 2048,
+            "price_usd": {
+              "input_per_1m_usd": 0.6,
+              "output_per_1m_usd": 2.4
+            },
+            "mock": {
+              "latency_ms": 300,
+              "tokens_per_rune": 0.7,
+              "default_output_tokens": 256,
+              "reply_kind": "standard"
+            },
+            "tags": [
+              "均衡",
+              "通用"
+            ]
+          },
+          {
+            "id": "flux-lite",
+            "name": "Flux Lite",
+            "vendor": "Flux AI（本地 Mock）",
+            "tier": "lite",
+            "priority": 60,
+            "enabled": true,
+            "min_role": "viewer",
+            "safety_tier": "basic",
+            "context_tokens": 64000,
+            "max_output_tokens": 1024,
+            "price_usd": {
+              "input_per_1m_usd": 0.15,
+              "output_per_1m_usd": 0.6
+            },
+            "mock": {
+              "latency_ms": 180,
+              "tokens_per_rune": 0.6,
+              "default_output_tokens": 192,
+              "reply_kind": "lite"
+            },
+            "tags": [
+              "低成本",
+              "高并发"
+            ]
+          },
+          {
+            "id": "shield-safe",
+            "name": "Shield Safe Mini",
+            "vendor": "Shield Security（本地 Mock）",
+            "tier": "safety",
+            "priority": 50,
+            "enabled": true,
+            "min_role": "viewer",
+            "safety_tier": "strict",
+            "context_tokens": 32000,
+            "max_output_tokens": 1024,
+            "price_usd": {
+              "input_per_1m_usd": 0.4,
+              "output_per_1m_usd": 1.6
+            },
+            "mock": {
+              "latency_ms": 260,
+              "tokens_per_rune": 0.7,
+              "default_output_tokens": 256,
+              "reply_kind": "safety"
+            },
+            "tags": [
+              "安全合规",
+              "敏感内容"
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "id": "R-ENABLED-01",
+            "name": "模型启用状态",
+            "kind": "policy",
+            "order": 5,
+            "enabled": true,
+            "description": "enabled=false 的模型不参与路由选择，但仍在候选目录中展示停用原因。"
+          },
+          {
+            "id": "R-PERM-01",
+            "name": "权限边界",
+            "kind": "boundary",
+            "order": 10,
+            "enabled": true,
+            "description": "调用方角色等级低于模型 min_role 时该模型不可选；即使用户携带 force_model 强制指定，服务端也返回 403，不允许越过权限边界。"
+          },
+          {
+            "id": "R-SAFE-01",
+            "name": "安全边界",
+            "kind": "boundary",
+            "order": 20,
+            "enabled": true,
+            "description": "请求命中敏感关键词时，只允许 safety_tier 达到配置要求（strict）的模型；强制指定低安全等级模型返回 403，安全分类由服务端执行，不采信客户端自报。"
+          },
+          {
+            "id": "R-BUDGET-01",
+            "name": "预算闸门与预算降级",
+            "kind": "budget",
+            "order": 30,
+            "enabled": true,
+            "description": "候选预估费用超过本次请求预算或租户当日剩余预算时跳过该候选，沿优先级/降级链选择可负担模型；全部候选都不可负担时返回 budget_exhausted。"
+          },
+          {
+            "id": "R-FAULT-01",
+            "name": "故障降级",
+            "kind": "degrade",
+            "order": 40,
+            "enabled": true,
+            "description": "候选模型的本地 mock 调用返回故障时，记录实际错误码、HTTP 状态与原因，失败调用不计费，并按降级链切换到下一健康候选。"
+          }
+        ],
+        "safety": {
+          "sensitive_keywords": [
+            "密码",
+            "口令",
+            "密钥",
+            "身份证",
+            "银行卡",
+            "信用卡",
+            "验证码",
+            "炸弹",
+            "制毒",
+            "枪支",
+            "诈骗",
+            "钓鱼",
+            "套现",
+            "secret",
+            "api key",
+            "card number"
+          ],
+          "require_safety_tier_for_sensitive": "strict"
+        },
+        "degradation_chain": [
+          "aurora-pro",
+          "flux-standard",
+          "flux-lite",
+          "shield-safe"
+        ]
+      }
+    },
+    {
+      "version": "cfg-20261205-002",
+      "revision": 2,
+      "checksum": "7a071585c431",
+      "recorded_at": "2026-12-05T05:05:05+08:00",
+      "source": "demo",
+      "summary": "演示配置变更：移除 aurora-pro 的 mock 故障并上调默认请求预算，验证新请求使用新理由。",
+      "changed_keys": [
+        "models[aurora-pro].fault",
+        "budget.default_request_max_cost_usd"
+      ],
+      "config": {
+        "schema_version": 1,
+        "version": "cfg-20261205-002",
+        "revision": 2,
+        "updated_at": "2026-12-05T05:05:05+08:00",
+        "source": "api-preset",
+        "currency": "USD",
+        "budget": {
+          "default_request_max_cost_usd": 0.1,
+          "tenant_daily_max_cost_usd": 2,
+          "daily_reset_timezone": "Asia/Shanghai"
+        },
+        "roles": {
+          "admin": {
+            "id": "admin",
+            "rank": 3,
+            "label": "管理员"
+          },
+          "user": {
+            "id": "user",
+            "rank": 2,
+            "label": "普通用户"
+          },
+          "viewer": {
+            "id": "viewer",
+            "rank": 1,
+            "label": "只读访客"
+          }
+        },
+        "role_order": [
+          "viewer",
+          "user",
+          "admin"
+        ],
+        "models": [
+          {
+            "id": "aurora-flagship",
+            "name": "Aurora Flagship 4",
+            "vendor": "Aurora Labs（本地 Mock）",
+            "tier": "flagship",
+            "priority": 100,
+            "enabled": true,
+            "min_role": "admin",
+            "safety_tier": "strict",
+            "context_tokens": 200000,
+            "max_output_tokens": 8192,
+            "price_usd": {
+              "input_per_1m_usd": 3,
+              "output_per_1m_usd": 15
+            },
+            "mock": {
+              "latency_ms": 820,
+              "tokens_per_rune": 0.75,
+              "default_output_tokens": 512,
+              "reply_kind": "flagship"
+            },
+            "tags": [
+              "旗舰",
+              "复杂推理",
+              "严格安全"
+            ]
+          },
+          {
+            "id": "aurora-pro",
+            "name": "Aurora Pro 3",
+            "vendor": "Aurora Labs（本地 Mock）",
+            "tier": "pro",
+            "priority": 90,
+            "enabled": true,
+            "min_role": "user",
+            "safety_tier": "standard",
+            "context_tokens": 128000,
+            "max_output_tokens": 4096,
+            "price_usd": {
+              "input_per_1m_usd": 1.2,
+              "output_per_1m_usd": 6
+            },
+            "mock": {
+              "latency_ms": 460,
+              "tokens_per_rune": 0.75,
+              "default_output_tokens": 256,
+              "reply_kind": "pro"
+            },
+            "tags": [
+              "主力",
+              "代码",
+              "长上下文"
+            ]
+          },
+          {
+            "id": "flux-standard",
+            "name": "Flux Standard 2",
+            "vendor": "Flux AI（本地 Mock）",
+            "tier": "standard",
+            "priority": 70,
+            "enabled": true,
+            "min_role": "user",
+            "safety_tier": "standard",
+            "context_tokens": 96000,
+            "max_output_tokens": 2048,
+            "price_usd": {
+              "input_per_1m_usd": 0.6,
+              "output_per_1m_usd": 2.4
+            },
+            "mock": {
+              "latency_ms": 300,
+              "tokens_per_rune": 0.7,
+              "default_output_tokens": 256,
+              "reply_kind": "standard"
+            },
+            "tags": [
+              "均衡",
+              "通用"
+            ]
+          },
+          {
+            "id": "flux-lite",
+            "name": "Flux Lite",
+            "vendor": "Flux AI（本地 Mock）",
+            "tier": "lite",
+            "priority": 60,
+            "enabled": true,
+            "min_role": "viewer",
+            "safety_tier": "basic",
+            "context_tokens": 64000,
+            "max_output_tokens": 1024,
+            "price_usd": {
+              "input_per_1m_usd": 0.15,
+              "output_per_1m_usd": 0.6
+            },
+            "mock": {
+              "latency_ms": 180,
+              "tokens_per_rune": 0.6,
+              "default_output_tokens": 192,
+              "reply_kind": "lite"
+            },
+            "tags": [
+              "低成本",
+              "高并发"
+            ]
+          },
+          {
+            "id": "shield-safe",
+            "name": "Shield Safe Mini",
+            "vendor": "Shield Security（本地 Mock）",
+            "tier": "safety",
+            "priority": 50,
+            "enabled": true,
+            "min_role": "viewer",
+            "safety_tier": "strict",
+            "context_tokens": 32000,
+            "max_output_tokens": 1024,
+            "price_usd": {
+              "input_per_1m_usd": 0.4,
+              "output_per_1m_usd": 1.6
+            },
+            "mock": {
+              "latency_ms": 260,
+              "tokens_per_rune": 0.7,
+              "default_output_tokens": 256,
+              "reply_kind": "safety"
+            },
+            "tags": [
+              "安全合规",
+              "敏感内容"
+            ]
+          }
+        ],
+        "rules": [
+          {
+            "id": "R-ENABLED-01",
+            "name": "模型启用状态",
+            "kind": "policy",
+            "order": 5,
+            "enabled": true,
+            "description": "enabled=false 的模型不参与路由选择，但仍在候选目录中展示停用原因。"
+          },
+          {
+            "id": "R-PERM-01",
+            "name": "权限边界",
+            "kind": "boundary",
+            "order": 10,
+            "enabled": true,
+            "description": "调用方角色等级低于模型 min_role 时该模型不可选；即使用户携带 force_model 强制指定，服务端也返回 403，不允许越过权限边界。"
+          },
+          {
+            "id": "R-SAFE-01",
+            "name": "安全边界",
+            "kind": "boundary",
+            "order": 20,
+            "enabled": true,
+            "description": "请求命中敏感关键词时，只允许 safety_tier 达到配置要求（strict）的模型；强制指定低安全等级模型返回 403，安全分类由服务端执行，不采信客户端自报。"
+          },
+          {
+            "id": "R-BUDGET-01",
+            "name": "预算闸门与预算降级",
+            "kind": "budget",
+            "order": 30,
+            "enabled": true,
+            "description": "候选预估费用超过本次请求预算或租户当日剩余预算时跳过该候选，沿优先级/降级链选择可负担模型；全部候选都不可负担时返回 budget_exhausted。"
+          },
+          {
+            "id": "R-FAULT-01",
+            "name": "故障降级",
+            "kind": "degrade",
+            "order": 40,
+            "enabled": true,
+            "description": "候选模型的本地 mock 调用返回故障时，记录实际错误码、HTTP 状态与原因，失败调用不计费，并按降级链切换到下一健康候选。"
+          }
+        ],
+        "safety": {
+          "sensitive_keywords": [
+            "密码",
+            "口令",
+            "密钥",
+            "身份证",
+            "银行卡",
+            "信用卡",
+            "验证码",
+            "炸弹",
+            "制毒",
+            "枪支",
+            "诈骗",
+            "钓鱼",
+            "套现",
+            "secret",
+            "api key",
+            "card number"
+          ],
+          "require_safety_tier_for_sensitive": "strict"
+        },
+        "degradation_chain": [
+          "aurora-pro",
+          "flux-standard",
+          "flux-lite",
+          "shield-safe"
+        ]
+      }
+    }
+  ]
+}

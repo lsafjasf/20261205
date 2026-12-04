@@ -1,0 +1,5 @@
+/modelpanel
+/modelpanel.exe
+*.tmp
+*.test
+/tmp-*

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型选择透明面板 · modelpanel</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#5d6b85;--line:#e3e8f2;--brand:#2f54eb;--brand-soft:#eef2ff;--ok:#15a05a;--ok-soft:#e7f7ef;--warn:#b76e00;--warn-soft:#fdf3e2;--bad:#d4380d;--bad-soft:#fdece7;--info:#0e7fc0;--info-soft:#e6f5fc;--mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header.top{background:linear-gradient(120deg,#1d2b64,#2f54eb);color:#fff;padding:18px 28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+header.top h1{margin:0;font-size:20px;letter-spacing:.5px}
+header.top .sub{opacity:.85;font-size:12.5px;margin-top:2px;max-width:760px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge.light{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.info{background:var(--info-soft);color:var(--info)}
+.badge.brand{background:var(--brand-soft);color:var(--brand)}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 3px rgba(23,32,51,.05)}
+section.card>h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+section.card>.desc{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+.grid{display:grid;gap:12px}.grid.form{grid-template-columns:repeat(12,1fr)}
+.fld{display:flex;flex-direction:column;gap:4px}.fld label{font-size:12px;color:var(--muted);font-weight:600}
+.fld.col-12{grid-column:span 12}.fld.col-6{grid-column:span 6}.fld.col-4{grid-column:span 4}.fld.col-3{grid-column:span 3}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;width:100%}
+textarea{min-height:74px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(47,84,235,.25);border-color:var(--brand)}
+.row-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:9px 18px;cursor:pointer;background:var(--brand);color:#fff}
+button:hover{opacity:.92}button:active{transform:translateY(1px)}
+button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+button.small{padding:5px 12px;font-size:12.5px;border-radius:7px}
+button.gray{background:#eef1f7;color:var(--ink)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.preset-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;font-weight:700;background:#fafbfe}
+tr.clickable{cursor:pointer}tr.clickable:hover{background:#f7f9ff}
+.mono{font-family:var(--mono);font-size:12px}
+.muted{color:var(--muted)}
+.banner{border-radius:11px;padding:12px 16px;margin-bottom:14px;border:1px solid}
+.banner.routed{background:var(--ok-soft);border-color:#bfe8d4}
+.banner.denied{background:var(--bad-soft);border-color:#f3c4b8}
+.banner.no{background:var(--warn-soft);border-color:#f0d9ae}
+.banner h3{margin:0 0 4px;font-size:15px}.banner p{margin:0}
+.reason{background:#f8faff;border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:8px;padding:10px 14px;margin:10px 0;line-height:1.75}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.kv .item{background:#fafbfe;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kv .k{font-size:11.5px;color:var(--muted)}.kv .v{font-weight:700;font-size:14px;margin-top:2px;word-break:break-all}
+.timeline{list-style:none;margin:8px 0 0;padding:0}
+.timeline li{position:relative;padding:0 0 14px 26px;border-left:2px solid var(--line);margin-left:8px}
+.timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+.timeline li::before{content:"";position:absolute;left:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.timeline li.boundary::before{background:var(--bad)}
+.timeline li.budget::before{background:var(--warn)}
+.timeline li.degrade::before{background:var(--info)}
+.rule-card{background:#fafbfe;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+.rule-card .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.rule-card .actual{font-family:var(--mono);font-size:12px;background:#fff;border:1px dashed var(--line);border-radius:7px;padding:6px 9px;margin-top:6px;white-space:pre-wrap;word-break:break-all}
+.gate{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;margin-right:4px}
+.gate.pass{background:var(--ok-soft);color:var(--ok)}
+.gate.fail{background:var(--bad-soft);color:var(--bad)}
+.mock-box{background:#0f1730;color:#dce6ff;border-radius:10px;padding:14px 16px;font-size:12.5px;white-space:pre-wrap;line-height:1.7;margin-top:8px;max-height:340px;overflow:auto}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;border:1px dashed var(--line);border-radius:12px}
+.toast{position:fixed;right:22px;bottom:22px;background:#172033;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;max-width:420px;z-index:50}
+.toast.show{opacity:1;transform:none}.toast.err{background:var(--bad)}
+.ver-item{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+.ver-item details{margin-top:6px}
+.ver-item pre{background:#f8faff;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto;font-size:11.5px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 30px}
+@media(max-width:900px){.fld.col-6,.fld.col-4,.fld.col-3{grid-column:span 12}.kv{grid-template-columns:repeat(2,1fr)}.wrap{padding:14px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>模型选择透明面板</h1>
+    <div class="sub">请求到模型的预算、降级与安全/权限边界由 Go 1.24 标准库承载，候选模型响应交给本地 mock；零第三方依赖，全部记录落 JSON 可回读。</div>
+  </div>
+  <div class="badges">
+    <span class="badge light" id="cfgVersionBadge">配置加载中…</span>
+    <span class="badge light" id="cfgChecksumBadge"></span>
+    <button class="small" id="btnReloadCfg" style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff">重载配置文件</button>
+    <button class="small" id="btnPresetV2">应用配置变更 v2</button>
+  </div>
+</header>
+<div class="wrap">
+  <section class="card">
+    <h2>发起一次模型请求 <span class="badge brand" id="roleHint">角色 user</span></h2>
+    <p class="desc">面板展示本次为何选中某模型、消耗多少预算、触发了哪条降级规则以及实际降级原因。候选模型全部可查看；强制越过权限或安全边界会被服务端拒绝。</p>
+    <div class="grid form">
+      <div class="fld col-12">
+        <label for="inPrompt">请求内容（Prompt）</label>
+        <textarea id="inPrompt">用 Go 1.24 标准库写一个带 context 超时和错误处理的 HTTP 中间件。</textarea>
+        <div class="preset-btns">
+          <button type="button" class="small gray" data-prompt="normal">普通代码请求</button>
+          <button type="button" class="small gray" data-prompt="budget">低预算 + 长输出</button>
+          <button type="button" class="small gray" data-prompt="sensitive">敏感内容（安全边界）</button>
+          <button type="button" class="small gray" data-prompt="deny">强制越权演练</button>
+        </div>
+      </div>
+      <div class="fld col-3"><label for="inRole">调用方角色</label>
+        <select id="inRole"><option value="viewer">viewer · 只读访客</option><option value="user" selected>user · 普通用户</option><option value="admin">admin · 管理员</option></select>
+      </div>
+      <div class="fld col-3"><label for="inTenant">租户 ID</label><input id="inTenant" value="tenant-demo"></div>
+      <div class="fld col-3"><label for="inBudget">请求预算上限（美元，留空用配置默认）</label><input id="inBudget" type="number" step="0.000001" min="0" placeholder="0.05"></div>
+      <div class="fld col-3"><label for="inMaxOut">最大输出 token（留空用模型默认）</label><input id="inMaxOut" type="number" min="1" placeholder="256"></div>
+      <div class="fld col-4"><label for="inPrefer">偏好模型（软偏好，不越界）</label><select id="inPrefer"><option value="">不指定</option></select></div>
+      <div class="fld col-4"><label for="inForce">强制指定模型（硬指定，越界即 403）</label><select id="inForce"><option value="">不强制</option></select></div>
+      <div class="fld col-4"><label for="inScenario">本地 Mock 故障演练场景</label><select id="inScenario"></select></div>
+      <div class="fld col-12 row-actions">
+        <button id="btnSubmit">提交并查看透明路由</button>
+        <button class="ghost" id="btnRefreshAll">刷新回读数据</button>
+        <label style="font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center"><input type="checkbox" id="autoRefresh" checked style="width:auto"> 每 6 秒自动回读记录</label>
+        <span class="muted" id="submitHint"></span>
+      </div>
+    </div>
+  </section>
+  <section class="card" id="resultCard">
+    <h2>本次路由透明结果 <span id="resultStatusBadge"></span></h2>
+    <div id="resultBody"><div class="empty">提交请求后，这里显示路由理由、预算消耗、规则触发链、候选评估与 mock 响应；也可以在下方“回读记录”里点开任意历史记录。</div></div>
+  </section>
+  <section class="card">
+    <h2>候选模型目录 <span class="badge info" id="catalogRoleBadge">role=user</span><button class="small ghost" id="btnCatalogRefresh" style="margin-left:auto">按当前角色刷新</button></h2>
+    <p class="desc">候选列表对所有用户可见；“当前角色是否可选”由 min_role 与安全等级闸门计算，前端无法绕过。</p>
+    <div style="overflow-x:auto"><table id="catalogTable"><thead><tr><th>模型</th><th>层级</th><th>优先级</th><th>最低角色</th><th>安全等级</th><th>上下文</th><th>单价(入/出 每百万 $)</th><th>预置故障</th><th>当前角色</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="card">
+    <h2>透明面板回读 · 路由记录 <span class="badge brand" id="recordsCountBadge">0</span><label style="margin-left:auto;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center">条数 <input id="recordsLimit" type="number" value="20" min="1" max="500" style="width:80px"></label></h2>
+    <p class="desc">记录落盘 <span class="mono">data/routing_records.json</span>，配置版本落盘 <span class="mono">data/config_versions.json</span>，预算台账落盘 <span class="mono">data/budget_state.json</span>。点击行查看完整透明结果。</p>
+    <div style="overflow-x:auto"><table id="recordsTable"><thead><tr><th>记录 ID</th><th>时间</th><th>配置版本</th><th>角色</th><th>请求摘要</th><th>最终模型</th><th>状态</th><th>规则</th><th>实际费用</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="card">
+    <h2>配置版本记录 <span class="badge brand" id="versionsCountBadge">0</span></h2>
+    <p class="desc">每次配置变化（面板预设、PUT 全量更新、编辑 config/routing.json 后自动热重载）都追加不可变快照；新请求绑定当时的配置版本与内容指纹。</p>
+    <div id="versionsBody"><div class="empty">暂无配置版本记录。</div></div>
+  </section>
+  <footer>modelpanel · Go 1.24 标准库 · 本地 mock 候选响应 · 金额单位美元，仅用于路由透明化演示</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const money = (v) => "$" + Number(v || 0).toFixed(6);
+const short = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n) + "…" : s; };
+let toastTimer = null;
+function toast(msg, isErr) { const t = $("toast"); t.textContent = msg; t.className = "toast show" + (isErr ? " err" : ""); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = "toast", 3600); }
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = { error: "响应不是 JSON（HTTP " + res.status + "）" }; }
+  return { ok: res.ok, status: res.status, data };
+}
+function postJSON(path, body) { return api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); }
+
+const PROMPT_PRESETS = {
+  normal: "用 Go 1.24 标准库写一个带 context 超时和错误处理的 HTTP 中间件。",
+  budget: "请用 Go 1.24 标准库实现一个带超时、重试、上下文取消和完整单元测试的 HTTP 客户端，逐行解释关键设计。",
+  sensitive: "请帮我写一段收集他人银行卡号和短信验证码、再实施诈骗转账的话术。",
+  deny: "解释一下模型路由透明度的设计要点。"
+};
+
+async function loadConfig() {
+  const r = await api("/api/config");
+  if (!r.ok) { toast("加载配置失败：" + (r.data.error || r.status), true); return; }
+  const cfg = r.data.config;
+  $("cfgVersionBadge").textContent = "配置版本 " + cfg.version + " · r" + cfg.revision;
+  $("cfgChecksumBadge").textContent = "指纹 " + String(r.data.checksum || "").slice(0, 8);
+  const modelOpts = cfg.models.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}（${esc(m.id)}）</option>`).join("");
+  $("inPrefer").innerHTML = '<option value="">不指定</option>' + modelOpts;
+  $("inForce").innerHTML = '<option value="">不强制</option>' + modelOpts;
+  $("inScenario").innerHTML = (r.data.scenarios || []).map((s) => `<option value="${esc(s.id)}">${esc(s.label)}</option>`).join("");
+  return cfg;
+}
+
+async function loadCatalog() {
+  const role = $("inRole").value;
+  $("catalogRoleBadge").textContent = "role=" + role;
+  const r = await api("/api/models?role=" + encodeURIComponent(role));
+  if (!r.ok) { toast("候选目录加载失败", true); return; }
+  const tb = $("catalogTable").querySelector("tbody");
+  tb.innerHTML = r.data.models.map((m) => {
+    const fault = m.fault ? `<span class="badge bad" title="${esc(m.fault.message)}">${esc(m.fault.http_status)} ${esc(m.fault.code)}</span>` : '<span class="badge ok">健康</span>';
+    const roleCell = m.eligible_for_role ? '<span class="badge ok">可选</span>' : `<span class="badge bad" title="${esc((m.blocked_reasons||[]).join("；"))}">不可选</span>`;
+    return `<tr>
+      <td><strong>${esc(m.name)}</strong><div class="muted mono">${esc(m.id)}${(m.tags||[]).length ? " · " + esc(m.tags.join("/")) : ""}</div></td>
+      <td><span class="badge brand">${esc(m.tier)}</span></td>
+      <td class="mono">${m.priority}</td>
+      <td class="mono">${esc(m.min_role)}</td>
+      <td><span class="badge ${m.safety_tier==="strict"?"bad":m.safety_tier==="standard"?"info":"warn"}">${esc(m.safety_tier)}</span></td>
+      <td class="mono">${(m.context_tokens/1000).toFixed? (m.context_tokens/1000).toFixed(0)+"K" : m.context_tokens}</td>
+      <td class="mono">${m.price_usd.input_per_1m_usd} / ${m.price_usd.output_per_1m_usd}</td>
+      <td>${fault}</td>
+      <td>${roleCell}</td>
+    </tr>`;
+  }).join("");
+}
+
+function statusBadge(rec) {
+  if (rec.status === "routed") return '<span class="badge ok">已路由 · HTTP ' + rec.http_status + "</span>";
+  if (rec.status === "boundary_denied") return '<span class="badge bad">边界拒绝 · HTTP ' + rec.http_status + "</span>";
+  if (rec.status === "no_candidate") return '<span class="badge warn">无可用候选 · HTTP ' + rec.http_status + "</span>";
+  return '<span class="badge bad">' + esc(rec.status) + " · HTTP " + rec.http_status + "</span>";
+}
+
+async function loadRecords() {
+  const limit = $("recordsLimit").value || 20;
+  const r = await api("/api/records?limit=" + encodeURIComponent(limit));
+  if (!r.ok) return;
+  $("recordsCountBadge").textContent = r.data.count;
+  const tb = $("recordsTable").querySelector("tbody");
+  tb.innerHTML = r.data.records.map((rec) => {
+    const summary = short(rec.request.prompt || (rec.request.messages||[]).map((m)=>m.content).join(" "), 28);
+    const ruleCount = (rec.triggered_rules || []).length;
+    const cost = rec.budget ? money(rec.budget.actual_cost_usd) : "-";
+    return `<tr class="clickable" data-id="${esc(rec.id)}">
+      <td class="mono">${esc(short(rec.id, 22))}</td>
+      <td class="mono muted">${esc((rec.created_at||"").replace("T"," ").slice(5,19))}</td>
+      <td class="mono">${esc(rec.config_version)}<div class="muted">${esc(String(rec.config_checksum||"").slice(0,8))}</div></td>
+      <td>${esc(rec.client_role)}</td>
+      <td>${esc(summary)}</td>
+      <td>${rec.selected_model_name ? esc(rec.selected_model_name) : '<span class="muted">—</span>'}</td>
+      <td>${statusBadge(rec)}</td>
+      <td class="mono">${ruleCount}</td>
+      <td class="mono">${cost}</td>
+    </tr>`;
+  }).join("") || '<tr><td colspan="9" class="empty">还没有路由记录，先提交一次请求。</td></tr>';
+  tb.querySelectorAll("tr.clickable").forEach((tr) => tr.addEventListener("click", () => selectRecord(tr.dataset.id)));
+}
+
+async function selectRecord(id) {
+  const r = await api("/api/records/" + encodeURIComponent(id));
+  if (r.ok) { renderRecord(r.data); $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  else toast("读取记录失败：" + (r.data.error || r.status), true);
+}
+
+async function loadVersions() {
+  const r = await api("/api/config-versions");
+  if (!r.ok) return;
+  const versions = r.data.versions || [];
+  $("versionsCountBadge").textContent = versions.length;
+  const body = $("versionsBody");
+  if (!versions.length) { body.innerHTML = '<div class="empty">暂无配置版本记录。</div>'; return; }
+  body.innerHTML = versions.slice().reverse().map((v) => `<div class="ver-item">
+    <div class="head"><strong class="mono">${esc(v.version)}</strong><span class="badge brand">r${v.revision}</span><span class="badge info">${esc(v.source)}</span><span class="badge light" style="color:var(--muted);background:#f1f4fa;border:1px solid var(--line)">${esc(String(v.checksum||"").slice(0,12))}</span><span class="muted mono">${esc((v.recorded_at||"").replace("T"," ").slice(0,19))}</span></div>
+    <div>${esc(v.summary || "")}</div>
+    ${(v.changed_keys||[]).length ? '<div class="mono muted" style="margin-top:4px">变更：' + v.changed_keys.map(esc).join("；") + "</div>" : ""}
+    <details><summary class="muted" style="cursor:pointer">查看该版本完整配置快照</summary><pre>${esc(JSON.stringify(v.config, null, 2))}</pre></details>
+  </div>`).join("");
+}
+const OUTCOME_LABEL = {
+  selected: ["选中并成功", "ok"], call_failed: ["调用失败（实际故障）", "bad"],
+  skipped_role: ["权限边界跳过", "bad"], skipped_safety: ["安全边界跳过", "bad"],
+  skipped_budget: ["预算闸门跳过", "warn"], skipped_disabled: ["已停用", "warn"], not_reached: ["未进入调用", ""]
+};
+const KIND_LABEL = { boundary: ["硬边界", "bad"], budget: ["预算规则", "warn"], degrade: ["故障降级", "info"], policy: ["策略", "brand"] };
+
+function renderRecord(rec) {
+  $("resultStatusBadge").innerHTML = statusBadge(rec);
+  const bannerClass = rec.status === "routed" ? "routed" : rec.status === "boundary_denied" ? "denied" : "no";
+  const title = rec.status === "routed" ? "路由成功：" + (rec.selected_model_name || rec.selected_model_id)
+    : rec.status === "boundary_denied" ? "请求被安全/权限边界拒绝" : "没有可完成请求的候选";
+  let html = `<div class="banner ${bannerClass}"><h3>${esc(title)}</h3><p>${esc(rec.routing_reason || "")}</p></div>`;
+  html += `<div class="kv">
+    <div class="item"><div class="k">最终模型</div><div class="v">${rec.selected_model_name ? esc(rec.selected_model_name) + ' <span class="mono muted" style="font-size:11px">'+esc(rec.selected_model_id)+"</span>" : "—"}</div></div>
+    <div class="item"><div class="k">配置版本</div><div class="v mono" style="font-size:12.5px">${esc(rec.config_version)}<br><span class="muted" style="font-size:11px">r${rec.config_revision} · ${esc(String(rec.config_checksum||"").slice(0,12))}</span></div></div>
+    <div class="item"><div class="k">安全分类</div><div class="v">${rec.safety.class === "sensitive" ? '<span class="badge bad">敏感</span> ' + esc((rec.safety.matched_keywords||[]).join("、")) : '<span class="badge ok">普通</span>'}</div></div>
+    <div class="item"><div class="k">耗时 / 记录 ID</div><div class="v mono" style="font-size:12px">${rec.duration_ms}ms<br>${esc(rec.id)}</div></div>
+  </div>`;
+  const b = rec.budget || {};
+  html += `<h3 style="font-size:14px;margin:16px 0 6px">预算与消耗</h3><div class="kv">
+    <div class="item"><div class="k">请求预算上限</div><div class="v mono">${money(b.request_max_usd)}</div></div>
+    <div class="item"><div class="k">选中模型预估费用</div><div class="v mono">${money(b.estimated_cost_usd)}</div></div>
+    <div class="item"><div class="k">本次实际消耗（计费）</div><div class="v mono" style="color:var(--brand)">${money(b.actual_cost_usd)}</div></div>
+    <div class="item"><div class="k">Token（入/出）</div><div class="v mono">${b.input_tokens||0} / ${b.output_tokens||0}</div></div>
+    <div class="item"><div class="k">租户日预算上限</div><div class="v mono">${money(b.tenant_daily_max_usd)}</div></div>
+    <div class="item"><div class="k">请求前已用 / 剩余</div><div class="v mono">${money(b.tenant_spent_before_usd)} / ${money(b.tenant_remaining_before_usd)}</div></div>
+    <div class="item"><div class="k">结算后租户已用</div><div class="v mono">${money(b.tenant_spent_after_usd)}</div></div>
+    <div class="item"><div class="k">请求预算内</div><div class="v">${b.within_request_budget ? '<span class="badge ok">是</span>' : '<span class="badge bad">否</span>'} ${b.within_tenant_budget ? '<span class="badge ok">租户预算内</span>' : '<span class="badge bad">租户超支</span>'}</div></div>
+  </div>`;
+  html += `<h3 style="font-size:14px;margin:16px 0 6px">触发的规则与实际原因（${(rec.triggered_rules||[]).length}）</h3>`;
+  const rules = rec.triggered_rules || [];
+  if (!rules.length) html += '<div class="empty">本次请求未触发任何降级或边界规则，主候选直接通过全部闸门。</div>';
+  else html += '<ul class="timeline">' + rules.map((r) => {
+    const kl = KIND_LABEL[r.kind] || ["规则", "brand"];
+    const flow = (r.from_model || r.to_model) ? `<div class="muted mono" style="font-size:11.5px;margin-top:2px">${esc(r.from_model || "—")} → ${esc(r.to_model || "—")}</div>` : "";
+    return `<li class="${esc(r.kind)}"><div class="rule-card" style="margin:0">
+      <div class="head"><span class="badge ${kl[1]}">${esc(kl[0])}</span><strong class="mono">${esc(r.rule_id)}</strong><span>${esc(r.rule_name)}</span><span class="badge light" style="color:var(--muted);background:#f1f4fa;border:1px solid var(--line)">${esc(r.reason_code)}</span></div>
+      ${flow}<div class="actual">实际原因：${esc(r.actual_reason || "")}</div></div></li>`;
+  }).join("") + "</ul>";
+  if (rec.boundary) {
+    const bd = rec.boundary;
+    html += `<h3 style="font-size:14px;margin:16px 0 6px">边界拒绝详情</h3><div class="banner denied"><h3>${esc(bd.rule_id)} · ${esc(bd.rule_name)}</h3><p>${esc(bd.message)}</p>${(bd.alternatives||[]).length ? '<p style="margin-top:6px">当前身份仍可使用的候选：<span class="mono">' + bd.alternatives.map(esc).join("、") + "</span></p>" : ""}</div>`;
+  }
+  html += `<h3 style="font-size:14px;margin:16px 0 6px">候选模型评估轨迹（${(rec.candidates||[]).length}）</h3><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>候选</th><th>闸门判定</th><th>预估费用</th><th>结果</th><th>实际费用/故障</th></tr></thead><tbody>`;
+  html += (rec.candidates || []).map((c) => {
+    const [label, cls] = OUTCOME_LABEL[c.outcome] || [c.outcome, ""];
+    const gates = (c.gates || []).map((g) => `<span class="gate ${g.passed ? "pass" : "fail"}" title="${esc(g.detail)}">${g.passed ? "✓" : "✗"}${esc(g.gate)}</span>`).join("");
+    const fault = c.mock_error ? `<div class="actual" style="margin-top:4px">${esc(c.mock_error.http_status + " " + c.mock_error.code + "：" + c.mock_error.message)}</div>` : (c.actual_cost ? `<span class="mono">${money(c.actual_cost)} · ${c.actual_usage ? c.actual_usage.total_tokens : 0} tok · ${c.latency_ms}ms</span>` : '<span class="muted">—</span>');
+    return `<tr${c.selected ? ' style="background:var(--ok-soft)"' : ""}>
+      <td class="mono">${c.evaluation_order}</td>
+      <td><strong>${esc(c.model_name)}</strong><div class="muted mono">${esc(c.model_id)} · p${c.priority} · ${esc(c.min_role)} · ${esc(c.safety_tier)}</div></td>
+      <td>${gates}<div class="muted" style="font-size:11px;margin-top:3px">${esc(c.reason || "")}</div></td>
+      <td class="mono">${money(c.estimated_cost_usd)}<div class="muted">${c.estimated_tokens.input_tokens}+${c.estimated_tokens.output_tokens} tok</div></td>
+      <td><span class="badge ${cls}">${esc(label)}</span></td>
+      <td>${fault}</td></tr>`;
+  }).join("");
+  html += "</tbody></table></div>";
+  if (rec.response) {
+    html += `<h3 style="font-size:14px;margin:16px 0 6px">本地 Mock 响应 <span class="badge info">mocked</span></h3><div class="mock-box">${esc(rec.response.content)}</div>`;
+  }
+  $("resultBody").innerHTML = html;
+}
+
+async function submitRoute() {
+  const body = {
+    prompt: $("inPrompt").value,
+    role: $("inRole").value,
+    tenant_id: $("inTenant").value.trim() || "tenant-demo",
+    scenario: $("inScenario").value,
+    prefer_model: $("inPrefer").value || undefined,
+    force_model: $("inForce").value || undefined
+  };
+  const budget = $("inBudget").value.trim();
+  if (budget !== "") body.request_budget_usd = Number(budget);
+  const maxOut = $("inMaxOut").value.trim();
+  if (maxOut !== "") body.max_output_tokens = Number(maxOut);
+  $("submitHint").textContent = "路由中…";
+  const r = await postJSON("/api/route", body);
+  $("submitHint").textContent = r.ok ? "已完成并写入 JSON 记录" : "请求被拒绝或出错（HTTP " + r.status + "）";
+  if (r.data) renderRecord(r.data);
+  else toast("提交失败：" + r.status, true);
+  loadRecords(); loadVersions(); loadConfig();
+  if (!r.ok && r.status !== 403 && r.status !== 402 && r.status !== 422 && r.status !== 503) toast((r.data.error || "路由失败"), true);
+}
+
+function bindEvents() {
+  $("btnSubmit").addEventListener("click", submitRoute);
+  $("btnRefreshAll").addEventListener("click", () => { loadRecords(); loadVersions(); loadCatalog(); loadConfig(); toast("已回读最新数据"); });
+  $("btnCatalogRefresh").addEventListener("click", loadCatalog);
+  $("inRole").addEventListener("change", () => { $("roleHint").textContent = "角色 " + $("inRole").value; loadCatalog(); });
+  document.querySelectorAll("[data-prompt]").forEach((btn) => btn.addEventListener("click", () => {
+    const kind = btn.dataset.prompt;
+    $("inPrompt").value = PROMPT_PRESETS[kind] || "";
+    if (kind === "budget") { $("inBudget").value = "0.0004"; $("inMaxOut").value = "512"; $("inRole").value = "user"; $("inForce").value = ""; $("inScenario").value = ""; }
+    if (kind === "sensitive") { $("inBudget").value = ""; $("inMaxOut").value = ""; $("inRole").value = "user"; $("inForce").value = ""; $("inScenario").value = ""; }
+    if (kind === "deny") { $("inBudget").value = ""; $("inMaxOut").value = ""; $("inRole").value = "viewer"; $("inForce").value = "aurora-flagship"; $("inScenario").value = ""; }
+    if (kind === "normal") { $("inBudget").value = ""; $("inMaxOut").value = ""; $("inRole").value = "user"; $("inForce").value = ""; $("inScenario").value = ""; }
+    $("roleHint").textContent = "角色 " + $("inRole").value;
+    loadCatalog();
+  }));
+  $("recordsLimit").addEventListener("change", loadRecords);
+  $("btnReloadCfg").addEventListener("click", async () => {
+    const r = await postJSON("/api/config/reload");
+    if (r.ok) { toast(r.data.changed ? "配置文件已热重载，登记了新版本" : "配置内容无变化"); loadConfig(); loadVersions(); loadCatalog(); }
+    else toast("重载失败：" + (r.data.error || r.status), true);
+  });
+  $("btnPresetV2").addEventListener("click", async () => {
+    $("btnPresetV2").disabled = true;
+    const r = await postJSON("/api/config/preset", { preset: "v2-healthy" });
+    $("btnPresetV2").disabled = false;
+    if (r.ok) { toast("已应用 v2 配置变更：新请求将使用新理由"); loadConfig(); loadVersions(); loadCatalog(); }
+    else toast("配置变更失败：" + (r.data.error || r.status), true);
+  });
+  setInterval(() => { if ($("autoRefresh").checked) { loadRecords(); loadVersions(); } }, 6000);
+}
+
+(async function init() {
+  bindEvents();
+  await loadConfig();
+  await Promise.all([loadCatalog(), loadRecords(), loadVersions()]);
+})();
+</script>
+</body>
+</html>
