@@ -1,0 +1,6 @@
+# Local JSON persistence output (versions, rollbacks, latest pointer)
+/data/
+
+# Built binaries
+/mergetool
+*.out
