@@ -1,0 +1,73 @@
+{
+  "models": [
+    {
+      "id": "m-lite",
+      "name": "Lite 模型",
+      "contextWindow": 32000,
+      "maxOutputTokens": 4096,
+      "supportedTools": ["t-web-search"],
+      "capabilities": ["文本对话", "摘要"]
+    },
+    {
+      "id": "m-pro",
+      "name": "Pro 模型",
+      "contextWindow": 128000,
+      "maxOutputTokens": 8192,
+      "supportedTools": ["t-web-search", "t-code-interpreter", "t-file-access"],
+      "capabilities": ["文本对话", "代码生成", "函数调用"]
+    },
+    {
+      "id": "m-ultra",
+      "name": "Ultra 模型",
+      "contextWindow": 256000,
+      "maxOutputTokens": 16384,
+      "supportedTools": ["t-web-search", "t-code-interpreter", "t-file-access", "t-computer-use", "t-vision"],
+      "capabilities": ["文本对话", "代码生成", "函数调用", "视觉理解", "深度推理"]
+    }
+  ],
+  "tools": [
+    {"id": "t-web-search", "name": "联网搜索", "description": "访问公网检索实时信息"},
+    {"id": "t-code-interpreter", "name": "代码解释器", "description": "在沙箱中执行代码并返回结果"},
+    {"id": "t-file-access", "name": "文件访问", "description": "读写工作区文件"},
+    {"id": "t-computer-use", "name": "计算机操作", "description": "控制桌面应用完成多步操作"},
+    {"id": "t-vision", "name": "视觉理解", "description": "解析图片与多模态输入"}
+  ],
+  "plans": [
+    {
+      "id": "p-free",
+      "name": "免费版",
+      "rank": 10,
+      "models": ["m-lite"],
+      "tools": ["t-web-search"],
+      "contextWindow": 32000,
+      "concurrency": 1
+    },
+    {
+      "id": "p-pro",
+      "name": "专业版",
+      "rank": 20,
+      "models": ["m-lite", "m-pro"],
+      "tools": ["t-web-search", "t-code-interpreter", "t-file-access"],
+      "contextWindow": 128000,
+      "concurrency": 3
+    },
+    {
+      "id": "p-ultra",
+      "name": "旗舰版",
+      "rank": 30,
+      "models": ["m-lite", "m-pro", "m-ultra"],
+      "tools": ["t-web-search", "t-code-interpreter", "t-file-access", "t-computer-use", "t-vision"],
+      "contextWindow": 256000,
+      "concurrency": 8
+    },
+    {
+      "id": "p-deactivated",
+      "name": "停用档",
+      "rank": 0,
+      "models": [],
+      "tools": [],
+      "contextWindow": 0,
+      "concurrency": 0
+    }
+  ]
+}
