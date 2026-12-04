@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>悬停卡 {{.Citation.ID}}</title>
+<style>
+  body { font-family: system-ui, "PingFang SC", sans-serif; margin: 1.5rem; }
+  .card { max-width: 420px; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1rem; }
+  .stale { color: #b45309; font-weight: 600; }
+  code { background: #f1f5f9; padding: .1rem .35rem; border-radius: 6px; }
+  a { color: #1d4ed8; }
+</style></head>
+<body>
+<div class="card">
+  <h3 style="margin:.2rem 0">{{.Source.Title}} <small>v{{.Evidence.SourceVersion}}</small>
+    {{if .Stale}}<span class="stale">（引用已过期）</span>{{end}}</h3>
+  <p>稳定来源标识：<code>{{.Source.ID}}</code></p>
+  <p>固定证据版本：<code>{{.Evidence.ID}}</code></p>
+  <p>附件 <code>{{.Evidence.Locator.AttachmentID}}</code>
+     第 {{.Evidence.Locator.Page}} 页 · 第 {{.Evidence.Locator.Line}} 行 ·
+     字符 {{.Evidence.Locator.CharStart}}–{{.Evidence.Locator.CharEnd}}</p>
+  <blockquote>“{{.Evidence.Quote}}”</blockquote>
+  <p>
+    <a href="/back/{{.Citation.ID}}">打开回跳页</a> ·
+    <a href="/attachment/{{.Evidence.Locator.AttachmentID}}?page={{.Evidence.Locator.Page}}&line={{.Evidence.Locator.Line}}&start={{.Evidence.Locator.CharStart}}&end={{.Evidence.Locator.CharEnd}}">附件精确定位</a>
+  </p>
+</div>
+</body></html>

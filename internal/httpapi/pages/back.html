@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>引用回跳 {{.Citation.ID}}</title>
+<style>
+  body { font-family: system-ui, "PingFang SC", sans-serif; margin: 1.5rem; line-height: 1.7; }
+  .box { max-width: 640px; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1.25rem; }
+  .stale { background: #fff2e0; color: #b45309; padding: .5rem .75rem; border-radius: 8px; }
+  code { background: #f1f5f9; padding: .1rem .35rem; border-radius: 6px; }
+  .btn { display:inline-block; margin:.5rem .5rem 0 0; padding:.45rem .8rem; border-radius:8px;
+         background:#1d4ed8; color:#fff; text-decoration:none; }
+  .btn.ghost { background:#f8fafc; color:#1a1a1a; border:1px solid #94a3b8; }
+</style></head>
+<body>
+<div class="box">
+  <h2 style="margin-top:0">引用回跳 · <code>{{.Citation.ID}}</code></h2>
+  {{if .Stale}}
+  <p class="stale">该引用固定的证据已被新版本取代（来源已更新）。旧证据仍可读，可重生成受影响句以重新固定。</p>
+  {{else}}
+  <p>该引用固定的是当前证据版本。</p>
+  {{end}}
+  <p>来源：<b>{{.Source.Title}}</b>（稳定标识 <code>{{.Source.ID}}</code>，版本 v{{.Evidence.SourceVersion}}）</p>
+  <p>证据：<code>{{.Evidence.ID}}</code></p>
+  <p>定位：附件 <code>{{.Attachment.Name}}</code>（{{.Evidence.Locator.AttachmentID}}）
+     第 {{.Evidence.Locator.Page}} 页 / 第 {{.Evidence.Locator.Line}} 行 /
+     字符 {{.Evidence.Locator.CharStart}}–{{.Evidence.Locator.CharEnd}}</p>
+  <blockquote>“{{.Evidence.Quote}}”</blockquote>
+  <a class="btn" href="/attachment/{{.Evidence.Locator.AttachmentID}}?page={{.Evidence.Locator.Page}}&line={{.Evidence.Locator.Line}}&start={{.Evidence.Locator.CharStart}}&end={{.Evidence.Locator.CharEnd}}#hl">跳到附件精确位置</a>
+  <a class="btn ghost" href="/#sen-{{.SentenceID}}">返回生成句</a>
+  <button class="btn ghost" onclick="regen()">重生成受影响句（本地 mock）</button>
+</div>
+<script>
+async function regen() {
+  const r = await fetch('/api/documents/{{.DocID}}/sentences/{{.SentenceID}}/regenerate',
+    { method: 'POST' });
+  if (r.ok) location.href = '/#sen-{{.SentenceID}}';
+  else alert('重生成失败');
+}
+</script>
+</body></html>

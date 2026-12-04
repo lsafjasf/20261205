@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生成内容与行内引用</title>
+<style>
+  body { font-family: system-ui, "PingFang SC", sans-serif; margin: 2rem; color: #1a1a1a; }
+  .sentence { margin: 1rem 0; line-height: 1.8; }
+  .cite { display: inline-block; margin: 0 .15rem; padding: 0 .45em; border-radius: 10px;
+          background: #e7f0ff; color: #1d4ed8; font-size: .85em; cursor: pointer;
+          text-decoration: none; border: 1px solid #b9d2ff; }
+  .cite.stale { background: #fff2e0; color: #b45309; border-color: #f0c089; }
+  .badge { font-size: .72em; margin-left: .25em; padding: 0 .4em; border-radius: 8px;
+           background: #b45309; color: #fff; }
+  button { margin: .25rem .25rem 0 0; padding: .35rem .7rem; border-radius: 8px;
+           border: 1px solid #94a3b8; background: #f8fafc; cursor: pointer; }
+  button.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  pre#copy { background: #0f172a; color: #e2e8f0; padding: 1rem; border-radius: 10px;
+             white-space: pre-wrap; margin-top: 1rem; }
+  .row { margin: 1rem 0; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+<h1>生成内容（Go 1.24 标准库证据版本服务）</h1>
+<p>悬停 / 展开 / 跳转均解析引用所固定的同一证据版本。</p>
+{{range .Docs}}
+<h2>{{.Doc.Title}} <code>{{.Doc.ID}}</code></h2>
+{{range .Sentences}}
+<div class="sentence" id="sen-{{.Sentence.ID}}">
+  {{.Sentence.Text}}
+  {{range .Marks}}
+  <a class="cite{{if .Stale}} stale{{end}}"
+     href="/back/{{.Citation.ID}}"
+     data-citation="{{.Citation.ID}}"
+     target="_blank"
+     onmouseover="showHover(event, '{{.Citation.ID}}')">[{{.Citation.ID}}]{{if .Stale}}<span class="badge">过期</span>{{end}}</a>
+  {{end}}
+  <div class="row">
+    <button onclick="regenerate('{{$.Doc.ID}}', '{{.Sentence.ID}}')">从本地 mock 重生成该句</button>
+  </div>
+</div>
+{{end}}
+<div class="row">
+  <button class="primary" onclick="copyText('{{.Doc.ID}}')">复制文本（保留稳定来源标识）</button>
+  <button onclick="refreshSource()">模拟来源更新（标记过期）</button>
+</div>
+{{end}}
+<pre id="copy" hidden></pre>
+<div id="hovercard" hidden style="position:fixed;z-index:9;max-width:340px;background:#fff;
+     border:1px solid #cbd5e1;border-radius:10px;padding:.75rem;box-shadow:0 8px 24px #0002"></div>
+<script>
+async function showHover(e, id) {
+  const card = document.getElementById('hovercard');
+  const r = await fetch('/api/citations/' + id);
+  const d = await r.json();
+  const l = d.evidence.locator;
+  card.innerHTML =
+    '<b>' + d.source.title + '</b> v' + d.evidence.source_version +
+    (d.stale ? ' <span class="badge">过期</span>' : '') +
+    '<br><code>' + d.evidence.id + '</code>' +
+    '<br>附件 ' + l.attachment_id + ' 第' + l.page + '页 第' + l.line + '行' +
+    '<br>“' + d.evidence.quote + '”' +
+    '<br><a href="' + d.links.back + '" target="_blank">回跳页</a> · ' +
+    '<a href="' + d.links.attachment + '" target="_blank">附件定位</a>';
+  card.hidden = false;
+  card.style.left = Math.min(e.clientX + 14, innerWidth - 360) + 'px';
+  card.style.top = (e.clientY + 14) + 'px';
+}
+document.addEventListener('mouseover', e => {
+  if (!e.target.closest('.cite')) document.getElementById('hovercard').hidden = true;
+});
+async function regenerate(docID, sentenceID) {
+  const r = await fetch('/api/documents/' + docID + '/sentences/' + sentenceID + '/regenerate',
+    { method: 'POST' });
+  if (r.ok) location.reload(); else alert('重生成失败: ' + (await r.text()));
+}
+async function refreshSource() {
+  const r = await fetch('/api/sources/src-1/refresh', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ new_quotes: { 'att-1': '更新后的原文摘录：季度营收同比增长 18%。' } })
+  });
+  if (r.ok) location.reload(); else alert('来源更新失败');
+}
+async function copyText(docID) {
+  const r = await fetch('/api/documents/' + docID + '/copy');
+  const text = await r.text();
+  const pre = document.getElementById('copy');
+  pre.hidden = false; pre.textContent = text;
+  await navigator.clipboard.writeText(text).catch(() => {});
+}
+</script>
+</body>
+</html>

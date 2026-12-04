@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8"><title>附件 {{.Attachment.Name}}</title>
+<style>
+  body { font-family: system-ui, "PingFang SC", sans-serif; margin: 1.5rem; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+        padding: 1rem; white-space: pre-wrap; line-height: 1.7; }
+  .hl { background: #fde68a; border-radius: 4px; padding: 0 .1rem; }
+  .meta { color: #475569; }
+  code { background: #f1f5f9; padding: .1rem .35rem; border-radius: 6px; }
+</style></head>
+<body>
+<h2>{{.Attachment.Name}} <small class="meta">{{.Attachment.ID}}</small></h2>
+<p class="meta">精确定位：第 {{.Page}} 页 · 第 {{.Line}} 行 · 字符 {{.Start}}–{{.End}}</p>
+<pre id="content">{{.Content}}</pre>
+<script>
+// Highlight the exact char range for precise attachment positioning.
+(function () {
+  const pre = document.getElementById('content');
+  const start = {{.Start}}, end = {{.End}};
+  if (!start && !end) return;
+  const text = pre.textContent;
+  const s = Math.max(0, Math.min(start, text.length));
+  const e = Math.max(s, Math.min(end, text.length));
+  pre.innerHTML = escapeHtml(text.slice(0, s)) +
+    '<span id="hl" class="hl">' + escapeHtml(text.slice(s, e)) + '</span>' +
+    escapeHtml(text.slice(e));
+  document.getElementById('hl').scrollIntoView({ block: 'center' });
+})();
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+</script>
+</body></html>
