@@ -1,0 +1,5 @@
+# Runtime JSON data (events, costs, vouchers, immutable snapshots)
+/data/
+
+# Build output
+/bin/

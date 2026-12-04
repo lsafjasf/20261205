@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 单位经济分析</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --fg:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --good:#4ade80; --warn:#fbbf24; --bad:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--fg); }
+  header { padding:20px 28px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0; }
+  main { padding:24px 28px; }
+  .badge { padding:3px 10px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+  .ok { color:var(--good); border-color:var(--good); }
+  .fail { color:var(--bad); border-color:var(--bad); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:22px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card .label { color:var(--muted); font-size:12px; }
+  .card .value { font-size:22px; font-weight:650; margin-top:4px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  th,td { padding:10px 12px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4) { text-align:left; }
+  th { color:var(--muted); font-weight:600; font-size:12px; background:#172033; }
+  tr:last-child td { border-bottom:none; font-weight:700; background:#172033; }
+  button { background:var(--accent); color:#082f49; border:none; border-radius:8px; padding:8px 14px; font-weight:650; cursor:pointer; }
+  button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  .muted { color:var(--muted); }
+  .tag { font-size:11px; padding:2px 7px; border-radius:6px; border:1px solid var(--warn); color:var(--warn); }
+  #log { margin-top:16px; font-family:ui-monospace,monospace; font-size:12px; color:var(--muted); white-space:pre-wrap; }
+  .neg { color:var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI 单位经济分析</h1>
+  <span id="verifyBadge" class="badge">未校验</span>
+  <span class="badge muted" id="versionBadge">无快照</span>
+  <span style="flex:1"></span>
+  <button onclick="fillMissing()">Mock 补齐缺失成本</button>
+  <button class="secondary" onclick="loadAll()">刷新</button>
+  <button class="secondary" onclick="verifyLatest()">校验快照</button>
+</header>
+<main>
+  <div class="grid" id="cards"></div>
+  <table>
+    <thead><tr>
+      <th>租户</th><th>功能</th><th>模型</th><th>缓存</th>
+      <th>事件</th><th>收入(分)</th><th>Token成本</th><th>工具成本</th>
+      <th>缓存成本</th><th>毛利</th><th>毛利率</th><th>估算</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="log"></div>
+</main>
+<script>
+const fmt = n => n.toLocaleString("en-US");
+const c = (sel, html) => document.querySelector(sel).innerHTML = html;
+function marginBp(row) {
+  if (row.revenue_cents <= 0) return "—";
+  const bp = Math.round(row.gross_profit_cents * 10000 / row.revenue_cents);
+  return (bp / 100).toFixed(2) + "%";
+}
+async function getJSON(url, opts) {
+  const res = await fetch(url, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+function render(data) {
+  const snap = data.snapshot;
+  c("#versionBadge", "快照 v" + snap.version + " · " + snap.trigger + " · " + snap.period);
+  const badge = document.querySelector("#verifyBadge");
+  badge.textContent = data.verified ? "哈希校验通过" : "校验失败";
+  badge.className = "badge " + (data.verified ? "ok" : "fail");
+  const t = snap.total;
+  c("#cards", [
+    ["总收入(分)", fmt(t.revenue_cents)],
+    ["Token 成本", fmt(t.token_cost_cents)],
+    ["工具成本", fmt(t.tool_cost_cents)],
+    ["缓存成本", fmt(t.cache_cost_cents)],
+    ["毛利", fmt(t.gross_profit_cents)],
+    ["估算事件", fmt(snap.estimated_count)],
+  ].map(([k, v]) => `<div class="card"><div class="label">${k}</div><div class="value">${v}</div></div>`).join(""));
+  c("#rows", snap.rows.map(r => `<tr>
+    <td>${r.tenant_id}</td><td>${r.function_id}</td><td>${r.model_id}</td><td>${r.cache_state}</td>
+    <td>${r.events}</td><td>${fmt(r.revenue_cents)}</td><td>${fmt(r.token_cost_cents)}</td>
+    <td>${fmt(r.tool_cost_cents)}</td><td>${fmt(r.cache_cost_cents)}</td>
+    <td class="${r.gross_profit_cents < 0 ? "neg" : ""}">${fmt(r.gross_profit_cents)}</td>
+    <td>${marginBp(r)}</td>
+    <td>${r.estimated_events ? `<span class="tag">${r.estimated_events} 估算</span>` : ""}</td>
+  </tr>`).join("") + `<tr>
+    <td colspan="4">合计</td><td>${t.events}</td><td>${fmt(t.revenue_cents)}</td>
+    <td>${fmt(t.token_cost_cents)}</td><td>${fmt(t.tool_cost_cents)}</td>
+    <td>${fmt(t.cache_cost_cents)}</td><td>${fmt(t.gross_profit_cents)}</td><td>${marginBp(t)}</td>
+    <td>${snap.estimated_count ? `<span class="tag">${snap.estimated_count}</span>` : ""}</td>
+  </tr>`);
+}
+async function loadAll() {
+  try {
+    render(await getJSON("/api/v1/results/latest"));
+  } catch (err) {
+    c("#log", "暂无快照: " + err.message);
+  }
+}
+async function fillMissing() {
+  try {
+    const report = await getJSON("/api/v1/missing/fill", { method: "POST" });
+    const snap = await getJSON("/api/v1/snapshots", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: "manual-after-mock-fill" }) });
+    c("#log", "Mock 补齐: " + (report.filled_event_ids || []).join(", ") +
+      "\n新快照 v" + snap.version + " hash=" + snap.content_hash.slice(0, 16) + "...");
+    await loadAll();
+  } catch (err) { c("#log", err.message); }
+}
+async function verifyLatest() {
+  try {
+    const latest = await getJSON("/api/v1/results/latest");
+    const report = await getJSON("/api/v1/verify/" + latest.snapshot.version);
+    c("#log", "v" + report.version + (report.verified ? " 校验通过" : " 校验失败: " + report.error));
+    await loadAll();
+  } catch (err) { c("#log", err.message); }
+}
+loadAll();
+</script>
+</body>
+</html>
