@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模型评审规则编辑器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>模型评审规则编辑器</h1>
+    <div id="taskMeta" class="task-meta"></div>
+  </header>
+
+  <main class="layout">
+    <section class="panel samples-panel">
+      <div class="panel-head">
+        <h2>正反样例</h2>
+        <button id="addSampleBtn" class="btn">+ 新建样例</button>
+      </div>
+      <div id="sampleList" class="sample-list"></div>
+      <div class="panel-head">
+        <h2>规则版本</h2>
+      </div>
+      <div id="versionList" class="version-list"></div>
+    </section>
+
+    <section class="panel editor-panel">
+      <div class="panel-head editor-head">
+        <h2 id="editorTitle">分级评分规则</h2>
+        <div class="head-actions">
+          <button id="candidateBtn" class="btn">生成分级候选（本地 Mock）</button>
+          <button id="newVersionBtn" class="btn">基于当前版本新建</button>
+          <button id="validateBtn" class="btn secondary">检查规则</button>
+          <button id="saveBtn" class="btn secondary">保存草稿</button>
+          <button id="publishBtn" class="btn primary">发布新版本</button>
+        </div>
+      </div>
+      <div id="goalBox" class="goal-box">
+        <label>任务目标</label>
+        <textarea id="goalInput" rows="2"></textarea>
+      </div>
+      <div id="issueBox" class="issue-box hidden"></div>
+      <div id="dimensionList" class="dimension-list"></div>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="panel-head"><h2>历史判定（只追加）</h2></div>
+      <div id="historyBox" class="history-box"></div>
+      <div id="publishResult" class="publish-result hidden"></div>
+    </section>
+  </main>
+
+  <dialog id="sampleDialog">
+    <form id="sampleForm" method="dialog">
+      <h3 id="sampleDialogTitle">新建样例</h3>
+      <label>标题 <input id="sampleTitle" required maxlength="80"></label>
+      <label>类型
+        <select id="sampleKind">
+          <option value="positive">正样例</option>
+          <option value="negative">反样例</option>
+        </select>
+      </label>
+      <label>内容 <textarea id="sampleContent" required rows="4"></textarea></label>
+      <menu class="dialog-actions">
+        <button value="cancel" class="btn secondary" formnovalidate>取消</button>
+        <button id="sampleDeleteBtn" type="button" class="btn danger hidden">删除</button>
+        <button value="confirm" class="btn primary">保存</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+  <script src="app2.js"></script>
+  <script src="app3.js"></script>
+</body>
+</html>
