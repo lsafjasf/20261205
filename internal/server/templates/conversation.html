@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多模态对话 · 统一消息流</title>
+<style>
+  :root { --line:#e3e7ee; --ink:#1f2733; --muted:#697586; --bg:#f5f7fa;
+          --ok:#1a7f4b; --warn:#b25e09; --bad:#b42318; --dup:#6941c6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+         background:var(--bg); color:var(--ink); }
+  header { padding:16px 24px; background:#fff; border-bottom:1px solid var(--line);
+           display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  header nav a { margin-right:14px; color:#2456d6; text-decoration:none; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); }
+  .live { color:var(--ok); }
+  main { max-width:980px; margin:20px auto; padding:0 16px; display:grid;
+         grid-template-columns: 1fr 340px; gap:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .msg { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+  .msg h3 { margin:0 0 8px; font-size:13px; color:var(--muted); font-weight:600;
+            display:flex; justify-content:space-between; gap:8px; }
+  .part { border-left:3px solid var(--line); padding:6px 10px; margin:6px 0;
+          background:#fafbfc; border-radius:0 8px 8px 0; }
+  .part .meta { font-size:12px; color:var(--muted); }
+  .badge { font-size:12px; padding:1px 8px; border-radius:999px; font-weight:600; }
+  .parsed,.recovered { color:var(--ok); background:#e7f6ec; }
+  .pending,.retrying { color:var(--warn); background:#fdf3e3; }
+  .failed { color:var(--bad); background:#fdeceb; }
+  .dedupped { color:var(--dup); background:#f2ecfd; }
+  .complete { color:var(--ok); } .partial-failed { color:var(--bad); }
+  .recovered-msg { color:var(--warn); }
+  button { border:1px solid #2456d6; background:#2456d6; color:#fff; border-radius:8px;
+           padding:4px 12px; cursor:pointer; font-size:13px; }
+  button:disabled { opacity:.5; cursor:default; }
+  code { background:#f1f3f7; padding:1px 5px; border-radius:5px; font-size:12px; }
+  #stream { font:12px/1.45 ui-monospace,monospace; max-height:70vh; overflow:auto; }
+  .ev { padding:4px 6px; border-bottom:1px dashed var(--line); }
+  .ev b { color:#2456d6; }
+  @media (max-width:860px){ main{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>多模态对话 · 文字 / 附件 / 工具结果同一消息流</h1>
+  <span class="pill live" id="conn">SSE 连接中…</span>
+  <nav>
+    <a href="/api/messages" target="_blank">消息 JSON</a>
+    <a href="/api/stream" target="_blank">事件流</a>
+    <a href="/api/archives/failures" target="_blank">失败留档</a>
+    <a href="/api/archives/dedup" target="_blank">去重留档</a>
+  </nav>
+</header>
+<main>
+  <section class="card" id="messages"></section>
+  <aside class="card">
+    <h3 style="margin-top:0">统一消息流（按到达顺序）</h3>
+    <div id="stream"></div>
+  </aside>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
