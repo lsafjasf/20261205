@@ -1,0 +1,66 @@
+{
+  "policyId": "policy-baseline-2026-12-01",
+  "rules": [
+    {
+      "id": "PLT-DENY-EXFIL",
+      "scope": { "kind": "platform", "id": "platform-root" },
+      "resource": "data:customer-pii",
+      "action": "export",
+      "effect": "deny",
+      "enabled": true,
+      "description": "平台默认禁止导出客户隐私数据"
+    },
+    {
+      "id": "PLT-ALLOW-METRICS",
+      "scope": { "kind": "platform", "id": "platform-root" },
+      "resource": "data:usage-metrics",
+      "action": "read",
+      "effect": "allow",
+      "enabled": true,
+      "description": "平台允许读取用量指标"
+    },
+    {
+      "id": "TNT-ALLOW-PII",
+      "scope": { "kind": "tenant", "id": "tenant-alpha", "parentId": "platform-root" },
+      "resource": "data:customer-pii",
+      "action": "export",
+      "effect": "allow",
+      "enabled": true,
+      "description": "租户 Alpha 申请放开隐私数据导出"
+    },
+    {
+      "id": "TNT-DENY-CODEGEN",
+      "scope": { "kind": "tenant", "id": "tenant-alpha", "parentId": "platform-root" },
+      "resource": "model:codegen",
+      "action": "invoke",
+      "effect": "deny",
+      "enabled": true,
+      "description": "租户 Alpha 禁止调用代码生成模型"
+    },
+    {
+      "id": "FUNC-ALLOW-CODEGEN",
+      "scope": { "kind": "function", "id": "func-builder", "parentId": "tenant-alpha" },
+      "resource": "model:codegen",
+      "action": "invoke",
+      "effect": "allow",
+      "enabled": true,
+      "description": "构建功能允许调用代码生成模型"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-long-001",
+      "functionId": "func-builder",
+      "running": true,
+      "startedAt": "2026-12-04T08:00:00Z",
+      "startupPolicyId": "policy-baseline-2026-12-01"
+    },
+    {
+      "id": "task-batch-002",
+      "functionId": "func-builder",
+      "running": false,
+      "startedAt": "2026-12-03T22:00:00Z",
+      "startupPolicyId": "policy-baseline-2026-12-01"
+    }
+  ]
+}

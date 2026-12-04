@@ -1,0 +1,11 @@
+# 运行产物
+/out/
+out/
+
+# 编译产物
+*.exe
+/bin/
+policyreview
+
+# 本地临时输出
+/tmp/
