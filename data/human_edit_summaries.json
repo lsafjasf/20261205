@@ -1,0 +1,16 @@
+[
+  {
+    "message_id": "msg-002",
+    "editor": "bob.li@example.com",
+    "edited_at": "2026-12-05T09:05:00Z",
+    "summary": "将“汇率敞口”表述从“重大”下调为“中等”，并补充了数据来源说明。",
+    "words_changed": 14
+  },
+  {
+    "message_id": "msg-004",
+    "editor": "carol.wang@example.com",
+    "edited_at": "2026-12-05T09:07:30Z",
+    "summary": "修正了海外子公司占比的引用位置，使其指向用户补充消息。",
+    "words_changed": 6
+  }
+]

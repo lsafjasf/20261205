@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>脱敏策略预览</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2933; }
+  h1 { font-size: 1.4rem; }
+  p.note { color: #52606d; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #cbd2d9; padding: 6px 10px; text-align: left;
+           vertical-align: top; font-size: 0.9rem; }
+  th { background: #f0f4f8; }
+  code { background: #f0f4f8; padding: 1px 4px; border-radius: 3px; }
+  .keep   { color: #0b6e4f; }
+  .mask   { color: #b7791f; }
+  .hash   { color: #6d28d9; }
+  .drop   { color: #9f1239; }
+  .redact { color: #b91c1c; }
+</style>
+</head>
+<body>
+<h1>字段脱敏策略预览</h1>
+<p class="note">每个敏感字段在不同权限级别（full / internal / public）下的处理策略，
+以及同一原始值在各级别下导出的实际效果。</p>
+<table>
+  <tr>
+    <th>字段</th><th>说明</th>
+    <th>full</th>
+    <th>internal</th>
+    <th>public</th>
+  </tr>
+  <tr>
+    <td><code>session.owner_id</code></td>
+    <td>会话所有者 ID</td>
+    <td><span class="keep">keep</span><br>
+        <code>user-8f31c2</code></td>
+    <td><span class="hash">hash</span><br>
+        <code>sha256:54cd10045ada</code></td>
+    <td><span class="drop">drop</span><br>
+        <code>(已删除)</code></td>
+  </tr>
+  <tr>
+    <td><code>message.author_email</code></td>
+    <td>消息作者邮箱</td>
+    <td><span class="keep">keep</span><br>
+        <code>alice.zhang@example.com</code></td>
+    <td><span class="mask">mask</span><br>
+        <code>a***@example.com</code></td>
+    <td><span class="hash">hash</span><br>
+        <code>sha256:9be48a08ce22</code></td>
+  </tr>
+  <tr>
+    <td><code>message.client_ip</code></td>
+    <td>消息来源客户端 IP</td>
+    <td><span class="keep">keep</span><br>
+        <code>203.0.113.47</code></td>
+    <td><span class="mask">mask</span><br>
+        <code>203.*.*.*</code></td>
+    <td><span class="drop">drop</span><br>
+        <code>(已删除)</code></td>
+  </tr>
+  <tr>
+    <td><code>message.content</code></td>
+    <td>消息正文</td>
+    <td><span class="keep">keep</span><br>
+        <code>请帮我总结这份财报的核心风险。</code></td>
+    <td><span class="keep">keep</span><br>
+        <code>请帮我总结这份财报的核心风险。</code></td>
+    <td><span class="keep">keep</span><br>
+        <code>请帮我总结这份财报的核心风险。</code></td>
+  </tr>
+  <tr>
+    <td><code>tool_call.arguments</code></td>
+    <td>工具调用参数</td>
+    <td><span class="keep">keep</span><br>
+        <code>{&#34;query&#34;:&#34;Q3 revenue&#34;,&#34;token&#34;:&#34;sk-live-9f2c&#34;}</code></td>
+    <td><span class="keep">keep</span><br>
+        <code>{&#34;query&#34;:&#34;Q3 revenue&#34;,&#34;token&#34;:&#34;sk-live-9f2c&#34;}</code></td>
+    <td><span class="redact">redact</span><br>
+        <code>[REDACTED]</code></td>
+  </tr>
+  <tr>
+    <td><code>tool_call.api_token</code></td>
+    <td>工具调用携带的 API 令牌</td>
+    <td><span class="hash">hash</span><br>
+        <code>sha256:42ee93951e7b</code></td>
+    <td><span class="drop">drop</span><br>
+        <code>(已删除)</code></td>
+    <td><span class="drop">drop</span><br>
+        <code>(已删除)</code></td>
+  </tr>
+  <tr>
+    <td><code>tool_call.result</code></td>
+    <td>工具调用返回结果</td>
+    <td><span class="keep">keep</span><br>
+        <code>{&#34;rows&#34;:42,&#34;bucket&#34;:&#34;s3://internal-reports&#34;}</code></td>
+    <td><span class="keep">keep</span><br>
+        <code>{&#34;rows&#34;:42,&#34;bucket&#34;:&#34;s3://internal-reports&#34;}</code></td>
+    <td><span class="redact">redact</span><br>
+        <code>[REDACTED]</code></td>
+  </tr>
+  <tr>
+    <td><code>model.internal_endpoint</code></td>
+    <td>模型内部接入地址</td>
+    <td><span class="keep">keep</span><br>
+        <code>http://10.20.0.11:8080/v1/chat</code></td>
+    <td><span class="drop">drop</span><br>
+        <code>(已删除)</code></td>
+    <td><span class="drop">drop</span><br>
+        <code>(已删除)</code></td>
+  </tr>
+  <tr>
+    <td><code>human_edit.editor</code></td>
+    <td>人工编辑者标识</td>
+    <td><span class="keep">keep</span><br>
+        <code>bob.li@example.com</code></td>
+    <td><span class="mask">mask</span><br>
+        <code>b***@example.com</code></td>
+    <td><span class="hash">hash</span><br>
+        <code>sha256:28e65be2adf2</code></td>
+  </tr>
+</table>
+</body>
+</html>

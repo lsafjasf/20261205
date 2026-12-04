@@ -1,0 +1,41 @@
+{
+  "imported_at": "2026-12-04T20:37:39.403744112Z",
+  "source_file": "snapshot-4.json",
+  "session_id": "sess-2026-1205-01-imported",
+  "original_session_id": "sess-2026-1205-01",
+  "message_id_map": {
+    "msg-001": "msg-imp-0001",
+    "msg-002": "msg-imp-0002",
+    "msg-003": "msg-imp-0003",
+    "msg-004": "msg-imp-0004",
+    "msg-live-1": "msg-imp-0005",
+    "msg-live-2": "msg-imp-0006",
+    "msg-live-3": "msg-imp-0007"
+  },
+  "citation_id_map": {
+    "cit-001": "cit-imp-0002-01",
+    "cit-002": "cit-imp-0004-01",
+    "cit-003": "cit-imp-0004-02"
+  },
+  "citation_sources": [
+    {
+      "citation_id": "cit-imp-0002-01",
+      "original_citation_id": "cit-001",
+      "source_message_id": "msg-imp-0001",
+      "original_source_message_id": "msg-001",
+      "source_uri": "https://docs.example.com/reports/q3"
+    },
+    {
+      "citation_id": "cit-imp-0004-01",
+      "original_citation_id": "cit-002",
+      "source_message_id": "msg-imp-0003",
+      "original_source_message_id": "msg-003"
+    },
+    {
+      "citation_id": "cit-imp-0004-02",
+      "original_citation_id": "cit-003",
+      "source_message_id": "msg-imp-0002",
+      "original_source_message_id": "msg-002"
+    }
+  ]
+}

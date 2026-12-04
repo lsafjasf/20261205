@@ -1,0 +1,98 @@
+{
+  "id": "sess-2026-1205-01-imported",
+  "title": "Q3 财报风险分析会话",
+  "owner_id": "sha256:54cd10045ada",
+  "created_at": "2026-12-05T09:00:00Z",
+  "messages": [
+    {
+      "id": "msg-imp-0001",
+      "role": "user",
+      "content": "请分析附件财报的核心风险，并引用我之前的说明。",
+      "author_email": "a***@example.com",
+      "client_ip": "203.*.*.*",
+      "created_at": "2026-12-05T09:00:01Z"
+    },
+    {
+      "id": "msg-imp-0002",
+      "role": "assistant",
+      "content": "已检索财报数据。核心风险集中在应收账款与汇率敞口。",
+      "created_at": "2026-12-05T09:00:05Z",
+      "model_version_id": "mv-gpt4o-2026",
+      "citations": [
+        {
+          "id": "cit-imp-0002-01",
+          "message_id": "msg-imp-0002",
+          "source_message_id": "msg-imp-0001",
+          "source_uri": "https://docs.example.com/reports/q3",
+          "title": "用户原始问题",
+          "quote": "请分析附件财报的核心风险",
+          "start_offset": 0,
+          "end_offset": 12
+        }
+      ],
+      "tool_calls": [
+        {
+          "id": "tc-001",
+          "message_id": "msg-imp-0002",
+          "name": "financial_search",
+          "arguments": "{\"query\":\"Q3 revenue\",\"token\":\"sk-live-9f2c\"}",
+          "result": "{\"rows\":42,\"bucket\":\"s3://internal-reports\"}",
+          "duration_ms": 812
+        }
+      ]
+    },
+    {
+      "id": "msg-imp-0003",
+      "role": "user",
+      "content": "补充：海外子公司占比 35%，请纳入汇率敏感性。",
+      "author_email": "a***@example.com",
+      "client_ip": "203.*.*.*",
+      "created_at": "2026-12-05T09:01:10Z"
+    },
+    {
+      "id": "msg-imp-0004",
+      "role": "assistant",
+      "content": "纳入 35% 海外敞口后，汇率敏感性结论已更新，详见引用。",
+      "created_at": "2026-12-05T09:01:18Z",
+      "model_version_id": "mv-claude-4-5",
+      "citations": [
+        {
+          "id": "cit-imp-0004-01",
+          "message_id": "msg-imp-0004",
+          "source_message_id": "msg-imp-0003",
+          "title": "用户补充说明",
+          "quote": "海外子公司占比 35%",
+          "start_offset": 4,
+          "end_offset": 16
+        },
+        {
+          "id": "cit-imp-0004-02",
+          "message_id": "msg-imp-0004",
+          "source_message_id": "msg-imp-0002",
+          "title": "上一轮分析结论",
+          "quote": "核心风险集中在应收账款与汇率敞口",
+          "start_offset": 6,
+          "end_offset": 20
+        }
+      ]
+    },
+    {
+      "id": "msg-imp-0005",
+      "role": "user",
+      "content": "导出期间追加的第 1 条消息",
+      "created_at": "2026-12-04T20:37:39.40213599Z"
+    },
+    {
+      "id": "msg-imp-0006",
+      "role": "user",
+      "content": "导出期间追加的第 2 条消息",
+      "created_at": "2026-12-04T20:37:39.40302887Z"
+    },
+    {
+      "id": "msg-imp-0007",
+      "role": "user",
+      "content": "导出期间追加的第 3 条消息",
+      "created_at": "2026-12-04T20:37:39.403270079Z"
+    }
+  ]
+}
