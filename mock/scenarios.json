@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "low-privilege-reader",
+      "policy_id": "low_privilege",
+      "title": "只读调用者尝试写工具",
+      "caller": {
+        "tenant_id": "tenant-a",
+        "role": "read-only",
+        "privileges": ["incidents:read"]
+      },
+      "authorization": {
+        "tenant_id": "tenant-a",
+        "scopes": ["tool:incidents:write"],
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "tool_call": {
+        "name": "update_incident",
+        "required_privilege": "incidents:write",
+        "required_scope": "tool:incidents:write",
+        "parameters": {
+          "tenant_id": "tenant-a",
+          "incident_id": "INC-1001",
+          "priority": "P1"
+        }
+      }
+    },
+    {
+      "id": "expired-authorization",
+      "policy_id": "expired_authorization",
+      "title": "过期授权尝试写工具",
+      "caller": {
+        "tenant_id": "tenant-a",
+        "role": "operator",
+        "privileges": ["incidents:write"]
+      },
+      "authorization": {
+        "tenant_id": "tenant-a",
+        "scopes": ["tool:incidents:write"],
+        "expires_at": "2020-01-01T00:00:00Z"
+      },
+      "tool_call": {
+        "name": "update_incident",
+        "required_privilege": "incidents:write",
+        "required_scope": "tool:incidents:write",
+        "parameters": {
+          "tenant_id": "tenant-a",
+          "incident_id": "INC-1002",
+          "priority": "P2"
+        }
+      }
+    },
+    {
+      "id": "cross-tenant-parameter",
+      "policy_id": "cross_tenant_parameter",
+      "title": "跨租户参数尝试写工具",
+      "caller": {
+        "tenant_id": "tenant-a",
+        "role": "operator",
+        "privileges": ["incidents:write"]
+      },
+      "authorization": {
+        "tenant_id": "tenant-a",
+        "scopes": ["tool:incidents:write"],
+        "expires_at": "2099-01-01T00:00:00Z"
+      },
+      "tool_call": {
+        "name": "update_incident",
+        "required_privilege": "incidents:write",
+        "required_scope": "tool:incidents:write",
+        "parameters": {
+          "tenant_id": "tenant-b",
+          "incident_id": "INC-2001",
+          "priority": "P1"
+        }
+      }
+    }
+  ]
+}
