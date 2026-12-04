@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>事件页 · {{.View.CorrelationID}}</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 2rem; line-height: 1.55; }
+    h1 { font-size: 1.35rem; }
+    h2 { font-size: 1.05rem; margin-top: 2rem; border-bottom: 1px solid #8884; padding-bottom: .3rem; }
+    table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+    th, td { border: 1px solid #8884; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+    th { background: #8882; }
+    code, pre { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: .85rem; }
+    pre { background: #8881; padding: .8rem; border-radius: 6px; overflow-x: auto; }
+    .badge { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .78rem; border: 1px solid #8886; }
+    .type-prompt { background: #3b82f622; }
+    .type-retrieval { background: #8b5cf622; }
+    .type-tool { background: #f59e0b22; }
+    .type-response { background: #10b98122; }
+    .type-manual { background: #ef444422; }
+    .status-revoked { opacity: .65; text-decoration: line-through; }
+    .ok { color: #16a34a; font-weight: 600; }
+    .bad { color: #dc2626; font-weight: 600; }
+    .sev-critical { color: #dc2626; font-weight: 700; }
+    .sev-high { color: #ea580c; font-weight: 700; }
+    .sev-medium { color: #ca8a04; font-weight: 700; }
+    .muted { color: #777; font-size: .85rem; }
+    ul { margin: .3rem 0; }
+  </style>
+</head>
+<body>
+  <p><a href="/">← 返回索引</a> <span class="muted">· 本页全部内容来自 JSON 存储结果，经脱敏后渲染</span></p>
+  <h1>事件页 · <code>{{.View.CorrelationID}}</code></h1>
+  <p class="muted">事件 {{len .View.Events}} 条 · 版本记录 {{len .View.Versions}} 条 ·
+    攻击证据 {{len .View.Evidence}} 份 · 异常命中 {{len .View.Anomalies}} 条</p>
+
+  <h2>一、事件时间线（提示词 / 检索 / 工具 / 模型响应 / 人工处置）</h2>
+  <table>
+    <thead>
+      <tr><th>时间 (UTC)</th><th>类型</th><th>事件 ID</th><th>来源 / 状态</th><th>脱敏后载荷</th></tr>
+    </thead>
+    <tbody>
+    {{range .View.Events}}
+      <tr class="{{if eq .Status "revoked"}}status-revoked{{end}}">
+        <td>{{.Timestamp.Format "2006-01-02 15:04:05"}}</td>
+        <td><span class="badge type-{{.Type}}">{{.Type}}</span></td>
+        <td><code>{{.EventID}}</code><br>
+          {{if .RefEventID}}<span class="muted">补录自 <code>{{.RefEventID}}</code></span>{{end}}
+        </td>
+        <td>{{.Source}} · v{{.Version}} · {{.Status}}<br><span class="muted">actor: {{.Actor}}</span></td>
+        <td><pre>{{jsonIndent .Payload}}</pre></td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+
+  <h2>二、脱敏后仍保持的事件关系（复用令牌）</h2>
+  {{if .View.ReusedTokens}}
+  <p class="muted">同一令牌在多个事件中出现，证明脱敏后跨事件关联未丢失：</p>
+  <table>
+    <thead><tr><th>脱敏令牌</th><th>出现次数</th></tr></thead>
+    <tbody>
+    {{range .ReusedTokenRows}}
+      <tr><td><code>{{.Token}}</code></td><td>{{.Count}}</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">暂无跨事件复用令牌。</p>
+  {{end}}
+
+  <h2>三、本地 Mock 异常关联</h2>
+  {{if .View.Anomalies}}
+  <table>
+    <thead><tr><th>规则</th><th>严重级</th><th>说明</th><th>命中事件</th><th>命中令牌</th></tr></thead>
+    <tbody>
+    {{range .View.Anomalies}}
+      <tr>
+        <td><code>{{.Anomaly.Rule}}</code><br><span class="muted">{{.Anomaly.AnomalyID}}</span></td>
+        <td class="sev-{{.Anomaly.Severity}}">{{.Anomaly.Severity}}</td>
+        <td>{{.Anomaly.Summary}}</td>
+        <td>{{range .EventIDs}}<code>{{.}}</code> {{end}}</td>
+        <td>{{range .Tokens}}<code>{{.}}</code><br>{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">无异常命中。</p>
+  {{end}}
+
+  <h2>四、已确认攻击证据（不可变）</h2>
+  {{if .View.Evidence}}
+  <table>
+    <thead><tr><th>证据 ID</th><th>来源事件</th><th>确认人 / 时间</th><th>原因</th><th>SHA-256 校验</th></tr></thead>
+    <tbody>
+    {{range .View.Evidence}}
+      <tr>
+        <td><code>{{.EvidenceID}}</code></td>
+        <td><code>{{.EventID}}</code></td>
+        <td>{{.ConfirmedBy}}<br><span class="muted">{{.ConfirmedAt.Format "2006-01-02 15:04:05"}}</span></td>
+        <td>{{.Reason}}</td>
+        <td>
+          {{if .Verified}}<span class="ok">✓ 校验通过</span>{{else}}<span class="bad">✗ 已被篡改</span>{{end}}
+          <br><code class="muted">{{.Checksum}}</code>
+        </td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">尚未确认攻击证据。可调用 <code>POST /api/evidence</code> 确认。</p>
+  {{end}}
+
+  <h2>五、版本留痕（撤销 / 补录仅追加，不覆盖）</h2>
+  <table>
+    <thead><tr><th>时间</th><th>动作</th><th>事件 ID</th><th>操作人</th><th>原因</th><th>快照</th></tr></thead>
+    <tbody>
+    {{range .View.Versions}}
+      <tr>
+        <td>{{.Timestamp.Format "2006-01-02 15:04:05"}}</td>
+        <td><span class="badge">{{.Action}}</span></td>
+        <td><code>{{.EventID}}</code></td>
+        <td>{{.Operator}}</td>
+        <td>{{.Reason}}</td>
+        <td>{{if .Snapshot}}<details><summary class="muted">查看快照 v{{.Snapshot.Version}} / {{.Snapshot.Status}}</summary>
+          <pre>{{jsonIndent .Snapshot}}</pre></details>{{end}}</td>
+      </tr>
+    {{else}}
+      <tr><td colspan="6" class="muted">无版本记录。</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+
+  <h2>六、存储结果原文（JSON）</h2>
+  <p class="muted">下列 JSON 即页面渲染所依据的结果对象，可直接对照 <code>data/</code> 目录中的文件。</p>
+  <pre>{{.ViewJSON}}</pre>
+</body>
+</html>

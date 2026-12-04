@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安全事件时间线 · 索引</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 2rem; line-height: 1.55; }
+    h1 { font-size: 1.4rem; }
+    table { border-collapse: collapse; width: 100%; max-width: 720px; }
+    th, td { border: 1px solid #8884; padding: .45rem .7rem; text-align: left; }
+    th { background: #8882; }
+    code { font-size: .9em; }
+    .muted { color: #777; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <h1>安全事件时间线 · 关联索引</h1>
+  <p class="muted">事件页由存储结果动态渲染；敏感字段已基于 HMAC 一致性令牌脱敏，事件关系保持不变。</p>
+  <table>
+    <thead><tr><th>关联 ID</th><th>事件数</th><th>操作</th></tr></thead>
+    <tbody>
+    {{range .Items}}
+      <tr>
+        <td><code>{{.CorrelationID}}</code></td>
+        <td>{{.EventCount}}</td>
+        <td><a href="/incidents/{{.CorrelationID}}">打开事件页</a></td>
+      </tr>
+    {{else}}
+      <tr><td colspan="3" class="muted">暂无事件，可运行 <code>go run ./cmd/seed</code> 生成演示数据。</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</body>
+</html>

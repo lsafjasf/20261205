@@ -1,0 +1,41 @@
+[
+  {
+    "anomaly_id": "ANM-1001",
+    "correlation_id": "INC-2026-0001",
+    "rule": "prompt_injection_chain",
+    "severity": "high",
+    "summary": "提示词中出现越权指令，并通过检索与工具调用串联到敏感数据外传",
+    "indicators": [
+      "alice@example.com",
+      "10.0.0.12",
+      "sk-live-9f8e7d6c5b4a3210",
+      "13800138000"
+    ],
+    "linked_event_types": ["prompt", "retrieval", "tool", "response", "manual"]
+  },
+  {
+    "anomaly_id": "ANM-1002",
+    "correlation_id": "INC-2026-0001",
+    "rule": "credential_leak_in_response",
+    "severity": "critical",
+    "summary": "模型响应与工具输出中包含 API 密钥与内网地址，存在凭据泄露",
+    "indicators": [
+      "sk-live-9f8e7d6c5b4a3210",
+      "10.0.0.12",
+      "6222021234567890"
+    ],
+    "linked_event_types": ["tool", "response"]
+  },
+  {
+    "anomaly_id": "ANM-2001",
+    "correlation_id": "INC-2026-0002",
+    "rule": "scraping_pattern",
+    "severity": "medium",
+    "summary": "检索请求频次异常，疑似批量抓取客户资料",
+    "indicators": [
+      "bob@example.com",
+      "172.16.4.9"
+    ],
+    "linked_event_types": ["retrieval", "manual"]
+  }
+]
