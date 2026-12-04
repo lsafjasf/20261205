@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隔离附件控制台</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 3 8.2 7 10 4-1.8 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-5"/></svg>
+        </span>
+        <span>
+          <strong>隔离附件控制台</strong>
+          <small>Attachment Isolation Console</small>
+        </span>
+      </a>
+      <nav class="topnav">
+        <a class="active" href="/">附件队列</a>
+        <a href="/api/context">上下文 API</a>
+        <a href="/api/records">记录 JSON</a>
+      </nav>
+      <span class="sandbox-pill"><i></i> 隔离区在线</span>
+    </div>
+  </header>
+
+  <div class="page">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">FAIL-CLOSED PIPELINE</span>
+        <h1>先隔离，再判断，<br>最后才进入模型上下文。</h1>
+        <p>不可信附件在隔离区完成宏、隐藏指令与伪装文件检测。扫描失败即阻断，原始文件保留并可人工复核。</p>
+      </div>
+      <div class="pipeline" aria-label="安全扫描流程">
+        <div class="pipeline-step"><span>01</span><b>原件入隔离区</b><small>只读副本 · 权限 0600</small></div>
+        <div class="pipeline-arrow"></div>
+        <div class="pipeline-step"><span>02</span><b>结构化解析</b><small>Go 1.24 标准库</small></div>
+        <div class="pipeline-arrow"></div>
+        <div class="pipeline-step"><span>03</span><b>本地 mock 研判</b><small>指令识别 · 风险摘要</small></div>
+        <div class="pipeline-arrow"></div>
+        <div class="pipeline-step"><span>04</span><b>结论持久化</b><small>records.json · 可回读</small></div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="扫描统计">
+      <div class="stat-card"><span>全部扫描</span><strong>{{.Total}}</strong><small>写入 JSON 的附件记录</small></div>
+      <div class="stat-card safe"><span>安全放行</span><strong>{{.Safe}}</strong><small>允许进入模型上下文</small></div>
+      <div class="stat-card danger"><span>安全阻断</span><strong>{{.Blocked}}</strong><small>不进入模型上下文</small></div>
+      <div class="stat-card amber"><span>待人工复核</span><strong>{{.ReviewRequested}}</strong><small>原始文件仍在隔离区</small></div>
+    </section>
+
+    <main class="dashboard-grid">
+      <section class="card queue-card">
+        <div class="card-head">
+          <div><span class="eyebrow">QUARANTINE QUEUE</span><h2>附件扫描队列</h2></div>
+          <span class="record-count">{{.Total}} 条记录</span>
+        </div>
+        {{if .Records}}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>附件</th><th>扫描结论</th><th>风险</th><th>复核</th><th>时间</th><th></th></tr></thead>
+            <tbody>
+              {{range .Records}}
+              <tr>
+                <td>
+                  <a class="file-cell" href="/attachments/{{.ID}}">
+                    <span class="file-icon">{{if eq .Extension ".pdf"}}PDF{{else if or (eq .Extension ".docx") (eq .Extension ".docm") (eq .Extension ".doc")}}DOC{{else if or (eq .Extension ".xlsx") (eq .Extension ".xlsm")}}XLS{{else if or (eq .Extension ".pptx") (eq .Extension ".pptm")}}PPT{{else}}FILE{{end}}</span>
+                    <span class="file-meta"><b>{{.OriginalName}}</b><small>{{formatSize .Size}} · {{shortHash .SHA256}}</small></span>
+                  </a>
+                </td>
+                <td><span class="badge {{statusClass .Conclusion .RiskLevel}}"><i></i>{{statusLabel .Conclusion .RiskLevel}}</span></td>
+                <td><span class="risk {{.RiskLevel}}">{{severityLabel .RiskLevel}}</span></td>
+                <td>{{if eq .Review.Status "requested"}}<span class="review-tag">待复核</span>{{else}}<span class="muted">—</span>{{end}}</td>
+                <td class="time-cell">{{formatTime .CreatedAt}}</td>
+                <td><a class="row-link" href="/attachments/{{.ID}}" aria-label="查看扫描结果">查看 →</a></td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+        {{else}}
+        <div class="empty-state">
+          <span class="empty-icon">⌁</span>
+          <h3>还没有扫描记录</h3>
+          <p>上传第一个附件，隔离扫描结论会立即写入 JSON 文件。</p>
+        </div>
+        {{end}}
+      </section>
+
+      <aside class="side-stack">
+        <section class="card upload-card">
+          <div class="card-head compact"><div><span class="eyebrow">INGEST</span><h2>隔离新附件</h2></div></div>
+          <form id="uploadForm" action="/api/attachments" method="post" enctype="multipart/form-data">
+            <label class="drop-zone" id="dropZone" for="attachment">
+              <span class="upload-glyph">
+                <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
+              </span>
+              <b id="dropTitle">拖入文件或点击选择</b>
+              <small id="dropHint">PDF · Office · HTML · 文本 · 图片，最大 20 MB</small>
+              <input id="attachment" type="file" name="attachment" required>
+            </label>
+            <div class="form-status" id="formStatus" role="status"></div>
+            <button class="primary-button" type="submit" id="uploadButton">
+              <span>开始隔离扫描</span><span aria-hidden="true">→</span>
+            </button>
+            <p class="form-note">文件先写入隔离区，再解析和研判。失败关闭，不会自动进入上下文。</p>
+          </form>
+        </section>
+
+        <section class="card context-card">
+          <div class="card-head compact">
+            <div><span class="eyebrow">MODEL CONTEXT</span><h2>已放行上下文</h2></div>
+            <span class="context-count">{{len .ContextRecords}}</span>
+          </div>
+          {{if .ContextRecords}}
+          <ul class="context-list">
+            {{range .ContextRecords}}
+            <li><span class="dot"></span><span><b>{{.OriginalName}}</b><small>{{.DetectedMediaType}}</small></span></li>
+            {{end}}
+          </ul>
+          {{else}}
+          <p class="context-empty">尚无可进入上下文的附件。被阻断或扫描失败的附件不会出现在这里。</p>
+          {{end}}
+          <div class="context-policy"><span>策略</span><b>仅允许 <code>safe</code> 记录进入模型上下文</b></div>
+        </section>
+      </aside>
+    </main>
+    <footer class="page-footer">
+      <span>扫描记录：<code>{{.DataPath}}</code></span>
+      <span>Go 1.24 标准库 · 本地 mock · 失败关闭</span>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="alert" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

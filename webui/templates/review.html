@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Record.OriginalName}} · 扫描复核</title>
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/review.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 3 8.2 7 10 4-1.8 7-5.4 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-5"/></svg>
+        </span>
+        <span><strong>隔离附件控制台</strong><small>Attachment Isolation Console</small></span>
+      </a>
+      <nav class="topnav"><a href="/">附件队列</a><a class="active" href="">扫描复核</a><a href="/api/records">记录 JSON</a></nav>
+      <span class="sandbox-pill"><i></i> 隔离区在线</span>
+    </div>
+  </header>
+
+  <div class="page review-page">
+    <nav class="breadcrumb"><a href="/">附件队列</a><span>/</span><b>{{.Record.OriginalName}}</b></nav>
+
+    {{if .ReviewJustRequested}}
+    <div class="notice success"><span>✓</span><div><b>人工复核申请已记录</b><p>申请已写入 JSON 文件，附件仍保持在隔离区，不会进入模型上下文。</p></div></div>
+    {{end}}
+
+    <section class="verdict-hero {{statusClass .Record.Conclusion .Record.RiskLevel}}">
+      <div class="verdict-icon">
+        {{if .Record.ContextEligible}}<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>{{else}}<svg viewBox="0 0 24 24"><path d="M12 8v5m0 4h.01"/><path d="M10.3 3.7 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z"/></svg>{{end}}
+      </div>
+      <div class="verdict-copy">
+        <span class="eyebrow">SCAN CONCLUSION</span>
+        <h1>{{statusLabel .Record.Conclusion .Record.RiskLevel}}</h1>
+        <p>{{if .Record.ContextEligible}}隔离扫描通过，该附件允许进入模型上下文。{{else}}安全隔离未通过，该附件<strong>不会</strong>进入模型上下文；原始文件保留在隔离区。{{end}}</p>
+      </div>
+      <div class="verdict-facts">
+        <span>风险等级 <b class="risk {{.Record.RiskLevel}}">{{severityLabel .Record.RiskLevel}}</b></span>
+        <span>复核状态 <b>{{reviewLabel .Record.Review.Status}}</b></span>
+        <span>上下文 <b>{{if .Record.ContextEligible}}已允许{{else}}已排除{{end}}</b></span>
+      </div>
+    </section>
+
+    <main class="review-grid">
+      <div class="review-main">
+        <section class="card">
+          <div class="card-head">
+            <div><span class="eyebrow">EVIDENCE</span><h2>扫描发现</h2></div>
+            <span class="record-count">{{len .Record.Findings}} 项</span>
+          </div>
+          <div class="findings">
+            {{range .Record.Findings}}
+            <article class="finding {{.Severity}}">
+              <div class="finding-mark">{{if .Blocking}}!{{else}}i{{end}}</div>
+              <div class="finding-body">
+                <div class="finding-head">
+                  <b>{{.Title}}</b>
+                  <span class="severity {{.Severity}}">{{severityLabel .Severity}}</span>
+                  {{if .Blocking}}<span class="blocking-tag">阻断项</span>{{end}}
+                </div>
+                <p>{{.Detail}}</p>
+                {{if .Location}}<div class="evidence-line"><span>位置</span><code>{{.Location}}</code></div>{{end}}
+                {{if .Evidence}}<div class="evidence-box"><span>证据</span><pre>{{.Evidence}}</pre></div>{{end}}
+              </div>
+            </article>
+            {{else}}
+            <p class="muted">没有扫描发现。</p>
+            {{end}}
+          </div>
+        </section>
+
+        <section class="card mock-card">
+          <div class="card-head">
+            <div><span class="eyebrow">LOCAL MOCK</span><h2>指令识别与风险摘要</h2></div>
+            <span class="provider-pill">{{.Record.MockAnalysis.Provider}}</span>
+          </div>
+          <div class="mock-summary">
+            <span class="mock-orb" aria-hidden="true">⌁</span>
+            <p>{{.Record.MockAnalysis.Summary}}</p>
+          </div>
+          {{if .Record.MockAnalysis.Instructions}}
+          <div class="instruction-list">
+            {{range .Record.MockAnalysis.Instructions}}
+            <div class="instruction-row">
+              <span class="severity {{.Severity}}">{{severityLabel .Severity}}</span>
+              <span class="instruction-category">{{.Category}}</span>
+              <span class="source-badge">{{if eq .Source "hidden"}}隐藏区域{{else}}可见文本{{end}}</span>
+              <code>{{.Evidence}}</code>
+            </div>
+            {{end}}
+          </div>
+          {{else}}
+          <p class="muted mock-empty">本地 mock 未返回可疑指令。</p>
+          {{end}}
+        </section>
+      </div>
+
+      <aside class="review-side">
+        <section class="card detail-card">
+          <div class="card-head compact"><div><span class="eyebrow">METADATA</span><h2>文件与隔离位置</h2></div></div>
+          <dl class="detail-list">
+            <dt>原始文件名</dt><dd>{{.Record.OriginalName}}</dd>
+            <dt>扫描结论</dt><dd><span class="badge {{statusClass .Record.Conclusion .Record.RiskLevel}}"><i></i>{{statusLabel .Record.Conclusion .Record.RiskLevel}}</span></dd>
+            <dt>检测类型</dt><dd><code>{{.Record.DetectedMediaType}}</code></dd>
+            <dt>声明类型</dt><dd><code>{{.Record.DeclaredMediaType}}</code></dd>
+            <dt>文件大小</dt><dd>{{formatSize .Record.Size}}</dd>
+            <dt>SHA-256</dt><dd><code class="hash">{{.Record.SHA256}}</code></dd>
+            <dt>隔离位置</dt><dd class="path-value"><code>{{.Record.QuarantinePath}}</code><button class="copy-button" type="button" data-copy="{{.Record.QuarantinePath}}">复制</button></dd>
+            <dt>相对位置</dt><dd><code>{{.Record.QuarantineRel}}</code></dd>
+            <dt>记录 ID</dt><dd><code>{{.Record.ID}}</code></dd>
+          </dl>
+        </section>
+
+        <section class="card review-action-card">
+          <div class="card-head compact"><div><span class="eyebrow">HUMAN REVIEW</span><h2>人工复核</h2></div></div>
+          {{if eq .Record.Review.Status "requested"}}
+          <div class="review-state pending">
+            <span class="state-mark">◷</span>
+            <div><b>等待人工复核</b><p>申请时间：{{formatTime .Record.Review.RequestedAt}}</p>{{if .Record.Review.Note}}<p class="review-note">“{{.Record.Review.Note}}”</p>{{end}}</div>
+          </div>
+          <p class="form-note">复核申请期间，附件继续停留在隔离区，上下文资格保持不变。</p>
+          {{else if .Record.IsBlocked}}
+          <p class="review-intro">如业务确需使用该附件，可申请人工复核。申请不会自动放行，扫描结论与原始文件均会保留。</p>
+          <form action="/attachments/{{.Record.ID}}/review" method="post">
+            <label class="field-label" for="note">申请说明 <small>可选</small></label>
+            <textarea id="note" name="note" maxlength="1000" rows="4" placeholder="说明业务用途或已知文件来源…"></textarea>
+            <button class="primary-button" type="submit"><span>申请人工复核</span><span>→</span></button>
+          </form>
+          {{else}}
+          <div class="review-state safe-state"><span class="state-mark">✓</span><div><b>无需复核</b><p>该附件已通过隔离扫描并允许进入模型上下文。</p></div></div>
+          {{end}}
+        </section>
+
+        <section class="card timeline-card">
+          <div class="card-head compact"><div><span class="eyebrow">AUDIT</span><h2>扫描时间线</h2></div></div>
+          <ul class="timeline">
+            <li><span></span><div><b>原始文件进入隔离区</b><small>{{formatTime .Record.CreatedAt}}</small></div></li>
+            <li><span></span><div><b>隔离解析与 mock 研判完成</b><small>{{formatTime .Record.ScanCompletedAt}}</small></div></li>
+            <li><span></span><div><b>扫描结论写入 JSON</b><small>{{.DataPath}}</small></div></li>
+            {{if .Record.Review.RequestedAt}}<li><span></span><div><b>{{reviewLabel .Record.Review.Status}}</b><small>{{formatTime .Record.Review.RequestedAt}}</small></div></li>{{end}}
+          </ul>
+        </section>
+
+        <section class="card json-card">
+          <div class="json-head"><span><b>完整记录</b><small>扫描结论、隔离位置与复核状态</small></span><button class="ghost-button" type="button" id="loadJson" data-url="/api/attachments/{{.Record.ID}}">读取 JSON</button></div>
+          <pre id="jsonPanel" class="json-panel" hidden></pre>
+        </section>
+      </aside>
+    </main>
+    <footer class="page-footer"><a href="/">← 返回附件队列</a><span>文件不会被执行；解析失败即阻断。</span></footer>
+  </div>
+  <div class="toast" id="toast" role="alert" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
