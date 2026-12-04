@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "versions": [
+    {
+      "id": "pv-2026-01",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "models": {
+        "alpha-1": {
+          "currency": "USD",
+          "input_per_1k": 3.0,
+          "output_per_1k": 12.0,
+          "cache_read_per_1k": 1.0,
+          "cache_write_per_1k": 4.0
+        },
+        "beta-2": {
+          "currency": "USD",
+          "input_per_1k": 2.0,
+          "output_per_1k": 8.0,
+          "cache_read_per_1k": 0.5,
+          "cache_write_per_1k": 3.0
+        }
+      },
+      "tools": {
+        "web_search": {
+          "currency": "USD",
+          "per_call": 0.02
+        },
+        "code_exec": {
+          "currency": "USD",
+          "per_call": 0.05
+        },
+        "browser_fetch": {
+          "currency": "USD",
+          "per_call": 0.04
+        }
+      },
+      "note": "2026-01 price book"
+    },
+    {
+      "id": "pv-2026-02",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "models": {
+        "alpha-1": {
+          "currency": "USD",
+          "input_per_1k": 3.5,
+          "output_per_1k": 13.0,
+          "cache_read_per_1k": 1.1,
+          "cache_write_per_1k": 4.5
+        },
+        "beta-2": {
+          "currency": "USD",
+          "input_per_1k": 2.2,
+          "output_per_1k": 8.5,
+          "cache_read_per_1k": 0.55,
+          "cache_write_per_1k": 3.2
+        }
+      },
+      "tools": {
+        "web_search": {
+          "currency": "USD",
+          "per_call": 0.025
+        },
+        "code_exec": {
+          "currency": "USD",
+          "per_call": 0.06
+        }
+      },
+      "note": "2026-02 price book raises token and tool prices"
+    }
+  ]
+}

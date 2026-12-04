@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "adjustments": [
+    {
+      "id": "adj-jan-feb-growth",
+      "source_period": "2026-01",
+      "target_period": "2026-02",
+      "scope": "team",
+      "key": "growth",
+      "amount": 7.5,
+      "currency": "USD",
+      "reason": "duplicate invoice correction",
+      "explanation": "January growth retry batch was billed twice; reclassify 7.50 USD into February",
+      "effective_from": "2026-02-05T00:00:00Z",
+      "approval": {
+        "status": "approved",
+        "approver": "finance",
+        "approved_at": "2026-02-05T08:00:00Z",
+        "comment": "invoice INV-2026-0104 corrected"
+      },
+      "created_at": "2026-02-04T16:00:00Z"
+    },
+    {
+      "id": "adj-jan-feb-search",
+      "source_period": "2026-01",
+      "target_period": "2026-02",
+      "scope": "feature",
+      "key": "search",
+      "amount": 3.25,
+      "currency": "USD",
+      "reason": "late-arriving cache credit",
+      "explanation": "Provider cache credit for January search traffic arrived after the January close; move 3.25 USD to February",
+      "effective_from": "2026-02-10T00:00:00Z",
+      "approval": {
+        "status": "approved",
+        "approver": "finance",
+        "approved_at": "2026-02-10T09:00:00Z",
+        "comment": "provider credit CR-8891"
+      },
+      "created_at": "2026-02-09T14:00:00Z"
+    },
+    {
+      "id": "adj-jan-feb-acme-pending",
+      "source_period": "2026-01",
+      "target_period": "2026-02",
+      "scope": "customer",
+      "key": "acme",
+      "amount": 5.0,
+      "currency": "USD",
+      "reason": "pending contract reclassification",
+      "explanation": "Proposed customer reclassification; excluded until approved",
+      "effective_from": "2026-02-15T00:00:00Z",
+      "approval": {
+        "status": "pending",
+        "comment": "legal review outstanding"
+      },
+      "created_at": "2026-02-12T11:00:00Z"
+    }
+  ]
+}

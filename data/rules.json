@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "rules": [
+    {
+      "id": "rule-initech-legacy",
+      "revision": 2,
+      "match": {"customer": "initech", "feature": "chat"},
+      "assign": {"feature": "legacy-chat", "team": "legacy-support"},
+      "effective_from": "2026-01-01T00:00:00Z",
+      "approval": {
+        "status": "approved",
+        "approver": "cost-governance",
+        "approved_at": "2026-01-05T10:00:00Z",
+        "comment": "Initech legacy contract is billed to the legacy support team"
+      },
+      "reason": "contractual attribution override",
+      "created_at": "2026-01-04T09:00:00Z",
+      "updated_at": "2026-01-05T10:00:00Z"
+    },
+    {
+      "id": "rule-globex-support-expired",
+      "revision": 1,
+      "match": {"customer": "globex", "team": "support"},
+      "assign": {"customer": "globex-legacy"},
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "approval": {
+        "status": "approved",
+        "approver": "finance",
+        "approved_at": "2025-12-20T07:00:00Z",
+        "comment": "temporary migration-period mapping"
+      },
+      "reason": "legacy migration customer mapping; expired after January",
+      "created_at": "2025-12-19T07:00:00Z",
+      "updated_at": "2025-12-20T07:00:00Z"
+    },
+    {
+      "id": "rule-globex-search-pending",
+      "revision": 1,
+      "match": {"customer": "globex", "feature": "search"},
+      "assign": {"team": "platform"},
+      "effective_from": "2026-02-01T00:00:00Z",
+      "approval": {
+        "status": "pending",
+        "comment": "awaiting customer success sign-off"
+      },
+      "reason": "proposed reallocation, not yet approved",
+      "created_at": "2026-01-30T12:00:00Z",
+      "updated_at": "2026-01-30T12:00:00Z"
+    },
+    {
+      "id": "rule-initech-legacy",
+      "revision": 1,
+      "match": {"customer": "initech", "feature": "chat"},
+      "assign": {"team": "legacy-support"},
+      "effective_from": "2026-01-01T00:00:00Z",
+      "approval": {
+        "status": "approved",
+        "approver": "cost-governance",
+        "approved_at": "2026-01-03T10:00:00Z",
+        "comment": "initial rule revision"
+      },
+      "reason": "older revision retained for audit",
+      "created_at": "2026-01-02T09:00:00Z",
+      "updated_at": "2026-01-03T10:00:00Z",
+      "archived_at": "2026-01-05T10:00:00Z"
+    }
+  ]
+}

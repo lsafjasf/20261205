@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "budgets": [
+    {
+      "id": "bud-team-growth-jan",
+      "scope": "team",
+      "key": "growth",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "amount": 20.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2025-12-15T08:00:00Z", "comment": "January operating plan"},
+      "note": "January growth team budget"
+    },
+    {
+      "id": "bud-team-growth-feb",
+      "scope": "team",
+      "key": "growth",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "amount": 24.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2026-01-28T08:00:00Z", "comment": "February increase"},
+      "note": "February growth team budget"
+    },
+    {
+      "id": "bud-team-platform-jan",
+      "scope": "team",
+      "key": "platform",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "amount": 18.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2025-12-15T08:00:00Z", "comment": "January operating plan"},
+      "note": "January platform team budget"
+    },
+    {
+      "id": "bud-team-platform-feb",
+      "scope": "team",
+      "key": "platform",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "amount": 20.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2026-01-28T08:00:00Z", "comment": "February increase"},
+      "note": "February platform team budget"
+    },
+    {
+      "id": "bud-team-support-jan",
+      "scope": "team",
+      "key": "support",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "amount": 10.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2025-12-15T08:00:00Z", "comment": "January operating plan"},
+      "note": "January support team budget"
+    },
+    {
+      "id": "bud-team-support-feb",
+      "scope": "team",
+      "key": "support",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "amount": 12.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2026-01-28T08:00:00Z", "comment": "February increase"},
+      "note": "February support team budget"
+    },
+    {
+      "id": "bud-feature-search-jan",
+      "scope": "feature",
+      "key": "search",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "amount": 20.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2025-12-15T08:00:00Z", "comment": "January feature plan"},
+      "note": "January search feature budget"
+    },
+    {
+      "id": "bud-feature-search-feb",
+      "scope": "feature",
+      "key": "search",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "amount": 24.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2026-01-28T08:00:00Z", "comment": "February feature plan"},
+      "note": "February search feature budget"
+    },
+    {
+      "id": "bud-feature-chat-jan",
+      "scope": "feature",
+      "key": "chat",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "amount": 12.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2025-12-15T08:00:00Z", "comment": "January feature plan"},
+      "note": "January chat feature budget"
+    },
+    {
+      "id": "bud-feature-chat-feb",
+      "scope": "feature",
+      "key": "chat",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "amount": 14.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2026-01-28T08:00:00Z", "comment": "February feature plan"},
+      "note": "February chat feature budget"
+    },
+    {
+      "id": "bud-feature-report-jan",
+      "scope": "feature",
+      "key": "report",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "amount": 14.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2025-12-15T08:00:00Z", "comment": "January feature plan"},
+      "note": "January report feature budget"
+    },
+    {
+      "id": "bud-feature-report-feb",
+      "scope": "feature",
+      "key": "report",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "amount": 16.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2026-01-28T08:00:00Z", "comment": "February feature plan"},
+      "note": "February report feature budget"
+    },
+    {
+      "id": "bud-customer-acme-jan",
+      "scope": "customer",
+      "key": "acme",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "amount": 24.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2025-12-15T08:00:00Z", "comment": "January customer plan"},
+      "note": "January acme budget"
+    },
+    {
+      "id": "bud-customer-acme-feb",
+      "scope": "customer",
+      "key": "acme",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "amount": 28.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2026-01-28T08:00:00Z", "comment": "February customer plan"},
+      "note": "February acme budget"
+    },
+    {
+      "id": "bud-customer-globex-jan",
+      "scope": "customer",
+      "key": "globex",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "amount": 18.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2025-12-15T08:00:00Z", "comment": "January customer plan"},
+      "note": "January globex budget"
+    },
+    {
+      "id": "bud-customer-globex-feb",
+      "scope": "customer",
+      "key": "globex",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "amount": 20.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2026-01-28T08:00:00Z", "comment": "February customer plan"},
+      "note": "February globex budget"
+    },
+    {
+      "id": "bud-customer-initech-jan",
+      "scope": "customer",
+      "key": "initech",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-02-01T00:00:00Z",
+      "amount": 22.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2025-12-15T08:00:00Z", "comment": "January customer plan"},
+      "note": "January initech budget"
+    },
+    {
+      "id": "bud-customer-initech-feb",
+      "scope": "customer",
+      "key": "initech",
+      "effective_from": "2026-02-01T00:00:00Z",
+      "effective_to": "2026-03-01T00:00:00Z",
+      "amount": 24.0,
+      "currency": "USD",
+      "approval": {"status": "approved", "approver": "finance", "approved_at": "2026-01-28T08:00:00Z", "comment": "February customer plan"},
+      "note": "February initech budget"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模型成本归因</title>
+  <link rel="stylesheet" href="/static/analysis.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">COST ATTRIBUTION</p>
+      <h1>模型成本归因</h1>
+      <p class="subtitle">调用 · 重试 · 缓存 · 工具费用，按功能、团队、客户分摊</p>
+    </div>
+    <div class="legend">
+      <span class="dot known"></span>完整
+      <span class="dot partial"></span>存在缺失成本
+    </div>
+  </header>
+
+  <section class="controls">
+    <label>起始月 <input id="from" placeholder="2026-01" size="9"></label>
+    <label>结束月 <input id="to" placeholder="2026-02" size="9"></label>
+    <label>截止时间 <input id="asof" placeholder="YYYY-MM-DD" size="13"></label>
+    <button id="refresh">刷新</button>
+    <span id="status" class="status">准备加载</span>
+  </section>
+
+  <main>
+    <section>
+      <h2>总览</h2>
+      <div id="summary" class="cards"></div>
+    </section>
+
+    <section id="recompute-section">
+      <h2>增量重算</h2>
+      <div id="recompute" class="panel"></div>
+    </section>
+
+    <section>
+      <h2>周期成本</h2>
+      <div class="table-wrap"><table id="periods"></table></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>归因明细</h2>
+        <div id="dim-tabs" class="tabs">
+          <button data-dim="feature" class="active">功能</button>
+          <button data-dim="team">团队</button>
+          <button data-dim="customer">客户</button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="dimension"></table></div>
+    </section>
+
+    <section>
+      <h2>跨期调整</h2>
+      <div class="table-wrap"><table id="adjustments"></table></div>
+    </section>
+
+    <section>
+      <h2>缺失成本（不计为零）</h2>
+      <div class="table-wrap"><table id="missing"></table></div>
+    </section>
+
+    <section>
+      <h2>人工规则归档</h2>
+      <div class="table-wrap"><table id="rules"></table></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>成本未知的事件会标记为缺失，不计入已确认金额；预算缺失时差异显示为 —。</p>
+  </footer>
+
+  <script src="/static/analysis.js"></script>
+</body>
+</html>

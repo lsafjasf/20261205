@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "source": "http://127.0.0.1:8092 (local mock)",
+  "fetched_at": "2026-12-04T19:59:10.571364201Z",
+  "events": [
+    {
+      "id": "mc-jan-001",
+      "kind": "model_call",
+      "timestamp": "2026-01-05T09:15:00Z",
+      "feature": "search",
+      "team": "growth",
+      "customer": "acme",
+      "model": "alpha-1",
+      "usage": {
+        "input_tokens": 4200,
+        "output_tokens": 900,
+        "cache_read_tokens": 1200
+      },
+      "note": "cache-assisted search"
+    },
+    {
+      "id": "tc-jan-001",
+      "kind": "tool_call",
+      "timestamp": "2026-01-05T09:16:00Z",
+      "feature": "search",
+      "team": "growth",
+      "customer": "acme",
+      "tool": "web_search",
+      "tool_calls": 3,
+      "note": "local mock tool fee sample"
+    },
+    {
+      "id": "mc-jan-002",
+      "kind": "model_call",
+      "timestamp": "2026-01-06T11:40:00Z",
+      "feature": "chat",
+      "team": "growth",
+      "customer": "acme",
+      "model": "alpha-1",
+      "usage": {
+        "input_tokens": 1800,
+        "output_tokens": 300
+      },
+      "note": "support chat"
+    },
+    {
+      "id": "mc-jan-003",
+      "kind": "model_call",
+      "timestamp": "2026-01-08T14:05:00Z",
+      "feature": "chat",
+      "team": "platform",
+      "customer": "globex",
+      "model": "beta-2",
+      "usage": {
+        "input_tokens": 6000,
+        "output_tokens": 1200
+      },
+      "note": "batch chat"
+    },
+    {
+      "id": "mc-jan-004",
+      "kind": "model_call",
+      "timestamp": "2026-01-10T09:20:00Z",
+      "feature": "search",
+      "team": "growth",
+      "customer": "acme",
+      "model": "alpha-1",
+      "retry_of": "mc-jan-001",
+      "usage": {
+        "input_tokens": 3000,
+        "output_tokens": 700
+      },
+      "note": "retry after timeout"
+    },
+    {
+      "id": "mc-jan-005",
+      "kind": "model_call",
+      "timestamp": "2026-01-15T16:30:00Z",
+      "feature": "report",
+      "team": "platform",
+      "customer": "initech",
+      "model": "beta-2",
+      "usage": {
+        "input_tokens": 9000,
+        "output_tokens": 2000,
+        "cache_read_tokens": 2500,
+        "cache_write_tokens": 800
+      },
+      "note": "long report"
+    },
+    {
+      "id": "tc-jan-002",
+      "kind": "tool_call",
+      "timestamp": "2026-01-15T16:31:00Z",
+      "feature": "report",
+      "team": "platform",
+      "customer": "initech",
+      "tool": "code_exec",
+      "tool_calls": 2,
+      "note": "local mock tool fee sample"
+    },
+    {
+      "id": "tc-jan-003",
+      "kind": "tool_call",
+      "timestamp": "2026-01-20T10:05:00Z",
+      "feature": "chat",
+      "team": "support",
+      "customer": "globex",
+      "tool": "web_search",
+      "tool_calls": 1,
+      "note": "local mock tool fee sample"
+    },
+    {
+      "id": "mc-jan-006",
+      "kind": "model_call",
+      "timestamp": "2026-01-25T10:10:00Z",
+      "feature": "chat",
+      "team": "support",
+      "customer": "initech",
+      "model": "alpha-1",
+      "usage": {
+        "input_tokens": 2400,
+        "output_tokens": 500
+      },
+      "note": "legacy manual attribution"
+    },
+    {
+      "id": "mc-feb-001",
+      "kind": "model_call",
+      "timestamp": "2026-02-02T08:45:00Z",
+      "feature": "search",
+      "team": "growth",
+      "customer": "acme",
+      "model": "alpha-1",
+      "usage": {
+        "input_tokens": 5000,
+        "output_tokens": 1300,
+        "cache_read_tokens": 2000
+      },
+      "note": "cache-assisted search"
+    },
+    {
+      "id": "tc-feb-001",
+      "kind": "tool_call",
+      "timestamp": "2026-02-03T08:50:00Z",
+      "feature": "search",
+      "team": "growth",
+      "customer": "acme",
+      "tool": "web_search",
+      "tool_calls": 2,
+      "note": "local mock tool fee sample"
+    },
+    {
+      "id": "mc-feb-002",
+      "kind": "model_call",
+      "timestamp": "2026-02-07T12:25:00Z",
+      "feature": "chat",
+      "team": "growth",
+      "customer": "globex",
+      "model": "beta-2",
+      "usage": {
+        "input_tokens": 2500,
+        "output_tokens": 600
+      },
+      "note": "support chat"
+    },
+    {
+      "id": "mc-feb-003",
+      "kind": "model_call",
+      "timestamp": "2026-02-09T15:00:00Z",
+      "feature": "report",
+      "team": "platform",
+      "customer": "initech",
+      "model": "beta-2",
+      "usage": {
+        "input_tokens": 7000,
+        "output_tokens": 1700,
+        "cache_read_tokens": 3000,
+        "cache_write_tokens": 500
+      },
+      "note": "monthly report"
+    },
+    {
+      "id": "mc-feb-004",
+      "kind": "model_call",
+      "timestamp": "2026-02-12T09:30:00Z",
+      "feature": "search",
+      "team": "growth",
+      "customer": "acme",
+      "model": "alpha-1",
+      "retry_of": "mc-feb-001",
+      "usage": {
+        "input_tokens": 3600,
+        "output_tokens": 800
+      },
+      "note": "retry after rate limit"
+    },
+    {
+      "id": "tc-feb-002",
+      "kind": "tool_call",
+      "timestamp": "2026-02-18T13:20:00Z",
+      "feature": "report",
+      "team": "platform",
+      "customer": "initech",
+      "tool": "code_exec",
+      "tool_calls": 4,
+      "note": "local mock tool fee sample"
+    },
+    {
+      "id": "mc-feb-005",
+      "kind": "model_call",
+      "timestamp": "2026-02-24T17:10:00Z",
+      "feature": "chat",
+      "team": "support",
+      "customer": "globex",
+      "model": "beta-2",
+      "usage": {
+        "input_tokens": 1500,
+        "output_tokens": 250
+      },
+      "note": "support chat"
+    },
+    {
+      "id": "mc-feb-006",
+      "kind": "model_call",
+      "timestamp": "2026-02-26T10:00:00Z",
+      "feature": "report",
+      "team": "platform",
+      "customer": "initech",
+      "model": "gamma-3",
+      "usage": {
+        "input_tokens": 2000,
+        "output_tokens": 300
+      },
+      "note": "unknown model intentionally missing price"
+    },
+    {
+      "id": "tc-feb-003",
+      "kind": "tool_call",
+      "timestamp": "2026-02-27T11:00:00Z",
+      "feature": "report",
+      "team": "platform",
+      "customer": "initech",
+      "tool": "browser_fetch",
+      "tool_calls": 2,
+      "note": "local mock tool fee sample"
+    }
+  ]
+}
