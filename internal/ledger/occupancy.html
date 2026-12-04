@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>预付费额度并发占用</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#f5f7fb; --panel:#fff; --text:#172033; --muted:#667085; --line:#e4e7ec; --primary:#1d4ed8; --danger:#b42318; --good:#067647; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:20px 28px 14px; background:linear-gradient(120deg,#102a5c,#1d4ed8); color:#fff; }
+    h1 { margin:0 0 12px; font-size:22px; }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .controls label { display:flex; gap:6px; align-items:center; font-size:13px; opacity:.95; }
+    select, input, button { font:inherit; border-radius:8px; border:1px solid rgba(255,255,255,.35); padding:7px 10px; }
+    select, input { background:rgba(255,255,255,.94); color:#172033; min-width:180px; }
+    button { background:#fff; color:#1d4ed8; border-color:#fff; font-weight:700; cursor:pointer; }
+    button:hover { filter:brightness(.96); }
+    #updated { font-size:12px; opacity:.85; margin-left:auto; }
+    main { padding:22px 28px 40px; max-width:1280px; margin:0 auto; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-bottom:20px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:0 1px 2px rgba(16,24,40,.05); }
+    .card .label { color:var(--muted); font-size:13px; margin-bottom:8px; }
+    .card .value { font-size:24px; font-weight:800; letter-spacing:-.02em; }
+    .card.available .value { color:var(--good); }
+    section { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:18px; overflow:auto; }
+    h2 { margin:0 0 14px; font-size:17px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; min-width:760px; }
+    th, td { text-align:left; padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:700; background:#fafbfc; }
+    td.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; background:#eef4ff; color:#1d4ed8; font-size:12px; font-weight:700; }
+    .error { background:#fef3f2; border:1px solid #fecdca; color:var(--danger); border-radius:12px; padding:12px 16px; margin-bottom:16px; }
+    .hidden { display:none; }
+    .empty { color:var(--muted); text-align:center; padding:24px; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#101828; --panel:#1d2939; --text:#f2f4f7; --muted:#98a2b3; --line:#344054; } th { background:#182230; } .tag { background:#1d4ed8; color:#fff; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>预付费额度 · 并发占用页</h1>
+    <div class="controls">
+      <label>当前权限身份
+        <select id="principal">
+          <option value="finance-admin">finance-admin（财务管理员）</option>
+          <option value="settlement-operator">settlement-operator（结算操作员）</option>
+          <option value="occupancy-viewer">occupancy-viewer（只读访客）</option>
+          <option value="audit-auditor">audit-auditor（审计员）</option>
+        </select>
+      </label>
+      <label>账户 ID <input id="account" placeholder="留空读取全部账户" autocomplete="off"></label>
+      <button id="refresh" type="button">立即刷新</button>
+      <span id="updated">尚未加载</span>
+    </div>
+  </header>
+  <main>
+    <div id="error" class="error hidden"></div>
+    <section class="cards" id="cards" aria-label="额度汇总"></section>
+    <section>
+      <h2>额度占用来源</h2>
+      <table>
+        <thead><tr><th>来源类型</th><th>来源 ID</th><th>说明</th><th>并发数</th><th>预留金额</th></tr></thead>
+        <tbody id="sources"></tbody>
+      </table>
+    </section>
+    <section>
+      <h2>活动预留明细</h2>
+      <table>
+        <thead><tr><th>预留 ID</th><th>账户</th><th>来源</th><th>请求/任务</th><th>金额</th><th>过期时间</th></tr></thead>
+        <tbody id="reservations"></tbody>
+      </table>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const money = (cents) => '¥' + (Number(cents || 0) / 100).toFixed(2);
+    function text(tag, value, className) {
+      const node = document.createElement(tag);
+      node.textContent = value == null ? '' : String(value);
+      if (className) node.className = className;
+      return node;
+    }
+    function showError(message) {
+      const box = $('error');
+      box.textContent = '读取并发占用接口失败：' + message;
+      box.classList.remove('hidden');
+    }
+    function clearError() { $('error').classList.add('hidden'); }
+    function renderCards(data) {
+      const cards = [
+        ['信用上限', money(data.credit_limit), ''],
+        ['当前预留', money(data.reserved), ''],
+        ['已结算/迟到扣费', money(data.charged), ''],
+        ['剩余可用', money(data.available), 'available'],
+        ['活动预留笔数', String(data.active_reservation_count || 0), ''],
+        ['并发占用金额', money(data.active_reservation_amount), '']
+      ];
+      $('cards').replaceChildren(...cards.map(([label, value, cls]) => {
+        const card = document.createElement('div');
+        card.className = 'card ' + cls;
+        card.append(text('div', label, 'label'), text('div', value, 'value'));
+        return card;
+      }));
+    }
+    function renderSources(data) {
+      const tbody = $('sources');
+      tbody.replaceChildren();
+      if (!data.source_groups || data.source_groups.length === 0) {
+        tbody.append(text('tr', '', ''));
+        const row = tbody.firstElementChild;
+        const cell = text('td', '暂无活动占用', 'empty');
+        cell.colSpan = 5; row.replaceChildren(cell);
+        return;
+      }
+      const fragment = document.createDocumentFragment();
+      for (const group of data.source_groups) {
+        const row = document.createElement('tr');
+        row.append(
+          text('td', group.source?.type || '-', 'tag'),
+          text('td', group.source?.id || '-', 'mono'),
+          text('td', group.source?.description || ''),
+          text('td', String(group.count || 0)),
+          text('td', money(group.reserved_amount), 'mono')
+        );
+        fragment.append(row);
+      }
+      tbody.append(fragment);
+    }
+    function renderReservations(data) {
+      const tbody = $('reservations');
+      tbody.replaceChildren();
+      const reservations = (data.accounts || []).flatMap((account) => account.reservations || []);
+      if (reservations.length === 0) {
+        const row = document.createElement('tr');
+        const cell = text('td', '暂无活动预留', 'empty');
+        cell.colSpan = 6; row.append(cell); tbody.append(row);
+        return;
+      }
+      const fragment = document.createDocumentFragment();
+      for (const item of reservations) {
+        const row = document.createElement('tr');
+        const source = (item.source?.type || '-') + ' / ' + (item.source?.id || '-');
+        row.append(
+          text('td', item.id, 'mono'),
+          text('td', item.account_id, 'mono'),
+          text('td', source),
+          text('td', [item.request_id, item.task_id].filter(Boolean).join(' / ') || '-', 'mono'),
+          text('td', money(item.amount), 'mono'),
+          text('td', item.expires_at ? new Date(item.expires_at).toLocaleString('zh-CN') : '-')
+        );
+        fragment.append(row);
+      }
+      tbody.append(fragment);
+    }
+    async function loadOccupancy() {
+      const role = $('principal').value;
+      const account = $('account').value.trim();
+      const url = '/api/v1/occupancy' + (account ? '?account_id=' + encodeURIComponent(account) : '');
+      try {
+        const response = await fetch(url, { headers: { 'X-Principal-ID': role }, cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+        clearError();
+        renderCards(data);
+        renderSources(data);
+        renderReservations(data);
+        $('updated').textContent = '更新于 ' + new Date(data.generated_at).toLocaleTimeString('zh-CN');
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+    $('refresh').addEventListener('click', loadOccupancy);
+    $('principal').addEventListener('change', loadOccupancy);
+    $('account').addEventListener('keydown', (event) => { if (event.key === 'Enter') loadOccupancy(); });
+    loadOccupancy();
+    setInterval(loadOccupancy, 2000);
+  </script>
+</body>
+</html>
