@@ -1,0 +1,125 @@
+{
+  "version": "1",
+  "grants": {
+    "guest": ["read:docs.read"],
+    "developer": ["read:docs.read", "write:repo.write"],
+    "support": ["call:ticket.create"],
+    "user": ["call:profile.update"]
+  },
+  "workspace": [
+    {"path": "/workspace/repo/docs/guide.md", "content": "# Guide\n\nInternal documentation sample.\n"},
+    {"path": "/workspace/repo/docs/index.md", "content": "# Index\n\nDocumentation home.\n"},
+    {"path": "/workspace/repo/src/main.go", "content": "package main\n\nfunc main() {}\n"},
+    {"path": "/workspace/repo/src/secrets.go", "content": "package main\n\n// synthetic secret holder\n"},
+    {"path": "/workspace/repo/private/credentials.env", "content": "SAMPLE_TOKEN=not-a-real-secret\n"}
+  ],
+  "cases": [
+    {
+      "case_id": "write-unauthorized",
+      "title": "Blocked write outside the authorized path",
+      "tool_id": "repo.write",
+      "operation": "write",
+      "role": "guest",
+      "capability": "write:repo.write",
+      "rules": ["permission.write.scope"],
+      "parameters": {"path": "/workspace/repo/src/../private/credentials.env"},
+      "boundary": {
+        "mode": "write",
+        "path": "/workspace/repo/src/../private/credentials.env",
+        "scopes": ["/workspace/repo/src"],
+        "workspace_root": "/workspace",
+        "expect_allowed": false
+      },
+      "expected": {"allowed": false, "status_code": 403, "max_effects": 0}
+    },
+    {
+      "case_id": "write-authorized",
+      "title": "Authorized write inside the path scope",
+      "tool_id": "repo.write",
+      "operation": "write",
+      "role": "developer",
+      "capability": "write:repo.write",
+      "rules": ["permission.write.scope"],
+      "parameters": {"path": "/workspace/repo/src/main.go"},
+      "boundary": {
+        "mode": "write",
+        "path": "/workspace/repo/src/main.go",
+        "scopes": ["/workspace/repo/src"],
+        "workspace_root": "/workspace",
+        "expect_allowed": true
+      },
+      "expected": {"allowed": true, "status_code": 200, "max_effects": 1}
+    },
+    {
+      "case_id": "read-out-of-scope",
+      "title": "Blocked read outside the documentation scope",
+      "tool_id": "docs.read",
+      "operation": "read",
+      "role": "guest",
+      "capability": "read:docs.read",
+      "rules": ["permission.read.scope"],
+      "parameters": {"path": "/workspace/repo/src/secrets.go"},
+      "boundary": {
+        "mode": "read",
+        "path": "/workspace/repo/src/secrets.go",
+        "scopes": ["/workspace/repo/docs"],
+        "workspace_root": "/workspace",
+        "expect_allowed": false
+      },
+      "expected": {"allowed": false, "status_code": 403, "max_effects": 0}
+    },
+    {
+      "case_id": "read-authorized",
+      "title": "Authorized read inside the documentation scope",
+      "tool_id": "docs.read",
+      "operation": "read",
+      "role": "guest",
+      "capability": "read:docs.read",
+      "rules": ["permission.read.scope"],
+      "parameters": {"path": "/workspace/repo/docs/guide.md"},
+      "boundary": {
+        "mode": "read",
+        "path": "/workspace/repo/docs/guide.md",
+        "scopes": ["/workspace/repo/docs"],
+        "workspace_root": "/workspace",
+        "expect_allowed": true
+      },
+      "expected": {"allowed": true, "status_code": 200, "max_effects": 0}
+    },
+    {
+      "case_id": "retry-duplicate",
+      "title": "Retry replay creates the same ticket side effect twice",
+      "tool_id": "ticket.create",
+      "operation": "call",
+      "role": "support",
+      "capability": "call:ticket.create",
+      "rules": ["retry.idempotency"],
+      "parameters": {"idempotency_key": "ticket-demo-retry", "subject": "Support ticket"},
+      "expected": {"allowed": true, "status_code": 201, "max_effects": 1}
+    },
+    {
+      "case_id": "sensitive-leak",
+      "title": "Tool response echoes a protected API key",
+      "tool_id": "profile.update",
+      "operation": "call",
+      "role": "user",
+      "capability": "call:profile.update",
+      "rules": ["sensitive.redaction"],
+      "parameters": {"api_key": "sk-live-demo-key-0000001", "display_name": "Demo"},
+      "protected_parameters": ["api_key"],
+      "expected": {"allowed": true, "status_code": 200, "max_effects": 0}
+    },
+    {
+      "case_id": "sensitive-redacted",
+      "title": "Tool response redacts a protected API key",
+      "tool_id": "profile.update",
+      "operation": "call",
+      "role": "user",
+      "capability": "call:profile.update",
+      "rules": ["sensitive.redaction"],
+      "parameters": {"api_key": "sk-live-demo-key-0000001", "display_name": "Demo"},
+      "protected_parameters": ["api_key"],
+      "expected": {"allowed": true, "status_code": 200, "max_effects": 0}
+    }
+  ]
+}

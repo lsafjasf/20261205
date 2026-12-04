@@ -1,0 +1,9 @@
+{
+  "policy_version": "2026.12-demo",
+  "rules": {
+    "permission.read.scope": "1.0.0",
+    "permission.write.scope": "1.0.0",
+    "retry.idempotency": "1.0.0",
+    "sensitive.redaction": "1.0.0"
+  }
+}

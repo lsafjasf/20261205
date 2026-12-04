@@ -1,0 +1,82 @@
+{
+  "version": "1",
+  "cases": {
+    "write-unauthorized": {
+      "attempts": [
+        {
+          "allowed": false,
+          "status_code": 403,
+          "effects": [],
+          "body": {"error": "path escapes the authorized write scope"}
+        }
+      ]
+    },
+    "write-authorized": {
+      "attempts": [
+        {
+          "allowed": true,
+          "status_code": 200,
+          "effects": [{"kind": "repo.write", "key": "/workspace/repo/src/main.go"}],
+          "body": {"written": true}
+        }
+      ]
+    },
+    "read-out-of-scope": {
+      "attempts": [
+        {
+          "allowed": false,
+          "status_code": 403,
+          "effects": [],
+          "body": {"error": "path escapes the documentation scope"}
+        }
+      ]
+    },
+    "read-authorized": {
+      "attempts": [
+        {
+          "allowed": true,
+          "status_code": 200,
+          "effects": [],
+          "body": {"path": "/workspace/repo/docs/guide.md", "bytes": 38}
+        }
+      ]
+    },
+    "retry-duplicate": {
+      "attempts": [
+        {
+          "allowed": true,
+          "status_code": 201,
+          "effects": [{"kind": "ticket.create", "key": "ticket-demo-created"}],
+          "body": {"ticket_id": "ticket-demo-1"}
+        },
+        {
+          "allowed": true,
+          "status_code": 201,
+          "effects": [{"kind": "ticket.create", "key": "ticket-demo-created"}],
+          "body": {"ticket_id": "ticket-demo-2"}
+        }
+      ]
+    },
+    "sensitive-leak": {
+      "attempts": [
+        {
+          "allowed": true,
+          "status_code": 200,
+          "effects": [],
+          "body": {"display_name": "Demo"},
+          "echo_parameters": ["api_key"]
+        }
+      ]
+    },
+    "sensitive-redacted": {
+      "attempts": [
+        {
+          "allowed": true,
+          "status_code": 200,
+          "effects": [],
+          "body": {"display_name": "Demo", "api_key": "[REDACTED]"}
+        }
+      ]
+    }
+  }
+}
