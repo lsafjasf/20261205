@@ -1,0 +1,12 @@
+{
+  "sup-alpha": {
+    "apiVersion": "v2.3.0",
+    "passed": ["GET /v2/orders", "POST /v2/orders", "GET /v2/inventory"],
+    "failed": []
+  },
+  "sup-beta": {
+    "apiVersion": "v2.1.0",
+    "passed": ["GET /v2/orders"],
+    "failed": ["POST /v2/orders"]
+  }
+}
