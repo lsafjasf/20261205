@@ -1,0 +1,3916 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>敏感对话数据保留策略 · 模拟预览</title>
+  <style>
+    :root {
+      --ink: #15202b;
+      --muted: #5f6f7e;
+      --line: #d9e1e8;
+      --paper: #ffffff;
+      --canvas: #f2f6f9;
+      --navy: #143d59;
+      --teal: #0c7c86;
+      --active: #147a4b;
+      --pending: #a46100;
+      --due: #b3261e;
+      --purged: #5b6470;
+      --shadow: 0 12px 34px rgba(28, 52, 72, .09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(12, 124, 134, .12), transparent 34rem),
+        linear-gradient(180deg, #f8fbfd 0%, var(--canvas) 100%);
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    .shell { width: min(1480px, 100%); margin: 0 auto; padding: 30px 28px 64px; }
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 28px 30px;
+      color: white;
+      background: linear-gradient(125deg, #12334c 0%, #15566a 68%, #0c7c86 100%);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: .02em; }
+    .hero p { margin: 0; max-width: 880px; color: rgba(255, 255, 255, .78); }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .hero-meta span {
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: .78rem;
+      background: rgba(255, 255, 255, .08);
+    }
+    .print {
+      flex: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      color: var(--navy);
+      background: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .notice {
+      margin: 18px 0;
+      padding: 14px 18px;
+      border: 1px solid #f0d0a6;
+      border-left: 4px solid #c77700;
+      border-radius: 10px;
+      background: #fff9ef;
+      color: #614314;
+      font-size: .92rem;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+    .stat {
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      box-shadow: 0 5px 18px rgba(28, 52, 72, .045);
+    }
+    .stat strong { display: block; font-size: 1.7rem; line-height: 1.15; color: var(--navy); }
+    .stat span { color: var(--muted); font-size: .84rem; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 18px;
+    }
+    .toolbar label { font-weight: 700; color: var(--navy); white-space: nowrap; }
+    .toolbar input {
+      width: min(540px, 100%);
+      padding: 11px 14px;
+      border: 1px solid #bdcbd6;
+      border-radius: 10px;
+      background: white;
+      font: inherit;
+    }
+    .toolbar input:focus { outline: 3px solid rgba(12, 124, 134, .16); border-color: var(--teal); }
+    .card {
+      margin-top: 24px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .9);
+      box-shadow: var(--shadow);
+    }
+    .card > h2 { margin: 0 0 4px; font-size: 1.25rem; color: var(--navy); }
+    .card > p { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
+    .group {
+      margin-top: 18px;
+      border: 1px solid #e2e9ef;
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+    }
+    .group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      background: #edf4f7;
+      border-bottom: 1px solid #dce6ec;
+    }
+    .group-head h3 { margin: 0; color: var(--navy); font-size: 1rem; }
+    .group-head span { color: var(--muted); font-size: .82rem; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    th {
+      text-align: left;
+      white-space: nowrap;
+      padding: 10px 12px;
+      color: #405366;
+      background: #f8fafb;
+      border-bottom: 1px solid var(--line);
+      font-size: .78rem;
+      letter-spacing: .03em;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid #edf1f4; vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f7fbfc; }
+    .id { display: block; color: #31485b; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .78rem; }
+    .label { display: block; color: var(--muted); font-size: .76rem; }
+    .badge {
+      display: inline-block;
+      white-space: nowrap;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .74rem;
+      font-weight: 700;
+    }
+    .badge.active { color: #0a5f39; background: #dff4e9; }
+    .badge.pending { color: #7b4900; background: #fff0d2; }
+    .badge.due { color: #8e1812; background: #fde2df; }
+    .badge.purged { color: #424a55; background: #e6e9ed; }
+    .source { white-space: nowrap; color: #4e6274; }
+    .empty { padding: 24px; color: var(--muted); text-align: center; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .policy-table { font-size: .82rem; }
+    .policy-table tr[data-scope="默认"] td { background: #f3f8fa; }
+    footer { margin-top: 26px; color: var(--muted); font-size: .8rem; text-align: center; }
+    @media (max-width: 760px) {
+      .shell { padding: 16px 12px 40px; }
+      .hero { align-items: flex-start; flex-direction: column; padding: 22px; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+      .toolbar input { width: 100%; }
+    }
+    @media print {
+      body { background: white; }
+      .shell { width: 100%; padding: 0; }
+      .hero { color: var(--ink); background: white; box-shadow: none; border: 1px solid var(--line); }
+      .hero p, .hero-meta span { color: var(--muted); }
+      .print, .toolbar { display: none; }
+      .card, .stat { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div>
+        <h1>敏感对话数据保留策略模拟器</h1>
+        <p>按租户、用户和功能预览提示词、附件与派生摘要的删除时间、恢复窗口和硬清除范围。当前数据来自本地确定性 mock，不包含真实敏感内容。</p>
+        <div class="hero-meta">
+          <span>策略修订 R3</span>
+          <span>当前变更：回滚到修订 R1</span>
+          <span>模拟时点 2026-12-05 12:00 UTC</span>
+          <span>生成于 2026-12-05 12:00 UTC</span>
+        </div>
+      </div>
+      <button class="print" type="button" onclick="window.print()">打印 / 导出 PDF</button>
+    </header>
+
+    <div class="notice">
+      <strong>不可逆边界：</strong>“待删除 · 可恢复”处于恢复窗口内；“待硬清除”已超过恢复窗口。任何已经执行清除的对象都会进入不可变清除账本，即使策略回滚或模拟重算，也不会重新出现。
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong>72</strong><span>对象总数</span></div>
+      <div class="stat"><strong>46</strong><span>生效中</span></div>
+      <div class="stat"><strong>1</strong><span>待删除 · 可恢复</span></div>
+      <div class="stat"><strong>21</strong><span>待硬清除</span></div>
+      <div class="stat"><strong>4</strong><span>已清除</span></div>
+      <div class="stat"><strong>24 / 24 / 24</strong><span>提示词 / 附件 / 摘要</span></div>
+    </div>
+
+    <div class="toolbar">
+      <label for="filter">筛选</label>
+      <input id="filter" type="search" placeholder="输入对象 ID、标签、类型、状态或策略来源..." autocomplete="off">
+    </div>
+
+    <section class="card">
+      <h2>策略矩阵</h2>
+      <p>字段级继承顺序为 用户 &gt; 租户 &gt; 功能 &gt; 默认；“继承”表示由更宽作用域决定。恢复窗口从删除时点开始，到硬清除时点结束。</p>
+      <div class="table-wrap">
+        <table class="policy-table">
+          <thead>
+            <tr><th>作用域</th><th>对象</th><th>提示词留存</th><th>附件留存</th><th>摘要留存</th><th>恢复窗口</th></tr>
+          </thead>
+          <tbody>
+            
+            <tr data-scope="默认" data-search="默认 所有对象 14d 7d 30d 3d">
+              <td><span class="badge purged">默认</span></td>
+              <td>所有对象</td>
+              <td>14d</td>
+              <td>7d</td>
+              <td>30d</td>
+              <td>3d</td>
+            </tr>
+            
+            <tr data-scope="功能" data-search="功能 compliance-review 90d 30d 180d 7d">
+              <td><span class="badge purged">功能</span></td>
+              <td>compliance-review</td>
+              <td>90d</td>
+              <td>30d</td>
+              <td>180d</td>
+              <td>7d</td>
+            </tr>
+            
+            <tr data-scope="功能" data-search="功能 doc-insight 继承 1d 7d 继承">
+              <td><span class="badge purged">功能</span></td>
+              <td>doc-insight</td>
+              <td>继承</td>
+              <td>1d</td>
+              <td>7d</td>
+              <td>继承</td>
+            </tr>
+            
+            <tr data-scope="功能" data-search="功能 sales-copilot 30d 14d 60d 7d">
+              <td><span class="badge purged">功能</span></td>
+              <td>sales-copilot</td>
+              <td>30d</td>
+              <td>14d</td>
+              <td>60d</td>
+              <td>7d</td>
+            </tr>
+            
+            <tr data-scope="功能" data-search="功能 support-assistant 7d 3d 30d 2d">
+              <td><span class="badge purged">功能</span></td>
+              <td>support-assistant</td>
+              <td>7d</td>
+              <td>3d</td>
+              <td>30d</td>
+              <td>2d</td>
+            </tr>
+            
+            <tr data-scope="租户" data-search="租户 acme 14d 14d 30d 3d">
+              <td><span class="badge purged">租户</span></td>
+              <td>acme</td>
+              <td>14d</td>
+              <td>14d</td>
+              <td>30d</td>
+              <td>3d</td>
+            </tr>
+            
+            <tr data-scope="租户" data-search="租户 globex 继承 继承 7d 1d">
+              <td><span class="badge purged">租户</span></td>
+              <td>globex</td>
+              <td>继承</td>
+              <td>继承</td>
+              <td>7d</td>
+              <td>1d</td>
+            </tr>
+            
+            <tr data-scope="租户" data-search="租户 initech 4d 2d 继承 12h">
+              <td><span class="badge purged">租户</span></td>
+              <td>initech</td>
+              <td>4d</td>
+              <td>2d</td>
+              <td>继承</td>
+              <td>12h</td>
+            </tr>
+            
+            <tr data-scope="用户" data-search="用户 u-1002 2d 继承 继承 1d">
+              <td><span class="badge purged">用户</span></td>
+              <td>u-1002</td>
+              <td>2d</td>
+              <td>继承</td>
+              <td>继承</td>
+              <td>1d</td>
+            </tr>
+            
+            <tr data-scope="用户" data-search="用户 u-2001 继承 继承 2d 6h">
+              <td><span class="badge purged">用户</span></td>
+              <td>u-2001</td>
+              <td>继承</td>
+              <td>继承</td>
+              <td>2d</td>
+              <td>6h</td>
+            </tr>
+            
+            <tr data-scope="用户" data-search="用户 u-3002 继承 1d 继承 12h">
+              <td><span class="badge purged">用户</span></td>
+              <td>u-3002</td>
+              <td>继承</td>
+              <td>1d</td>
+              <td>继承</td>
+              <td>12h</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>策略修订历史</h2>
+      <p>每次 apply 或 rollback 都会形成新修订；历史修订只用于策略回滚，不会清除不可变清除账本。</p>
+      <div class="table-wrap">
+        <table class="policy-table">
+          <thead>
+            <tr><th>修订</th><th>时间</th><th>变更原因</th></tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td>R3 <span class="badge active">当前</span></td>
+              <td>2026-12-05 12:00 UTC</td>
+              <td>回滚到修订 R1</td>
+            </tr>
+            
+            <tr>
+              <td>R2 </td>
+              <td>2026-12-05 12:00 UTC</td>
+              <td>缩短 u-1002 用户的提示词留存并保留恢复窗口</td>
+            </tr>
+            
+            <tr>
+              <td>R1 </td>
+              <td>2026-12-05 00:00 UTC</td>
+              <td>baseline mock policy</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>按租户预览</h2>
+      <p>同一租户下受用户级、租户级、功能级和默认策略共同影响的对象。</p>
+      
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>acme</h3>
+      <span>24 项 · 提示词 8 · 附件 8 · 摘要 8 · 待清除 0</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="prm-u-1002-compliance-review 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-doc-insight 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-sales-copilot 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-support-assistant 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-compliance-review 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-doc-insight 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-sales-copilot 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-support-assistant 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-compliance-review 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-doc-insight 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-sales-copilot 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-support-assistant 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-compliance-review 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-doc-insight 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-sales-copilot 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-support-assistant 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-compliance-review 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-doc-insight 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-sales-copilot 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-support-assistant 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-compliance-review 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-doc-insight 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-sales-copilot 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-support-assistant 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>globex</h3>
+      <span>24 项 · 提示词 8 · 附件 8 · 摘要 8 · 待清除 11</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-2001-compliance-review 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2001-doc-insight 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2001-sales-copilot 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2001-support-assistant 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-compliance-review 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-doc-insight 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-sales-copilot 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-support-assistant 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-doc-insight 截图元数据 附件 待硬清除 功能 doc-insight 用户 u-2001">
+            <td><span class="id">att-u-2001-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 06:00 UTC</td>
+            <td>2026-12-03 06:00 UTC</td>
+            <td>1d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-doc-insight 截图元数据 附件 待硬清除 功能 doc-insight 租户 globex">
+            <td><span class="id">att-u-2002-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>1d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-support-assistant 截图元数据 附件 待硬清除 功能 support-assistant 用户 u-2001">
+            <td><span class="id">att-u-2001-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-05 00:00 UTC</td>
+            <td>2026-12-05 06:00 UTC</td>
+            <td>2026-12-05 06:00 UTC</td>
+            <td>3d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-support-assistant 截图元数据 附件 待删除 · 可恢复 功能 support-assistant 租户 globex">
+            <td><span class="id">att-u-2002-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-05 00:00 UTC</td>
+            <td>2026-12-06 00:00 UTC</td>
+            <td>2026-12-06 00:00 UTC</td>
+            <td>3d / 1d</td>
+            <td>
+              <span class="badge pending">待删除 · 可恢复</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-support-assistant 退款政策询问 提示词 生效中 功能 support-assistant 用户 u-2001">
+            <td><span class="id">prm-u-2001-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-11 22:00 UTC</td>
+            <td>2026-12-12 04:00 UTC</td>
+            <td>2026-12-12 04:00 UTC</td>
+            <td>7d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-support-assistant 退款政策询问 提示词 生效中 功能 support-assistant 租户 globex">
+            <td><span class="id">prm-u-2002-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-11 22:00 UTC</td>
+            <td>2026-12-12 22:00 UTC</td>
+            <td>2026-12-12 22:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-sales-copilot 截图元数据 附件 生效中 功能 sales-copilot 用户 u-2001">
+            <td><span class="id">att-u-2001-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-16 06:00 UTC</td>
+            <td>2026-12-16 06:00 UTC</td>
+            <td>14d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-sales-copilot 截图元数据 附件 生效中 功能 sales-copilot 租户 globex">
+            <td><span class="id">att-u-2002-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-doc-insight 退款政策询问 提示词 生效中 默认 用户 u-2001">
+            <td><span class="id">prm-u-2001-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-19 04:00 UTC</td>
+            <td>2026-12-19 04:00 UTC</td>
+            <td>14d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">默认<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-doc-insight 退款政策询问 提示词 生效中 默认 租户 globex">
+            <td><span class="id">prm-u-2002-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-19 22:00 UTC</td>
+            <td>2026-12-19 22:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">默认<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-compliance-review 截图元数据 附件 生效中 功能 compliance-review 用户 u-2001">
+            <td><span class="id">att-u-2001-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2027-01-01 00:00 UTC</td>
+            <td>2027-01-01 06:00 UTC</td>
+            <td>2027-01-01 06:00 UTC</td>
+            <td>30d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-compliance-review 截图元数据 附件 生效中 功能 compliance-review 租户 globex">
+            <td><span class="id">att-u-2002-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2027-01-01 00:00 UTC</td>
+            <td>2027-01-02 00:00 UTC</td>
+            <td>2027-01-02 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-sales-copilot 退款政策询问 提示词 生效中 功能 sales-copilot 用户 u-2001">
+            <td><span class="id">prm-u-2001-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-01-03 22:00 UTC</td>
+            <td>2027-01-04 04:00 UTC</td>
+            <td>2027-01-04 04:00 UTC</td>
+            <td>30d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-sales-copilot 退款政策询问 提示词 生效中 功能 sales-copilot 租户 globex">
+            <td><span class="id">prm-u-2002-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-01-03 22:00 UTC</td>
+            <td>2027-01-04 22:00 UTC</td>
+            <td>2027-01-04 22:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-compliance-review 退款政策询问 提示词 生效中 功能 compliance-review 用户 u-2001">
+            <td><span class="id">prm-u-2001-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-03-04 22:00 UTC</td>
+            <td>2027-03-05 04:00 UTC</td>
+            <td>2027-03-05 04:00 UTC</td>
+            <td>90d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-compliance-review 退款政策询问 提示词 生效中 功能 compliance-review 租户 globex">
+            <td><span class="id">prm-u-2002-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-03-04 22:00 UTC</td>
+            <td>2027-03-05 22:00 UTC</td>
+            <td>2027-03-05 22:00 UTC</td>
+            <td>90d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>租户 globex</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>initech</h3>
+      <span>24 项 · 提示词 8 · 附件 8 · 摘要 8 · 待清除 10</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-3001-doc-insight 情绪趋势摘要 派生摘要 待硬清除 功能 doc-insight 租户 initech">
+            <td><span class="id">sum-u-3001-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>7d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-doc-insight 情绪趋势摘要 派生摘要 待硬清除 功能 doc-insight 用户 u-3002">
+            <td><span class="id">sum-u-3002-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>7d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-compliance-review 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-doc-insight 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-sales-copilot 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-support-assistant 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-compliance-review 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-doc-insight 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-sales-copilot 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-support-assistant 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-compliance-review 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-doc-insight 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-sales-copilot 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-support-assistant 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-compliance-review 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-doc-insight 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-sales-copilot 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-support-assistant 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-support-assistant 情绪趋势摘要 派生摘要 生效中 功能 support-assistant 租户 initech">
+            <td><span class="id">sum-u-3001-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>30d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-support-assistant 情绪趋势摘要 派生摘要 生效中 功能 support-assistant 用户 u-3002">
+            <td><span class="id">sum-u-3002-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>30d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-sales-copilot 情绪趋势摘要 派生摘要 生效中 功能 sales-copilot 租户 initech">
+            <td><span class="id">sum-u-3001-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-01-20 00:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>60d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-sales-copilot 情绪趋势摘要 派生摘要 生效中 功能 sales-copilot 用户 u-3002">
+            <td><span class="id">sum-u-3002-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-01-20 00:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>60d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-compliance-review 情绪趋势摘要 派生摘要 生效中 功能 compliance-review 租户 initech">
+            <td><span class="id">sum-u-3001-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-05-20 00:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>180d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-compliance-review 情绪趋势摘要 派生摘要 生效中 功能 compliance-review 用户 u-3002">
+            <td><span class="id">sum-u-3002-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-05-20 00:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>180d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>用户 u-3002</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+
+    </section>
+
+    <section class="card">
+      <h2>按用户预览</h2>
+      <p>用户级策略优先于租户、功能和默认策略；恢复窗口同样逐字段继承。</p>
+      
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>u-1001</h3>
+      <span>12 项 · 提示词 4 · 附件 4 · 摘要 4 · 待清除 0</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="att-u-1001-compliance-review 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-doc-insight 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-sales-copilot 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-support-assistant 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-compliance-review 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-doc-insight 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-sales-copilot 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-support-assistant 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-compliance-review 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-doc-insight 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-sales-copilot 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-support-assistant 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>u-1002</h3>
+      <span>12 项 · 提示词 4 · 附件 4 · 摘要 4 · 待清除 0</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="prm-u-1002-compliance-review 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-doc-insight 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-sales-copilot 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-support-assistant 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-compliance-review 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-doc-insight 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-sales-copilot 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-support-assistant 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-compliance-review 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-doc-insight 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-sales-copilot 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-support-assistant 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>u-2001</h3>
+      <span>12 项 · 提示词 4 · 附件 4 · 摘要 4 · 待清除 6</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-2001-compliance-review 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2001-doc-insight 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2001-sales-copilot 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2001-support-assistant 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-doc-insight 截图元数据 附件 待硬清除 功能 doc-insight 用户 u-2001">
+            <td><span class="id">att-u-2001-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 06:00 UTC</td>
+            <td>2026-12-03 06:00 UTC</td>
+            <td>1d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-support-assistant 截图元数据 附件 待硬清除 功能 support-assistant 用户 u-2001">
+            <td><span class="id">att-u-2001-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-05 00:00 UTC</td>
+            <td>2026-12-05 06:00 UTC</td>
+            <td>2026-12-05 06:00 UTC</td>
+            <td>3d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-support-assistant 退款政策询问 提示词 生效中 功能 support-assistant 用户 u-2001">
+            <td><span class="id">prm-u-2001-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-11 22:00 UTC</td>
+            <td>2026-12-12 04:00 UTC</td>
+            <td>2026-12-12 04:00 UTC</td>
+            <td>7d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-sales-copilot 截图元数据 附件 生效中 功能 sales-copilot 用户 u-2001">
+            <td><span class="id">att-u-2001-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-16 06:00 UTC</td>
+            <td>2026-12-16 06:00 UTC</td>
+            <td>14d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-doc-insight 退款政策询问 提示词 生效中 默认 用户 u-2001">
+            <td><span class="id">prm-u-2001-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-19 04:00 UTC</td>
+            <td>2026-12-19 04:00 UTC</td>
+            <td>14d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">默认<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-compliance-review 截图元数据 附件 生效中 功能 compliance-review 用户 u-2001">
+            <td><span class="id">att-u-2001-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2027-01-01 00:00 UTC</td>
+            <td>2027-01-01 06:00 UTC</td>
+            <td>2027-01-01 06:00 UTC</td>
+            <td>30d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-sales-copilot 退款政策询问 提示词 生效中 功能 sales-copilot 用户 u-2001">
+            <td><span class="id">prm-u-2001-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-01-03 22:00 UTC</td>
+            <td>2027-01-04 04:00 UTC</td>
+            <td>2027-01-04 04:00 UTC</td>
+            <td>30d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-compliance-review 退款政策询问 提示词 生效中 功能 compliance-review 用户 u-2001">
+            <td><span class="id">prm-u-2001-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-03-04 22:00 UTC</td>
+            <td>2027-03-05 04:00 UTC</td>
+            <td>2027-03-05 04:00 UTC</td>
+            <td>90d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>用户 u-2001</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>u-2002</h3>
+      <span>12 项 · 提示词 4 · 附件 4 · 摘要 4 · 待清除 5</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-2002-compliance-review 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-doc-insight 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-sales-copilot 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-support-assistant 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-doc-insight 截图元数据 附件 待硬清除 功能 doc-insight 租户 globex">
+            <td><span class="id">att-u-2002-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>1d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-support-assistant 截图元数据 附件 待删除 · 可恢复 功能 support-assistant 租户 globex">
+            <td><span class="id">att-u-2002-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-05 00:00 UTC</td>
+            <td>2026-12-06 00:00 UTC</td>
+            <td>2026-12-06 00:00 UTC</td>
+            <td>3d / 1d</td>
+            <td>
+              <span class="badge pending">待删除 · 可恢复</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-support-assistant 退款政策询问 提示词 生效中 功能 support-assistant 租户 globex">
+            <td><span class="id">prm-u-2002-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-11 22:00 UTC</td>
+            <td>2026-12-12 22:00 UTC</td>
+            <td>2026-12-12 22:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-sales-copilot 截图元数据 附件 生效中 功能 sales-copilot 租户 globex">
+            <td><span class="id">att-u-2002-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-doc-insight 退款政策询问 提示词 生效中 默认 租户 globex">
+            <td><span class="id">prm-u-2002-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-19 22:00 UTC</td>
+            <td>2026-12-19 22:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">默认<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-compliance-review 截图元数据 附件 生效中 功能 compliance-review 租户 globex">
+            <td><span class="id">att-u-2002-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2027-01-01 00:00 UTC</td>
+            <td>2027-01-02 00:00 UTC</td>
+            <td>2027-01-02 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-sales-copilot 退款政策询问 提示词 生效中 功能 sales-copilot 租户 globex">
+            <td><span class="id">prm-u-2002-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-01-03 22:00 UTC</td>
+            <td>2027-01-04 22:00 UTC</td>
+            <td>2027-01-04 22:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-compliance-review 退款政策询问 提示词 生效中 功能 compliance-review 租户 globex">
+            <td><span class="id">prm-u-2002-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-03-04 22:00 UTC</td>
+            <td>2027-03-05 22:00 UTC</td>
+            <td>2027-03-05 22:00 UTC</td>
+            <td>90d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>租户 globex</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>u-3001</h3>
+      <span>12 项 · 提示词 4 · 附件 4 · 摘要 4 · 待清除 5</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-3001-doc-insight 情绪趋势摘要 派生摘要 待硬清除 功能 doc-insight 租户 initech">
+            <td><span class="id">sum-u-3001-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>7d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-compliance-review 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-doc-insight 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-sales-copilot 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-support-assistant 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-compliance-review 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-doc-insight 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-sales-copilot 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-support-assistant 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-support-assistant 情绪趋势摘要 派生摘要 生效中 功能 support-assistant 租户 initech">
+            <td><span class="id">sum-u-3001-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>30d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-sales-copilot 情绪趋势摘要 派生摘要 生效中 功能 sales-copilot 租户 initech">
+            <td><span class="id">sum-u-3001-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-01-20 00:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>60d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-compliance-review 情绪趋势摘要 派生摘要 生效中 功能 compliance-review 租户 initech">
+            <td><span class="id">sum-u-3001-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-05-20 00:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>180d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>租户 initech</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>u-3002</h3>
+      <span>12 项 · 提示词 4 · 附件 4 · 摘要 4 · 待清除 5</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-3002-doc-insight 情绪趋势摘要 派生摘要 待硬清除 功能 doc-insight 用户 u-3002">
+            <td><span class="id">sum-u-3002-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>7d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-compliance-review 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-doc-insight 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-sales-copilot 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-support-assistant 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-compliance-review 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-doc-insight 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-sales-copilot 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-support-assistant 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-support-assistant 情绪趋势摘要 派生摘要 生效中 功能 support-assistant 用户 u-3002">
+            <td><span class="id">sum-u-3002-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>30d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-sales-copilot 情绪趋势摘要 派生摘要 生效中 功能 sales-copilot 用户 u-3002">
+            <td><span class="id">sum-u-3002-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-01-20 00:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>60d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-compliance-review 情绪趋势摘要 派生摘要 生效中 功能 compliance-review 用户 u-3002">
+            <td><span class="id">sum-u-3002-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-05-20 00:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>180d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>用户 u-3002</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+
+    </section>
+
+    <section class="card">
+      <h2>按功能预览</h2>
+      <p>功能级策略只覆盖未被子级作用域声明的字段，并跨租户生效。</p>
+      
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>compliance-review</h3>
+      <span>18 项 · 提示词 6 · 附件 6 · 摘要 6 · 待清除 4</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-2001-compliance-review 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-compliance-review 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-compliance-review 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-compliance-review 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-compliance-review 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-compliance-review 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-compliance-review 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-compliance-review 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-compliance-review 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-compliance-review 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-compliance-review 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-compliance-review 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-compliance-review 截图元数据 附件 生效中 功能 compliance-review 用户 u-2001">
+            <td><span class="id">att-u-2001-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2027-01-01 00:00 UTC</td>
+            <td>2027-01-01 06:00 UTC</td>
+            <td>2027-01-01 06:00 UTC</td>
+            <td>30d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-compliance-review 截图元数据 附件 生效中 功能 compliance-review 租户 globex">
+            <td><span class="id">att-u-2002-compliance-review</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2027-01-01 00:00 UTC</td>
+            <td>2027-01-02 00:00 UTC</td>
+            <td>2027-01-02 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-compliance-review 退款政策询问 提示词 生效中 功能 compliance-review 用户 u-2001">
+            <td><span class="id">prm-u-2001-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-03-04 22:00 UTC</td>
+            <td>2027-03-05 04:00 UTC</td>
+            <td>2027-03-05 04:00 UTC</td>
+            <td>90d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-compliance-review 退款政策询问 提示词 生效中 功能 compliance-review 租户 globex">
+            <td><span class="id">prm-u-2002-compliance-review</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-03-04 22:00 UTC</td>
+            <td>2027-03-05 22:00 UTC</td>
+            <td>2027-03-05 22:00 UTC</td>
+            <td>90d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-compliance-review 情绪趋势摘要 派生摘要 生效中 功能 compliance-review 租户 initech">
+            <td><span class="id">sum-u-3001-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-05-20 00:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>180d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-compliance-review 情绪趋势摘要 派生摘要 生效中 功能 compliance-review 用户 u-3002">
+            <td><span class="id">sum-u-3002-compliance-review</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-05-20 00:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>2027-05-20 12:00 UTC</td>
+            <td>180d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 compliance-review<br>用户 u-3002</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>doc-insight</h3>
+      <span>18 项 · 提示词 6 · 附件 6 · 摘要 6 · 待清除 8</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-2001-doc-insight 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-doc-insight 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-doc-insight 情绪趋势摘要 派生摘要 待硬清除 功能 doc-insight 租户 initech">
+            <td><span class="id">sum-u-3001-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>7d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-doc-insight 情绪趋势摘要 派生摘要 待硬清除 功能 doc-insight 用户 u-3002">
+            <td><span class="id">sum-u-3002-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>2026-11-28 12:00 UTC</td>
+            <td>7d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-doc-insight 截图元数据 附件 待硬清除 功能 doc-insight 用户 u-2001">
+            <td><span class="id">att-u-2001-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 06:00 UTC</td>
+            <td>2026-12-03 06:00 UTC</td>
+            <td>1d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-doc-insight 截图元数据 附件 待硬清除 功能 doc-insight 租户 globex">
+            <td><span class="id">att-u-2002-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>1d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 doc-insight<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-doc-insight 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-doc-insight 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-doc-insight 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-doc-insight 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-doc-insight 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-doc-insight 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-doc-insight 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-doc-insight</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-doc-insight 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-doc-insight 退款政策询问 提示词 生效中 默认 用户 u-2001">
+            <td><span class="id">prm-u-2001-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-19 04:00 UTC</td>
+            <td>2026-12-19 04:00 UTC</td>
+            <td>14d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">默认<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-doc-insight 退款政策询问 提示词 生效中 默认 租户 globex">
+            <td><span class="id">prm-u-2002-doc-insight</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-19 22:00 UTC</td>
+            <td>2026-12-19 22:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">默认<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-doc-insight 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-doc-insight 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-doc-insight</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>sales-copilot</h3>
+      <span>18 项 · 提示词 6 · 附件 6 · 摘要 6 · 待清除 4</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-2001-sales-copilot 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-sales-copilot 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-sales-copilot 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-sales-copilot 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-sales-copilot 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-sales-copilot 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-sales-copilot 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-sales-copilot 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-sales-copilot 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-sales-copilot 截图元数据 附件 生效中 功能 sales-copilot 用户 u-2001">
+            <td><span class="id">att-u-2001-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-16 06:00 UTC</td>
+            <td>2026-12-16 06:00 UTC</td>
+            <td>14d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-sales-copilot 截图元数据 附件 生效中 功能 sales-copilot 租户 globex">
+            <td><span class="id">att-u-2002-sales-copilot</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-sales-copilot 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-sales-copilot 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-sales-copilot 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-sales-copilot 退款政策询问 提示词 生效中 功能 sales-copilot 用户 u-2001">
+            <td><span class="id">prm-u-2001-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-01-03 22:00 UTC</td>
+            <td>2027-01-04 04:00 UTC</td>
+            <td>2027-01-04 04:00 UTC</td>
+            <td>30d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-sales-copilot 退款政策询问 提示词 生效中 功能 sales-copilot 租户 globex">
+            <td><span class="id">prm-u-2002-sales-copilot</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2027-01-03 22:00 UTC</td>
+            <td>2027-01-04 22:00 UTC</td>
+            <td>2027-01-04 22:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-sales-copilot 情绪趋势摘要 派生摘要 生效中 功能 sales-copilot 租户 initech">
+            <td><span class="id">sum-u-3001-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-01-20 00:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>60d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-sales-copilot 情绪趋势摘要 派生摘要 生效中 功能 sales-copilot 用户 u-3002">
+            <td><span class="id">sum-u-3002-sales-copilot</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2027-01-20 00:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>2027-01-20 12:00 UTC</td>
+            <td>60d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 sales-copilot<br>用户 u-3002</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+  <article class="group">
+    <header class="group-head">
+      <h3>support-assistant</h3>
+      <span>18 项 · 提示词 6 · 附件 6 · 摘要 6 · 待清除 5</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>对象</th><th>类型</th><th>创建时间</th><th>删除时间</th>
+            <th>可恢复到</th><th>硬清除</th><th>留存 / 恢复</th><th>状态</th><th>策略来源</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr class="filter-row" data-search="sum-u-2001-support-assistant 情绪趋势摘要 派生摘要 待硬清除 用户 u-2001 用户 u-2001">
+            <td><span class="id">sum-u-2001-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-23 00:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2026-11-23 06:00 UTC</td>
+            <td>2d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-2001<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-2002-support-assistant 情绪趋势摘要 派生摘要 待硬清除 租户 globex 租户 globex">
+            <td><span class="id">sum-u-2002-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-11-28 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>2026-11-29 00:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 globex<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3002-support-assistant 截图元数据 附件 待硬清除 用户 u-3002 用户 u-3002">
+            <td><span class="id">att-u-3002-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-03 00:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>2026-12-03 12:00 UTC</td>
+            <td>1d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">用户 u-3002<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-3001-support-assistant 截图元数据 附件 待硬清除 租户 initech 租户 initech">
+            <td><span class="id">att-u-3001-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-04 00:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2026-12-04 12:00 UTC</td>
+            <td>2d / 12h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2001-support-assistant 截图元数据 附件 待硬清除 功能 support-assistant 用户 u-2001">
+            <td><span class="id">att-u-2001-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-05 00:00 UTC</td>
+            <td>2026-12-05 06:00 UTC</td>
+            <td>2026-12-05 06:00 UTC</td>
+            <td>3d / 6h</td>
+            <td>
+              <span class="badge due">待硬清除</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-2002-support-assistant 截图元数据 附件 待删除 · 可恢复 功能 support-assistant 租户 globex">
+            <td><span class="id">att-u-2002-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-05 00:00 UTC</td>
+            <td>2026-12-06 00:00 UTC</td>
+            <td>2026-12-06 00:00 UTC</td>
+            <td>3d / 1d</td>
+            <td>
+              <span class="badge pending">待删除 · 可恢复</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1002-support-assistant 退款政策询问 提示词 已清除 用户 u-1002 用户 u-1002">
+            <td><span class="id">prm-u-1002-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-06 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2026-12-07 22:00 UTC</td>
+            <td>2d / 1d</td>
+            <td>
+              <span class="badge purged">已清除</span>
+              <span class="label">清除于 2026-12-05 12:00 UTC · R2</span>
+            </td>
+            <td><span class="source">用户 u-1002<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3001-support-assistant 退款政策询问 提示词 生效中 租户 initech 租户 initech">
+            <td><span class="id">prm-u-3001-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-3002-support-assistant 退款政策询问 提示词 生效中 租户 initech 用户 u-3002">
+            <td><span class="id">prm-u-3002-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-08 22:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>2026-12-09 10:00 UTC</td>
+            <td>4d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 initech<br>用户 u-3002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2001-support-assistant 退款政策询问 提示词 生效中 功能 support-assistant 用户 u-2001">
+            <td><span class="id">prm-u-2001-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-11 22:00 UTC</td>
+            <td>2026-12-12 04:00 UTC</td>
+            <td>2026-12-12 04:00 UTC</td>
+            <td>7d / 6h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>用户 u-2001</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-2002-support-assistant 退款政策询问 提示词 生效中 功能 support-assistant 租户 globex">
+            <td><span class="id">prm-u-2002-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-11 22:00 UTC</td>
+            <td>2026-12-12 22:00 UTC</td>
+            <td>2026-12-12 22:00 UTC</td>
+            <td>7d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>租户 globex</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1001-support-assistant 截图元数据 附件 生效中 租户 acme 租户 acme">
+            <td><span class="id">att-u-1001-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>2026-12-19 00:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="att-u-1002-support-assistant 截图元数据 附件 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">att-u-1002-support-assistant</span><span class="label">截图元数据</span></td>
+            <td>附件</td>
+            <td>2026-12-02 00:00 UTC</td>
+            <td>2026-12-16 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>2026-12-17 00:00 UTC</td>
+            <td>14d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="prm-u-1001-support-assistant 退款政策询问 提示词 生效中 租户 acme 租户 acme">
+            <td><span class="id">prm-u-1001-support-assistant</span><span class="label">退款政策询问</span></td>
+            <td>提示词</td>
+            <td>2026-12-04 22:00 UTC</td>
+            <td>2026-12-18 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>2026-12-21 22:00 UTC</td>
+            <td>14d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1001-support-assistant 情绪趋势摘要 派生摘要 生效中 租户 acme 租户 acme">
+            <td><span class="id">sum-u-1001-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>2026-12-24 00:00 UTC</td>
+            <td>30d / 3d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>租户 acme</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-1002-support-assistant 情绪趋势摘要 派生摘要 生效中 租户 acme 用户 u-1002">
+            <td><span class="id">sum-u-1002-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>2026-12-22 00:00 UTC</td>
+            <td>30d / 1d</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">租户 acme<br>用户 u-1002</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3001-support-assistant 情绪趋势摘要 派生摘要 生效中 功能 support-assistant 租户 initech">
+            <td><span class="id">sum-u-3001-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>30d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>租户 initech</span></td>
+          </tr>
+          
+          <tr class="filter-row" data-search="sum-u-3002-support-assistant 情绪趋势摘要 派生摘要 生效中 功能 support-assistant 用户 u-3002">
+            <td><span class="id">sum-u-3002-support-assistant</span><span class="label">情绪趋势摘要</span></td>
+            <td>派生摘要</td>
+            <td>2026-11-21 00:00 UTC</td>
+            <td>2026-12-21 00:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>2026-12-21 12:00 UTC</td>
+            <td>30d / 12h</td>
+            <td>
+              <span class="badge active">生效中</span>
+              
+            </td>
+            <td><span class="source">功能 support-assistant<br>用户 u-3002</span></td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </article>
+  
+
+    </section>
+
+    <footer>retention-sim · 仅使用 Go 1.24 标准库 · 策略与模拟状态保存在 JSON 文件中</footer>
+  </div>
+  <script>
+    (function () {
+      const input = document.getElementById("filter");
+      const rows = Array.from(document.querySelectorAll("[data-search]"));
+      const groups = Array.from(document.querySelectorAll(".group"));
+      function applyFilter() {
+        const query = input.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+          const haystack = (row.getAttribute("data-search") || "").toLowerCase();
+          row.style.display = query === "" || haystack.indexOf(query) !== -1 ? "" : "none";
+        });
+        groups.forEach(function (group) {
+          const visible = Array.from(group.querySelectorAll(".filter-row")).some(function (row) {
+            return row.style.display !== "none";
+          });
+          group.style.display = visible ? "" : "none";
+        });
+      }
+      input.addEventListener("input", applyFilter);
+    }());
+  </script>
+</body>
+</html>
+
+

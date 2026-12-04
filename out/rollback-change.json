@@ -1,0 +1,182 @@
+{
+  "generated_at": "2026-12-05T12:00:00Z",
+  "as_of": "2026-12-05T12:00:00Z",
+  "old_revision": 2,
+  "new_revision": 3,
+  "reason": "回滚到修订 R1",
+  "summary": {
+    "affected": 0,
+    "earlier": 0,
+    "later": 0,
+    "source_only": 0,
+    "immutable_purged": 4,
+    "immutable_changes": 4
+  },
+  "affected": [],
+  "immutable_purged": [
+    {
+      "id": "prm-u-1002-support-assistant",
+      "label": "退款政策询问",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "support-assistant",
+      "kind": "prompt",
+      "purged_at": "2026-12-05T12:00:00Z",
+      "purge_reason": "强制清除",
+      "before": {
+        "retention": "6h0m0s",
+        "retention_seconds": 21600,
+        "retention_source": "user:u-1002",
+        "delete_at": "2026-12-05T04:00:00Z",
+        "recovery": "24h0m0s",
+        "recovery_seconds": 86400,
+        "recovery_source": "user:u-1002",
+        "recoverable_until": "2026-12-06T04:00:00Z",
+        "purge_at": "2026-12-06T04:00:00Z"
+      },
+      "after": {
+        "retention": "48h0m0s",
+        "retention_seconds": 172800,
+        "retention_source": "user:u-1002",
+        "delete_at": "2026-12-06T22:00:00Z",
+        "recovery": "24h0m0s",
+        "recovery_seconds": 86400,
+        "recovery_source": "user:u-1002",
+        "recoverable_until": "2026-12-07T22:00:00Z",
+        "purge_at": "2026-12-07T22:00:00Z"
+      },
+      "hypothetical_status": "active",
+      "recovery_window": {
+        "starts_at": "2026-12-06T22:00:00Z",
+        "ends_at": "2026-12-07T22:00:00Z",
+        "duration": "24h0m0s",
+        "duration_seconds": 86400
+      },
+      "restored": false,
+      "note": "清除已执行；策略回滚不能恢复该对象"
+    },
+    {
+      "id": "prm-u-1002-sales-copilot",
+      "label": "退款政策询问",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "sales-copilot",
+      "kind": "prompt",
+      "purged_at": "2026-12-05T12:00:00Z",
+      "purge_reason": "强制清除",
+      "before": {
+        "retention": "6h0m0s",
+        "retention_seconds": 21600,
+        "retention_source": "user:u-1002",
+        "delete_at": "2026-12-05T04:00:00Z",
+        "recovery": "24h0m0s",
+        "recovery_seconds": 86400,
+        "recovery_source": "user:u-1002",
+        "recoverable_until": "2026-12-06T04:00:00Z",
+        "purge_at": "2026-12-06T04:00:00Z"
+      },
+      "after": {
+        "retention": "48h0m0s",
+        "retention_seconds": 172800,
+        "retention_source": "user:u-1002",
+        "delete_at": "2026-12-06T22:00:00Z",
+        "recovery": "24h0m0s",
+        "recovery_seconds": 86400,
+        "recovery_source": "user:u-1002",
+        "recoverable_until": "2026-12-07T22:00:00Z",
+        "purge_at": "2026-12-07T22:00:00Z"
+      },
+      "hypothetical_status": "active",
+      "recovery_window": {
+        "starts_at": "2026-12-06T22:00:00Z",
+        "ends_at": "2026-12-07T22:00:00Z",
+        "duration": "24h0m0s",
+        "duration_seconds": 86400
+      },
+      "restored": false,
+      "note": "清除已执行；策略回滚不能恢复该对象"
+    },
+    {
+      "id": "prm-u-1002-doc-insight",
+      "label": "退款政策询问",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "doc-insight",
+      "kind": "prompt",
+      "purged_at": "2026-12-05T12:00:00Z",
+      "purge_reason": "强制清除",
+      "before": {
+        "retention": "6h0m0s",
+        "retention_seconds": 21600,
+        "retention_source": "user:u-1002",
+        "delete_at": "2026-12-05T04:00:00Z",
+        "recovery": "24h0m0s",
+        "recovery_seconds": 86400,
+        "recovery_source": "user:u-1002",
+        "recoverable_until": "2026-12-06T04:00:00Z",
+        "purge_at": "2026-12-06T04:00:00Z"
+      },
+      "after": {
+        "retention": "48h0m0s",
+        "retention_seconds": 172800,
+        "retention_source": "user:u-1002",
+        "delete_at": "2026-12-06T22:00:00Z",
+        "recovery": "24h0m0s",
+        "recovery_seconds": 86400,
+        "recovery_source": "user:u-1002",
+        "recoverable_until": "2026-12-07T22:00:00Z",
+        "purge_at": "2026-12-07T22:00:00Z"
+      },
+      "hypothetical_status": "active",
+      "recovery_window": {
+        "starts_at": "2026-12-06T22:00:00Z",
+        "ends_at": "2026-12-07T22:00:00Z",
+        "duration": "24h0m0s",
+        "duration_seconds": 86400
+      },
+      "restored": false,
+      "note": "清除已执行；策略回滚不能恢复该对象"
+    },
+    {
+      "id": "prm-u-1002-compliance-review",
+      "label": "退款政策询问",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "compliance-review",
+      "kind": "prompt",
+      "purged_at": "2026-12-05T12:00:00Z",
+      "purge_reason": "强制清除",
+      "before": {
+        "retention": "6h0m0s",
+        "retention_seconds": 21600,
+        "retention_source": "user:u-1002",
+        "delete_at": "2026-12-05T04:00:00Z",
+        "recovery": "24h0m0s",
+        "recovery_seconds": 86400,
+        "recovery_source": "user:u-1002",
+        "recoverable_until": "2026-12-06T04:00:00Z",
+        "purge_at": "2026-12-06T04:00:00Z"
+      },
+      "after": {
+        "retention": "48h0m0s",
+        "retention_seconds": 172800,
+        "retention_source": "user:u-1002",
+        "delete_at": "2026-12-06T22:00:00Z",
+        "recovery": "24h0m0s",
+        "recovery_seconds": 86400,
+        "recovery_source": "user:u-1002",
+        "recoverable_until": "2026-12-07T22:00:00Z",
+        "purge_at": "2026-12-07T22:00:00Z"
+      },
+      "hypothetical_status": "active",
+      "recovery_window": {
+        "starts_at": "2026-12-06T22:00:00Z",
+        "ends_at": "2026-12-07T22:00:00Z",
+        "duration": "24h0m0s",
+        "duration_seconds": 86400
+      },
+      "restored": false,
+      "note": "清除已执行；策略回滚不能恢复该对象"
+    }
+  ]
+}

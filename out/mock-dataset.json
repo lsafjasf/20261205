@@ -1,0 +1,856 @@
+{
+  "generated_at": "2026-12-05T00:00:00Z",
+  "reference_time": "2026-12-05T00:00:00Z",
+  "tenants": [
+    {
+      "id": "acme",
+      "name": "Acme 客户成功"
+    },
+    {
+      "id": "globex",
+      "name": "Globex 全球支持"
+    },
+    {
+      "id": "initech",
+      "name": "Initech 合规团队"
+    }
+  ],
+  "users": [
+    {
+      "id": "u-1001",
+      "tenant_id": "acme",
+      "name": "张岚"
+    },
+    {
+      "id": "u-1002",
+      "tenant_id": "acme",
+      "name": "李澄"
+    },
+    {
+      "id": "u-2001",
+      "tenant_id": "globex",
+      "name": "Maya Chen"
+    },
+    {
+      "id": "u-2002",
+      "tenant_id": "globex",
+      "name": "Noah Williams"
+    },
+    {
+      "id": "u-3001",
+      "tenant_id": "initech",
+      "name": "Priya Shah"
+    },
+    {
+      "id": "u-3002",
+      "tenant_id": "initech",
+      "name": "Owen Park"
+    }
+  ],
+  "features": [
+    {
+      "id": "support-assistant",
+      "name": "客服助手"
+    },
+    {
+      "id": "sales-copilot",
+      "name": "销售 Copilot"
+    },
+    {
+      "id": "doc-insight",
+      "name": "文档洞察"
+    },
+    {
+      "id": "compliance-review",
+      "name": "合规复核"
+    }
+  ],
+  "policy": {
+    "revision": 1,
+    "updated_at": "2026-12-05T00:00:00Z",
+    "reason": "baseline mock policy",
+    "defaults": {
+      "prompt": "336h0m0s",
+      "attachment": "168h0m0s",
+      "summary": "720h0m0s",
+      "recovery": "72h0m0s"
+    },
+    "features": {
+      "compliance-review": {
+        "prompt": "2160h0m0s",
+        "attachment": "720h0m0s",
+        "summary": "4320h0m0s",
+        "recovery": "168h0m0s"
+      },
+      "doc-insight": {
+        "attachment": "24h0m0s",
+        "summary": "168h0m0s"
+      },
+      "sales-copilot": {
+        "prompt": "720h0m0s",
+        "attachment": "336h0m0s",
+        "summary": "1440h0m0s",
+        "recovery": "168h0m0s"
+      },
+      "support-assistant": {
+        "prompt": "168h0m0s",
+        "attachment": "72h0m0s",
+        "summary": "720h0m0s",
+        "recovery": "48h0m0s"
+      }
+    },
+    "tenants": {
+      "acme": {
+        "prompt": "336h0m0s",
+        "attachment": "336h0m0s",
+        "summary": "720h0m0s",
+        "recovery": "72h0m0s"
+      },
+      "globex": {
+        "summary": "168h0m0s",
+        "recovery": "24h0m0s"
+      },
+      "initech": {
+        "prompt": "96h0m0s",
+        "attachment": "48h0m0s",
+        "recovery": "12h0m0s"
+      }
+    },
+    "users": {
+      "u-1002": {
+        "prompt": "48h0m0s",
+        "recovery": "24h0m0s"
+      },
+      "u-2001": {
+        "summary": "48h0m0s",
+        "recovery": "6h0m0s"
+      },
+      "u-3002": {
+        "attachment": "24h0m0s",
+        "recovery": "12h0m0s"
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "id": "prm-u-1001-support-assistant",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "support-assistant",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 110658,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-1001-support-assistant",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "support-assistant",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 198869,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-1001-support-assistant",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "support-assistant",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 161360,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-1001-sales-copilot",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "sales-copilot",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 171374,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-1001-sales-copilot",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "sales-copilot",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 78544,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-1001-sales-copilot",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "sales-copilot",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 97709,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-1001-doc-insight",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "doc-insight",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 112162,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-1001-doc-insight",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "doc-insight",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 70567,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-1001-doc-insight",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "doc-insight",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 77884,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-1001-compliance-review",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "compliance-review",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 185503,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-1001-compliance-review",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "compliance-review",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 119773,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-1001-compliance-review",
+      "tenant_id": "acme",
+      "user_id": "u-1001",
+      "feature_id": "compliance-review",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 77518,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-1002-support-assistant",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "support-assistant",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 33430,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-1002-support-assistant",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "support-assistant",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 154678,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-1002-support-assistant",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "support-assistant",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 21911,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-1002-sales-copilot",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "sales-copilot",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 46821,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-1002-sales-copilot",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "sales-copilot",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 173000,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-1002-sales-copilot",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "sales-copilot",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 10654,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-1002-doc-insight",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "doc-insight",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 41123,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-1002-doc-insight",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "doc-insight",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 103969,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-1002-doc-insight",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "doc-insight",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 92149,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-1002-compliance-review",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "compliance-review",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 62382,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-1002-compliance-review",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "compliance-review",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 59464,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-1002-compliance-review",
+      "tenant_id": "acme",
+      "user_id": "u-1002",
+      "feature_id": "compliance-review",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 159475,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-2001-support-assistant",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "support-assistant",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 74581,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-2001-support-assistant",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "support-assistant",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 55360,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-2001-support-assistant",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "support-assistant",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 36606,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-2001-sales-copilot",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "sales-copilot",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 78556,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-2001-sales-copilot",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "sales-copilot",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 38438,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-2001-sales-copilot",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "sales-copilot",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 76272,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-2001-doc-insight",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "doc-insight",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 174632,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-2001-doc-insight",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "doc-insight",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 37061,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-2001-doc-insight",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "doc-insight",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 198535,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-2001-compliance-review",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "compliance-review",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 168999,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-2001-compliance-review",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "compliance-review",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 16055,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-2001-compliance-review",
+      "tenant_id": "globex",
+      "user_id": "u-2001",
+      "feature_id": "compliance-review",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 121646,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-2002-support-assistant",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "support-assistant",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 161886,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-2002-support-assistant",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "support-assistant",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 83477,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-2002-support-assistant",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "support-assistant",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 54017,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-2002-sales-copilot",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "sales-copilot",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 89416,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-2002-sales-copilot",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "sales-copilot",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 145204,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-2002-sales-copilot",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "sales-copilot",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 198054,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-2002-doc-insight",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "doc-insight",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 12949,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-2002-doc-insight",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "doc-insight",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 36426,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-2002-doc-insight",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "doc-insight",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 92480,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-2002-compliance-review",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "compliance-review",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 22488,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-2002-compliance-review",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "compliance-review",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 84287,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-2002-compliance-review",
+      "tenant_id": "globex",
+      "user_id": "u-2002",
+      "feature_id": "compliance-review",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 149630,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-3001-support-assistant",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "support-assistant",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 154156,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-3001-support-assistant",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "support-assistant",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 190152,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-3001-support-assistant",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "support-assistant",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 79879,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-3001-sales-copilot",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "sales-copilot",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 95914,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-3001-sales-copilot",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "sales-copilot",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 128404,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-3001-sales-copilot",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "sales-copilot",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 156588,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-3001-doc-insight",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "doc-insight",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 166118,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-3001-doc-insight",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "doc-insight",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 154463,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-3001-doc-insight",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "doc-insight",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 62254,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-3001-compliance-review",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "compliance-review",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 103114,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-3001-compliance-review",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "compliance-review",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 196478,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-3001-compliance-review",
+      "tenant_id": "initech",
+      "user_id": "u-3001",
+      "feature_id": "compliance-review",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 12878,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-3002-support-assistant",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "support-assistant",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 69610,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-3002-support-assistant",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "support-assistant",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 43502,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-3002-support-assistant",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "support-assistant",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 115803,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-3002-sales-copilot",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "sales-copilot",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 39648,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-3002-sales-copilot",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "sales-copilot",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 164299,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-3002-sales-copilot",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "sales-copilot",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 176502,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-3002-doc-insight",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "doc-insight",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 173466,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-3002-doc-insight",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "doc-insight",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 110323,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-3002-doc-insight",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "doc-insight",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 147202,
+      "label": "情绪趋势摘要"
+    },
+    {
+      "id": "prm-u-3002-compliance-review",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "compliance-review",
+      "kind": "prompt",
+      "created_at": "2026-12-04T22:00:00Z",
+      "size_bytes": 178520,
+      "label": "退款政策询问"
+    },
+    {
+      "id": "att-u-3002-compliance-review",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "compliance-review",
+      "kind": "attachment",
+      "created_at": "2026-12-02T00:00:00Z",
+      "size_bytes": 95881,
+      "label": "截图元数据"
+    },
+    {
+      "id": "sum-u-3002-compliance-review",
+      "tenant_id": "initech",
+      "user_id": "u-3002",
+      "feature_id": "compliance-review",
+      "kind": "summary",
+      "created_at": "2026-11-21T00:00:00Z",
+      "size_bytes": 135597,
+      "label": "情绪趋势摘要"
+    }
+  ]
+}
