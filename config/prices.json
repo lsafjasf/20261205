@@ -1,0 +1,50 @@
+{
+  "version": "pv-20261205-001",
+  "effective_from": "2026-12-01T00:00:00Z",
+  "currency": "CNY",
+  "updated_at": "2026-12-05T00:00:00Z",
+  "operator": "finance-ops",
+  "reason": "2026 年 12 月周期人工价格基线（本地 mock 演示价，非真实报价）",
+  "note": "价格单位：Token 为 元 / 百万 token；工具调用为 元 / 次。缓存读/写为缓存命中与缓存写入部分的独立单价。",
+  "models": [
+    {
+      "model_id": "gpt-4o",
+      "display_name": "GPT-4o（mock 价）",
+      "input_per_1m_cny": 18.0,
+      "output_per_1m_cny": 72.0,
+      "cache_write_per_1m_cny": 22.5,
+      "cache_read_per_1m_cny": 2.7,
+      "tool_prices": [
+        { "kind": "builtin", "label": "内置工具", "per_call_cny": 0.002 },
+        { "kind": "external", "label": "外部工具", "per_call_cny": 0.015 },
+        { "kind": "mcp", "label": "MCP 工具", "per_call_cny": 0.008 }
+      ]
+    },
+    {
+      "model_id": "claude-sonnet-4",
+      "display_name": "Claude Sonnet 4（mock 价）",
+      "input_per_1m_cny": 15.0,
+      "output_per_1m_cny": 75.0,
+      "cache_write_per_1m_cny": 18.75,
+      "cache_read_per_1m_cny": 1.5,
+      "tool_prices": [
+        { "kind": "builtin", "label": "内置工具", "per_call_cny": 0.0025 },
+        { "kind": "external", "label": "外部工具", "per_call_cny": 0.018 },
+        { "kind": "mcp", "label": "MCP 工具", "per_call_cny": 0.010 }
+      ]
+    },
+    {
+      "model_id": "deepseek-chat",
+      "display_name": "DeepSeek Chat（mock 价）",
+      "input_per_1m_cny": 2.0,
+      "output_per_1m_cny": 8.0,
+      "cache_write_per_1m_cny": 2.5,
+      "cache_read_per_1m_cny": 0.5,
+      "tool_prices": [
+        { "kind": "builtin", "label": "内置工具", "per_call_cny": 0.001 },
+        { "kind": "external", "label": "外部工具", "per_call_cny": 0.006 },
+        { "kind": "mcp", "label": "MCP 工具", "per_call_cny": 0.003 }
+      ]
+    }
+  ]
+}

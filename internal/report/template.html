@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<style>
+  :root {
+    --bg:#f4f6fb; --card:#ffffff; --ink:#172033; --muted:#667085; --line:#e4e8f0;
+    --blue:#2f6fed; --teal:#12a594; --amber:#f59e0b; --red:#d92d20; --green:#12b76a;
+    --ok-bg:#ecfdf3; --ok-ink:#067647; --risk-bg:#fffaeb; --risk-ink:#b54708;
+    --over-bg:#fef3f2; --over-ink:#b42318; --none-bg:#f2f4f7; --none-ink:#475467;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.08);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:1280px; margin:0 auto; padding:24px 20px 64px; }
+  header.page { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; justify-content:space-between; margin-bottom:14px; }
+  h1 { font-size:24px; margin:0 0 6px; letter-spacing:.2px; }
+  .sub { color:var(--muted); font-size:13px; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; }
+  .badge { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:12px; color:var(--muted); box-shadow:var(--shadow); }
+  .badge b { color:var(--ink); }
+  .disclaimer { background:#fff8eb; border:1px solid #f5d9a8; color:#7a4d05; border-radius:10px; padding:10px 14px; font-size:13px; margin:12px 0 18px; }
+  .grid { display:grid; gap:14px; }
+  .kpis { grid-template-columns:repeat(6,1fr); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:var(--shadow); }
+  .kpi .label { color:var(--muted); font-size:12px; margin-bottom:6px; }
+  .kpi .value { font-size:21px; font-weight:700; letter-spacing:-.3px; font-variant-numeric:tabular-nums; }
+  .kpi .sub { font-size:12px; margin-top:4px; color:var(--muted); }
+  .kpi-primary { border-top:3px solid var(--blue); }
+  .section { margin-top:22px; }
+  .section h2 { font-size:17px; margin:0 0 4px; }
+  .section .hint { color:var(--muted); font-size:12px; margin-bottom:12px; }
+  .table-scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:9px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  th:first-child, td:first-child, th.l, td.l { text-align:left; }
+  th { color:var(--muted); font-weight:600; font-size:12px; background:#fafbfe; position:sticky; top:0; }
+  tbody tr:hover { background:#f8faff; }
+  .tag { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .st-ok { background:var(--ok-bg); color:var(--ok-ink); }
+  .st-risk { background:var(--risk-bg); color:var(--risk-ink); }
+  .st-over { background:var(--over-bg); color:var(--over-ink); }
+  .st-none { background:var(--none-bg); color:var(--none-ink); }
+  .budget-banner { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; padding:14px 16px; border-radius:12px; margin-bottom:14px; }
+  .budget-banner.st-ok { background:var(--ok-bg); }
+  .budget-banner.st-risk { background:var(--risk-bg); }
+  .budget-banner.st-over { background:var(--over-bg); }
+  .budget-banner .bb-title { font-weight:700; font-size:15px; }
+  .budget-banner .bb-msg { color:var(--muted); font-size:13px; flex-basis:100%; }
+  .charts { grid-template-columns:1fr 1fr; }
+  .chart { width:100%; height:auto; display:block; }
+  .grid line.grid { stroke:#eef1f6; stroke-width:1; }
+  .grid line.zero { stroke:#98a2b3; stroke-width:1.2; }
+  .axis { fill:#667085; font-size:11px; }
+  .barval { fill:#344054; font-size:11px; font-weight:600; }
+  .two-col { grid-template-columns:1fr 1fr; align-items:start; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .filters button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 14px; font-size:12px; cursor:pointer; color:var(--muted); }
+  .filters button.active { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .filters input { border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13px; width:220px; }
+  .tornado-row { display:grid; grid-template-columns:168px 1fr 104px 104px; gap:10px; align-items:center; margin:10px 0; font-size:12px; }
+  .tornado-row > div:nth-child(3), .tornado-row > div:nth-child(4) { text-align:right; font-variant-numeric:tabular-nums; }
+  .tbar-track { position:relative; height:14px; background:#f0f2f7; border-radius:7px; overflow:hidden; }
+  .tbar { position:absolute; top:0; height:100%; border-radius:7px; }
+  .tbar-down { right:50%; background:var(--teal); }
+  .tbar-up { left:50%; background:var(--blue); }
+  .dev-far { color:var(--over-ink); font-weight:700; }
+  .dev-near { color:var(--ok-ink); }
+  .sens-up { color:var(--blue); font-weight:700; }
+  .sens-down { color:var(--teal); font-weight:700; }
+  .sens-base { color:var(--muted); }
+  footer { margin-top:28px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:16px; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; }
+  @media (max-width:1080px) { .kpis { grid-template-columns:repeat(3,1fr); } .charts,.two-col { grid-template-columns:1fr; } }
+  @media (max-width:640px) { .kpis { grid-template-columns:repeat(2,1fr); } .wrap { padding:16px 12px 48px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <div>
+      <h1>AI 用量预测页</h1>
+      <div class="sub">下一周期 <b>{{.CycleID}}</b>（{{.Period}}，{{.CycleDays}} 天）· 按功能 / 模型 / 上下文长度估算 Token、工具调用与缓存成本</div>
+    </div>
+    <div class="badges">
+      <span class="badge">结果 RunID <b class="mono">{{.RunID}}</b></span>
+      <span class="badge">生成于 <b>{{.GeneratedAt}}</b></span>
+      <span class="badge">价格版本 <b class="mono">{{.PriceVersion}}</b></span>
+      <span class="badge">流量版本 <b class="mono">{{if .TrafficVersion}}{{.TrafficVersion}}{{else}}baseline{{end}}</b></span>
+      <span class="badge">币种 <b>{{.Currency}}</b></span>
+    </div>
+  </header>
+
+  <div class="disclaimer">⚠️ {{.Disclaimer}}</div>
+
+  <section class="grid kpis">
+    {{range .KPIs}}
+    <div class="card kpi {{.Class}}">
+      <div class="label">{{.Label}}</div>
+      <div class="value">{{.Value}}</div>
+      <div class="sub">{{.Sub}}</div>
+    </div>
+    {{end}}
+  </section>
+
+  <section class="section">
+    <h2>预算区间对比</h2>
+    <div class="hint">预算区间来自人工维护的 <span class="mono">config/budgets.json</span>；预测区间为 P10–P90 风格的模型区间。状态：中心值超上限为「超预算」，区间上沿越线为「有风险」。</div>
+    {{with .BudgetBanner}}
+    <div class="budget-banner {{.Class}}">
+      <span class="tag {{.Class}}">{{.Status}}</span>
+      <span class="bb-title">总预算 {{.Budget}} ｜ 预测 {{.Forecast}}</span>
+      <span class="bb-msg">{{.Message}}</span>
+    </div>
+    {{end}}
+    <div class="card table-scroll">
+      <table>
+        <thead><tr>
+          <th class="l">预算条目</th><th>范围</th><th class="l">对象</th><th>人工预算区间</th><th>预测区间 / 中心</th><th>中心利用率</th><th>状态</th><th class="l">说明</th>
+        </tr></thead>
+        <tbody>
+        {{range .BudgetRows}}
+        <tr>
+          <td class="l mono">{{.ID}}</td>
+          <td>{{.ScopeLabel}}</td>
+          <td class="l">{{.Ref}}</td>
+          <td>{{.Budget}}</td>
+          <td>{{.Forecast}}</td>
+          <td>{{.Utilization}}</td>
+          <td><span class="tag {{.Class}}">{{.Status}}</span></td>
+          <td class="l" style="white-space:normal;min-width:220px;color:var(--muted)">{{.Message}}</td>
+        </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section">
+    <h2>成本构成与流量敏感度</h2>
+    <div class="hint">左图按功能堆叠三类成本（中心预测）；右图为本地 mock 给出的流量情景下总成本相对基准的变化。</div>
+    <div class="grid charts">
+      <div class="card">{{.FeatureChart}}</div>
+      <div class="card">{{.SensChart}}</div>
+    </div>
+  </section>
+
+  <section class="section grid two-col">
+    <div class="card">
+      <h2 style="margin-top:0">流量敏感度（本地 mock 情景）</h2>
+      <div class="hint">情景倍率与波动冲击由 <span class="mono">internal/mock</span> 依据确定性历史生成；成本随流量线性变化。</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th class="l">情景</th><th>流量变化</th><th>总成本中心</th><th>成本区间</th><th>成本增减</th></tr></thead>
+          <tbody>
+          {{range .SensRows}}
+          <tr>
+            <td class="l">{{.Label}}</td>
+            <td class="{{.Class}}">{{.DeltaPct}}</td>
+            <td>{{.Total}}</td>
+            <td>{{.Range}}</td>
+            <td class="{{.Class}}">{{.DeltaCost}}（{{.DeltaPct}}）</td>
+          </tr>
+          {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">单因子敏感度（Tornado）</h2>
+      <div class="hint">各驱动单独冲击时对总成本的影响；条长按最大影响归一化，左绿为下行、右蓝为上行。</div>
+      {{range .TornadoRows}}
+      <div class="tornado-row">
+        <div class="l">{{.Driver}}<div class="sub">冲击 ±{{.Shock}} ｜ 成本占比 {{.Share}}</div></div>
+        <div class="tbar-track">{{.BarDown}}{{.BarUp}}</div>
+        <div class="sens-down">{{.Down}}<br><span class="mono">{{.DownPct}}</span></div>
+        <div class="sens-up">{{.Up}}<br><span class="mono">{{.UpPct}}</span></div>
+      </div>
+      {{end}}
+    </div>
+  </section>
+  <section class="section">
+    <h2>维度汇总</h2>
+    <div class="hint">分别按功能、模型、上下文长度聚合 48 个切片；预算状态取自 <span class="mono">config/budgets.json</span> 中对应条目。</div>
+    <div class="grid two-col">
+      <div class="card table-scroll">
+        <h3 style="margin:0 0 8px;font-size:14px">按功能</h3>
+        <table>
+          <thead><tr><th class="l">功能</th><th>区间下限</th><th>中心</th><th>区间上限</th><th>占比</th><th>预算</th></tr></thead>
+          <tbody>{{range .FeatureRows}}<tr>
+            <td class="l">{{.Name}}</td><td>{{.Low}}</td><td><b>{{.Base}}</b></td><td>{{.High}}</td><td>{{.Share}}</td>
+            <td><span class="tag {{.Class}}">{{.Status}}</span></td>
+          </tr>{{end}}</tbody>
+        </table>
+      </div>
+      <div class="card table-scroll">
+        <h3 style="margin:0 0 8px;font-size:14px">按模型</h3>
+        <table>
+          <thead><tr><th class="l">模型（mock 价）</th><th>区间下限</th><th>中心</th><th>区间上限</th><th>占比</th><th>预算</th></tr></thead>
+          <tbody>{{range .ModelRows}}<tr>
+            <td class="l">{{.Name}}</td><td>{{.Low}}</td><td><b>{{.Base}}</b></td><td>{{.High}}</td><td>{{.Share}}</td>
+            <td><span class="tag {{.Class}}">{{.Status}}</span></td>
+          </tr>{{end}}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card table-scroll" style="margin-top:14px">
+      <h3 style="margin:0 0 8px;font-size:14px">按上下文长度</h3>
+      <table>
+        <thead><tr><th class="l">上下文档位</th><th class="l">ID</th><th>区间下限</th><th>中心</th><th>区间上限</th><th>成本占比</th></tr></thead>
+        <tbody>{{range .ContextRows}}<tr>
+          <td class="l"><b>{{.Name}}</b></td><td class="l mono">{{.Detail}}</td><td>{{.Low}}</td><td><b>{{.Base}}</b></td><td>{{.High}}</td><td>{{.Share}}</td>
+        </tr>{{end}}</tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section">
+    <h2>切片明细：功能 × 模型 × 上下文长度（{{len .SliceRows}} 个）</h2>
+    <div class="hint">每行是一个预测切片；成本三类互斥且合计为切片总成本。修正列为回填偏差因子区间，流量标签为人工流量版本系数。</div>
+    <div class="filters" id="sliceFilters">
+      <button type="button" data-feature="all" class="active">全部功能</button>
+      {{range .FeatureRows}}<button type="button" data-feature="{{.Name}}">{{.Name}}</button>{{end}}
+      <input id="sliceSearch" type="search" placeholder="搜索模型 / 上下文 / 切片键…">
+      <span class="sub" id="sliceCount"></span>
+    </div>
+    <div class="card table-scroll" style="max-height:640px;overflow-y:auto">
+      <table id="sliceTable">
+        <thead><tr>
+          <th class="l">功能</th><th class="l">模型</th><th class="l">上下文</th>
+          <th>输入 Token*</th><th>缓存 Token</th><th>输出 Token</th><th>工具调用</th>
+          <th>Token 成本</th><th>缓存成本</th><th>工具成本</th><th>合计中心</th><th>合计区间</th>
+          <th>预算上限</th><th>预算状态</th><th>流量</th><th>偏差修正</th>
+        </tr></thead>
+        <tbody>
+        {{range .SliceRows}}
+        <tr data-feature="{{.FeatureName}}" data-search="{{.Key}} {{.ModelName}} {{.ContextLabel}} {{.FeatureName}}">
+          <td class="l">{{.FeatureName}}</td>
+          <td class="l">{{.ModelName}}</td>
+          <td class="l">{{.ContextLabel}}</td>
+          <td>{{.InputTokens}}</td>
+          <td>{{.CacheTokens}}</td>
+          <td>{{.OutputTokens}}</td>
+          <td>{{.ToolCalls}}</td>
+          <td>{{.TokenCost}}</td>
+          <td>{{.CacheCost}}</td>
+          <td>{{.ToolCost}}</td>
+          <td><b>{{.TotalBase}}</b></td>
+          <td>{{.TotalRange}}</td>
+          <td>{{.BudgetText}}</td>
+          <td><span class="tag {{.StatusClass}}">{{.Status}}</span></td>
+          <td class="mono">{{.TrafficTag}}</td>
+          <td class="mono">{{.Correction}}</td>
+        </tr>
+        {{end}}
+        </tbody>
+      </table>
+      <div class="hint" style="margin:10px 0 0">* 输入 Token 含未缓存输入、缓存写入与缓存读取三部分的合计展示；成本列按各自单价分别计算，不存在重复计费。</div>
+    </div>
+  </section>
+  {{if .HasRecon}}
+  <section class="section">
+    <h2>实际数据回填与偏差更新</h2>
+    <div class="hint">回填文件只与已发布预测逐切片逐指标比对，<b>仅追加偏差记录</b>并生成修正因子；原预测快照保持不变，下一周期预测才应用修正。</div>
+    <section class="grid kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+      {{range .ReconSummary}}
+      <div class="card kpi"><div class="label">{{.Label}}</div><div class="value" style="font-size:17px">{{.Value}}</div><div class="sub">{{.Sub}}</div></div>
+      {{end}}
+    </section>
+    <div class="card table-scroll">
+      <table>
+        <thead><tr><th class="l">周期</th><th class="l">切片</th><th class="l">指标</th><th>预测基准</th><th>实际回填</th><th>偏差%</th><th>修正因子</th></tr></thead>
+        <tbody>
+        {{range .DeviationRows}}
+        <tr>
+          <td class="l mono">{{.Cycle}}</td>
+          <td class="l">{{.Slice}}</td>
+          <td class="l mono">{{.Metric}}</td>
+          <td>{{.Forecast}}</td>
+          <td>{{.Actual}}</td>
+          <td class="{{.Class}}">{{.DeltaPct}}</td>
+          <td class="mono">{{.Factor}}</td>
+        </tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {{end}}
+
+  {{if .HasVersions}}
+  <section class="section grid two-col">
+    <div class="card table-scroll">
+      <h2 style="margin-top:0">人工价格调整版本</h2>
+      <div class="hint">每次人工调价生成不可覆盖的新版本，预测结果绑定所用价格版本。</div>
+      <table>
+        <thead><tr><th class="l">版本</th><th class="l">时间 / 操作人</th><th class="l">原因与内容</th></tr></thead>
+        <tbody>{{range .PriceVersions}}<tr>
+          <td class="l mono">{{.ID}}{{if .Current}} <span class="tag st-ok">当前</span>{{end}}</td>
+          <td class="l">{{.At}}<br><span class="sub">{{.Operator}}</span></td>
+          <td class="l" style="white-space:normal;min-width:260px">{{.Reason}}<br><span class="sub">{{.Detail}}</span></td>
+        </tr>{{end}}</tbody>
+      </table>
+    </div>
+    <div class="card table-scroll">
+      <h2 style="margin-top:0">人工流量调整版本</h2>
+      <div class="hint">人工流量调整按范围（all / feature / model / slice）保留版本，同范围最新生效，跨范围组合。</div>
+      <table>
+        <thead><tr><th class="l">版本</th><th class="l">时间 / 操作人</th><th class="l">范围与系数 / 原因</th></tr></thead>
+        <tbody>{{range .TrafficVersions}}<tr>
+          <td class="l mono">{{.ID}}{{if .Current}} <span class="tag st-ok">当前</span>{{end}}</td>
+          <td class="l">{{.At}}<br><span class="sub">{{.Operator}}</span></td>
+          <td class="l" style="white-space:normal;min-width:260px">{{.Detail}}<br><span class="sub">{{.Reason}}</span></td>
+        </tr>{{end}}</tbody>
+      </table>
+    </div>
+  </section>
+  {{end}}
+
+  <footer>
+    <div>方法：本地确定性 mock（种子可复现）→ 周季节因子 + 最小二乘趋势 + 残差区间 → 版本化价格/流量 → 偏差修正 → 预算评估与敏感度；全部计算由 Go 1.24 标准库实现并通过 <span class="mono">go test ./...</span> 与 <span class="mono">verify</span> 校验。</div>
+    <div style="margin-top:6px">{{.Disclaimer}}</div>
+    <div style="margin-top:6px">JSON 产物：<span class="mono">data/result.json</span>（页面唯一数据源）、<span class="mono">data/deviations.json</span>、<span class="mono">data/corrections.json</span>、<span class="mono">data/price_versions.json</span>、<span class="mono">data/traffic_versions.json</span>；人工配置：<span class="mono">config/prices.json</span>、<span class="mono">config/budgets.json</span>。API：<span class="mono">GET /api/result · /api/sensitivity · /api/versions · /api/deviations</span>。</div>
+  </footer>
+
+  <script>
+  (function () {
+    var buttons = document.querySelectorAll('#sliceFilters button[data-feature]');
+    var rows = document.querySelectorAll('#sliceTable tbody tr');
+    var search = document.getElementById('sliceSearch');
+    var count = document.getElementById('sliceCount');
+    var feature = 'all';
+    function apply() {
+      var q = (search.value || '').trim().toLowerCase();
+      var shown = 0;
+      rows.forEach(function (tr) {
+        var okF = feature === 'all' || tr.getAttribute('data-feature') === feature;
+        var hay = (tr.getAttribute('data-search') || '').toLowerCase();
+        var okQ = !q || hay.indexOf(q) >= 0;
+        var show = okF && okQ;
+        tr.style.display = show ? '' : 'none';
+        if (show) shown++;
+      });
+      count.textContent = '显示 ' + shown + ' / ' + rows.length + ' 个切片';
+    }
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        feature = btn.getAttribute('data-feature');
+        apply();
+      });
+    });
+    search.addEventListener('input', apply);
+    apply();
+  })();
+  </script>
+</div>
+</body>
+</html>

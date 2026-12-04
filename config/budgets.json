@@ -1,0 +1,17 @@
+{
+  "currency": "CNY",
+  "cycle_days": 30,
+  "updated_at": "2026-12-05T00:00:00Z",
+  "entries": [
+    { "id": "B-TOTAL", "scope": "total", "low": 13000, "high": 18000, "note": "下一周期总预算区间（人工维护）；上沿需覆盖 P90" },
+    { "id": "B-F-CHAT", "scope": "feature", "ref": "chat", "low": 3200, "high": 4600 },
+    { "id": "B-F-REVIEW", "scope": "feature", "ref": "code_review", "low": 3800, "high": 5600, "note": "长上下文占比上升，回填偏差修正后靠近上沿" },
+    { "id": "B-F-RAG", "scope": "feature", "ref": "rag", "low": 2600, "high": 3600 },
+    { "id": "B-F-AGENT", "scope": "feature", "ref": "agent", "low": 2600, "high": 4400, "note": "Agent 灰度上线人工 +12% 流量，重点监控超支" },
+    { "id": "B-M-GPT4O", "scope": "model", "ref": "gpt-4o", "low": 6500, "high": 10500 },
+    { "id": "B-M-CLAUDE", "scope": "model", "ref": "claude-sonnet-4", "low": 5500, "high": 7600 },
+    { "id": "B-M-DS", "scope": "model", "ref": "deepseek-chat", "low": 500, "high": 900, "note": "12 月人工降价后余量充足" },
+    { "id": "B-S-AGENT-GPT-256", "scope": "slice", "ref": "agent|gpt-4o|ctx_256k", "low": 700, "high": 1300, "note": "长上下文 Agent 单切片预算" },
+    { "id": "B-S-REVIEW-CLAUDE-128", "scope": "slice", "ref": "code_review|claude-sonnet-4|ctx_128k", "low": 700, "high": 1050 }
+  ]
+}
