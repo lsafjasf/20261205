@@ -1,0 +1,45 @@
+[
+  {
+    "id": "chg-001",
+    "source_id": "doc-pricing",
+    "reason": {
+      "code": "SOURCE_UPDATED",
+      "message": "定价文档已更新：专业版年费由 960 元调整为 1080 元",
+      "detected_at": "2026-12-04T08:00:00Z"
+    },
+    "affected_sentences": [
+      {
+        "sentence_id": "sent-pricing-01",
+        "source_id": "doc-pricing",
+        "old_text": "专业版年费为 960 元",
+        "new_text": "专业版年费为 1080 元",
+        "change_hint": "价格字段更新"
+      },
+      {
+        "sentence_id": "sent-pricing-02",
+        "source_id": "doc-pricing",
+        "old_text": "企业版按席位计费，每人每月 80 元",
+        "new_text": "企业版按席位计费，每人每月 88 元",
+        "change_hint": "席位单价更新"
+      }
+    ]
+  },
+  {
+    "id": "chg-002",
+    "source_id": "doc-security",
+    "reason": {
+      "code": "POLICY_REPLACED",
+      "message": "安全合规策略替换：数据驻留区域由单一华东调整为华东与华南双区域",
+      "detected_at": "2026-12-04T09:30:00Z"
+    },
+    "affected_sentences": [
+      {
+        "sentence_id": "sent-security-01",
+        "source_id": "doc-security",
+        "old_text": "所有生产数据仅驻留在华东区域",
+        "new_text": "生产数据可驻留在华东或华南区域，由租户在创建实例时选择",
+        "change_hint": "数据驻留策略变更"
+      }
+    ]
+  }
+]

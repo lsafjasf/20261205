@@ -1,0 +1,56 @@
+[
+  {
+    "answer_id": "ans-101",
+    "question": "专业版和企业版分别怎么收费？",
+    "content": "专业版年费为 960 元；企业版按席位计费，每人每月 80 元。",
+    "version": 3,
+    "updated_at": "2026-11-20T02:10:00Z",
+    "citations": [
+      {
+        "citation_id": "cit-101-a",
+        "source_id": "doc-pricing",
+        "sentence_id": "sent-pricing-01",
+        "quote": "专业版年费为 960 元"
+      },
+      {
+        "citation_id": "cit-101-b",
+        "source_id": "doc-pricing",
+        "sentence_id": "sent-pricing-02",
+        "quote": "企业版按席位计费，每人每月 80 元"
+      }
+    ],
+    "change_ids": ["chg-001"]
+  },
+  {
+    "answer_id": "ans-102",
+    "question": "团队 20 人升级企业版一年大概多少钱？",
+    "content": "企业版按席位计费，每人每月 80 元，20 人一年约为 19200 元。",
+    "version": 2,
+    "updated_at": "2026-11-18T07:45:00Z",
+    "citations": [
+      {
+        "citation_id": "cit-102-a",
+        "source_id": "doc-pricing",
+        "sentence_id": "sent-pricing-02",
+        "quote": "企业版按席位计费，每人每月 80 元"
+      }
+    ],
+    "change_ids": ["chg-001"]
+  },
+  {
+    "answer_id": "ans-103",
+    "question": "我们的数据会保存在哪个区域？",
+    "content": "所有生产数据仅驻留在华东区域，符合当前合规要求。",
+    "version": 1,
+    "updated_at": "2026-11-10T12:00:00Z",
+    "citations": [
+      {
+        "citation_id": "cit-103-a",
+        "source_id": "doc-security",
+        "sentence_id": "sent-security-01",
+        "quote": "所有生产数据仅驻留在华东区域"
+      }
+    ],
+    "change_ids": ["chg-002"]
+  }
+]

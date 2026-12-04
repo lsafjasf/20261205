@@ -1,0 +1,10 @@
+# 运行期数据（种子数据 data/seed 保留，其余目录运行时生成）
+/data/state/
+/data/output/
+/data/confirmations/
+/data/receipts/
+
+# 编译产物
+/bin/
+*.test
+*.out

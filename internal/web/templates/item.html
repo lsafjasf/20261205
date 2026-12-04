@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>复核 {{.Item.ItemID}}</title>
+  <style>
+    body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 2rem; color: #1f2937; }
+    h1 { font-size: 1.35rem; }
+    h2 { font-size: 1.05rem; margin-top: 1.6rem; }
+    .card { border: 1px solid #d1d5db; border-radius: .5rem; padding: 1rem 1.2rem; margin: .8rem 0; }
+    .muted { color: #6b7280; font-size: .85rem; }
+    .old { background: #fee2e2; padding: .1rem .3rem; border-radius: .25rem; }
+    .new { background: #dcfce7; padding: .1rem .3rem; border-radius: .25rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+    th, td { border: 1px solid #d1d5db; padding: .5rem .6rem; text-align: left; vertical-align: top; }
+    th { background: #f3f4f6; }
+    form { margin-top: 1.5rem; border-top: 1px solid #e5e7eb; padding-top: 1.2rem; }
+    input[type=text] { padding: .45rem .6rem; border: 1px solid #9ca3af; border-radius: .35rem; width: 14rem; }
+    button { padding: .5rem 1.1rem; border: 0; border-radius: .35rem; margin-right: .6rem; cursor: pointer; font-size: .95rem; }
+    .b-regen { background: #2563eb; color: #fff; }
+    .b-cite { background: #7c3aed; color: #fff; }
+    .b-keep { background: #6b7280; color: #fff; }
+    .tag { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .8rem; background: #d1fae5; color: #065f46; }
+  </style>
+</head>
+<body>
+  <p><a href="/">← 返回队列</a></p>
+  <h1>复核条目 {{.Item.ItemID}}
+    {{if eq .Item.Status "processed"}}<span class="tag">已处理（回执 {{.Item.LastReceiptID}}）</span>{{end}}
+  </h1>
+
+  <h2>缓存失效原因</h2>
+  <div class="card">
+    <p><strong>变化：</strong>{{.Change.ID}}（来源 {{.Change.SourceID}}）</p>
+    <p><strong>原因码：</strong>{{.Change.Reason.Code}}</p>
+    <p><strong>说明：</strong>{{.Change.Reason.Message}}</p>
+    <p class="muted">发现时间：{{.Change.Reason.DetectedAt.Format "2006-01-02 15:04:05 UTC"}}</p>
+  </div>
+
+  <h2>受影响句子</h2>
+  <table>
+    <thead><tr><th>句子 ID</th><th>原文</th><th>新文</th><th>变化提示</th></tr></thead>
+    <tbody>
+      {{range .Change.AffectedSentences}}
+      <tr>
+        <td>{{.SentenceID}}</td>
+        <td><span class="old">{{.OldText}}</span></td>
+        <td><span class="new">{{.NewText}}</span></td>
+        <td>{{.ChangeHint}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+
+  <h2>历史回答（{{len .Answers}} 个，合并处理）</h2>
+  {{range .Answers}}
+  <div class="card">
+    <p><strong>{{.Answer.AnswerID}}</strong> <span class="muted">v{{.Answer.Version}} · {{.Answer.UpdatedAt.Format "2006-01-02"}}</span></p>
+    <p><strong>问题：</strong>{{.Answer.Question}}</p>
+    <p><strong>回答：</strong>{{.Answer.Content}}</p>
+    <p class="muted">引用：
+      {{range $i, $c := .Answer.Citations}}{{if $i}}；{{end}}{{$c.CitationID}} → {{$c.Quote}}{{end}}
+    </p>
+  </div>
+  {{end}}
+
+  {{if eq .Item.Status "pending"}}
+  <form method="post" action="/items/{{.Item.ItemID}}/review">
+    <p>
+      <label>审核人：<input type="text" name="reviewed_by" placeholder="reviewer-id"></label>
+      <label style="margin-left:1rem">备注：<input type="text" name="note" placeholder="可选"></label>
+    </p>
+    <p>
+      <button class="b-regen" type="submit" name="action" value="regenerate">局部重生成</button>
+      <button class="b-cite" type="submit" name="action" value="citation_replace">引用替换</button>
+      <button class="b-keep" type="submit" name="action" value="keep">保留旧版</button>
+    </p>
+    <p class="muted">局部重生成与引用替换结果保存为 JSON；无论选择哪种动作，确认都会分别写回每个回答。</p>
+  </form>
+  {{else}}
+  <p><a href="/receipts/{{.Item.LastReceiptID}}">查看处理回执 →</a></p>
+  {{end}}
+</body>
+</html>

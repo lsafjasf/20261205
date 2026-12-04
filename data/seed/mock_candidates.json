@@ -1,0 +1,52 @@
+{
+  "candidates": [
+    {
+      "answer_id": "ans-101",
+      "change_id": "chg-001",
+      "new_content": "专业版年费为 1080 元；企业版按席位计费，每人每月 88 元。",
+      "new_citations": [
+        {
+          "citation_id": "cit-101-a-v4",
+          "source_id": "doc-pricing",
+          "sentence_id": "sent-pricing-01",
+          "quote": "专业版年费为 1080 元"
+        },
+        {
+          "citation_id": "cit-101-b-v4",
+          "source_id": "doc-pricing",
+          "sentence_id": "sent-pricing-02",
+          "quote": "企业版按席位计费，每人每月 88 元"
+        }
+      ],
+      "source": "local-mock-fixture"
+    },
+    {
+      "answer_id": "ans-102",
+      "change_id": "chg-001",
+      "new_content": "企业版按席位计费，每人每月 88 元，20 人一年约为 21120 元。",
+      "new_citations": [
+        {
+          "citation_id": "cit-102-a-v3",
+          "source_id": "doc-pricing",
+          "sentence_id": "sent-pricing-02",
+          "quote": "企业版按席位计费，每人每月 88 元"
+        }
+      ],
+      "source": "local-mock-fixture"
+    },
+    {
+      "answer_id": "ans-103",
+      "change_id": "chg-002",
+      "new_content": "生产数据可驻留在华东或华南区域，由租户在创建实例时选择。",
+      "new_citations": [
+        {
+          "citation_id": "cit-103-a-v2",
+          "source_id": "doc-security",
+          "sentence_id": "sent-security-01",
+          "quote": "生产数据可驻留在华东或华南区域，由租户在创建实例时选择"
+        }
+      ],
+      "source": "local-mock-fixture"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>处理回执 {{.Receipt.ReceiptID}}</title>
+  <style>
+    body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 2rem; color: #1f2937; }
+    h1 { font-size: 1.35rem; }
+    .card { border: 1px solid #d1d5db; border-radius: .5rem; padding: 1rem 1.2rem; margin: .8rem 0; }
+    .muted { color: #6b7280; font-size: .85rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+    th, td { border: 1px solid #d1d5db; padding: .5rem .6rem; text-align: left; vertical-align: top; }
+    th { background: #f3f4f6; }
+    code { background: #f3f4f6; padding: .1rem .35rem; border-radius: .25rem; }
+  </style>
+</head>
+<body>
+  <p><a href="/">← 返回队列</a></p>
+  <h1>处理结果回执</h1>
+  <div class="card">
+    <p><strong>回执 ID：</strong><code>{{.Receipt.ReceiptID}}</code></p>
+    <p><strong>队列条目：</strong>{{.Receipt.ItemID}}（变化 {{.Receipt.ChangeID}}）</p>
+    <p><strong>处理动作：</strong>{{.Receipt.Action}}</p>
+    <p><strong>审核人：</strong>{{.Receipt.ReviewedBy}}</p>
+    <p><strong>处理时间：</strong>{{.Receipt.CreatedAt.Format "2006-01-02 15:04:05 UTC"}}</p>
+    <p><strong>摘要：</strong>{{.Receipt.Summary}}</p>
+  </div>
+
+  <h2>各回答确认写回（{{len .Confirmations}} 条）</h2>
+  <table>
+    <thead>
+      <tr><th>回答</th><th>确认 ID</th><th>动作</th><th>结果文件</th><th>备注</th></tr>
+    </thead>
+    <tbody>
+      {{range .Confirmations}}
+      <tr>
+        <td>{{.Confirmation.AnswerID}}</td>
+        <td><code>{{.Confirmation.ConfirmationID}}</code></td>
+        <td>{{.Confirmation.Action}}</td>
+        <td>
+          {{if .ResultExists}}<code>{{.Confirmation.ResultFile}}</code>{{else}}<span class="muted">无（保留旧版）</span>{{end}}
+        </td>
+        <td>{{.Confirmation.Note}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  <p class="muted">每个回答的完整确认记录位于 confirmations/&lt;answer_id&gt;.json；回执位于 receipts/ 目录。</p>
+</body>
+</html>
