@@ -1,0 +1,84 @@
+{
+  "schema": "usage-export-index/v1",
+  "updatedAt": "2026-12-04T20:08:12.165956543Z",
+  "exports": [
+    {
+      "id": "ue_20261204T200620_v1_d48543",
+      "tenantId": "tenant_alpha",
+      "kind": "standard",
+      "version": 1,
+      "period": {
+        "from": "2026-12-01",
+        "to": "2026-12-05",
+        "timezone": "Asia/Shanghai"
+      },
+      "filters": {
+        "function": "all",
+        "model": "all"
+      },
+      "generatedAt": "2026-12-04T20:06:20.612559164Z",
+      "caliberVersion": "caliber-2026-12",
+      "caliberBoundAt": "2026-12-04T20:06:20.612559164Z",
+      "lateEventCount": 2,
+      "lateEventIds": [
+        "evt_late_alpha_001",
+        "evt_late_alpha_002"
+      ],
+      "eventCount": 17,
+      "summary": {
+        "calls": 1112,
+        "inputTokens": 1489030,
+        "outputTokens": 346670,
+        "totalTokens": 1835700,
+        "cachedTokens": 487500,
+        "toolCalls": 357,
+        "callCostMicros": 244640,
+        "tokenCostMicros": 2865852,
+        "cacheCostMicros": 234000,
+        "toolCostMicros": 1901000,
+        "totalCostMicros": 5245492
+      },
+      "jsonFile": "exports/ue_20261204T200620_v1_d48543.json",
+      "csvFile": "exports/ue_20261204T200620_v1_d48543.csv"
+    },
+    {
+      "id": "ue_20261204T200812_v2_e7dc7f",
+      "tenantId": "tenant_alpha",
+      "kind": "supplement",
+      "version": 2,
+      "period": {
+        "from": "2026-12-01",
+        "to": "2026-12-05",
+        "timezone": "Asia/Shanghai"
+      },
+      "filters": {
+        "function": "all",
+        "model": "all"
+      },
+      "generatedAt": "2026-12-04T20:08:12.165735907Z",
+      "caliberVersion": "caliber-2026-12",
+      "caliberBoundAt": "2026-12-04T20:08:12.165735907Z",
+      "baseExportId": "ue_20261204T200620_v1_d48543",
+      "lateEventCount": 1,
+      "lateEventIds": [
+        "evt_late_demo_9b021dc6"
+      ],
+      "eventCount": 1,
+      "summary": {
+        "calls": 17,
+        "inputTokens": 12600,
+        "outputTokens": 3100,
+        "totalTokens": 15700,
+        "cachedTokens": 4200,
+        "toolCalls": 6,
+        "callCostMicros": 3740,
+        "tokenCostMicros": 24960,
+        "cacheCostMicros": 2016,
+        "toolCostMicros": 45000,
+        "totalCostMicros": 75716
+      },
+      "jsonFile": "exports/ue_20261204T200812_v2_e7dc7f.json",
+      "csvFile": "exports/ue_20261204T200812_v2_e7dc7f.csv"
+    }
+  ]
+}

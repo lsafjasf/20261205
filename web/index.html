@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>客户用量导出 · Usage Ledger</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="page-glow page-glow-a"></div>
+  <div class="page-glow page-glow-b"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <div>
+          <strong>Usage Ledger</strong>
+          <small>客户用量中心</small>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="isolation-pill"><span class="pulse-dot"></span> 租户隔离已启用</div>
+        <div class="tenant-chip" id="tenantChip">
+          <span class="tenant-avatar" id="tenantAvatar">星</span>
+          <span>
+            <small>当前租户</small>
+            <strong id="tenantName">加载中</strong>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">CUSTOMER USAGE EXPORT</p>
+          <h1>客户用量导出</h1>
+          <p class="hero-copy">按时间、功能与模型汇总调用、Token、缓存与工具费用。每次导出冻结口径与生成时点，历史文件永不自动替换。</p>
+        </div>
+        <div class="hero-meta">
+          <span class="meta-label">数据来源</span>
+          <strong>本地 Mock 上游</strong>
+          <span class="meta-sub">仅输出当前租户记录</span>
+        </div>
+      </section>
+
+      <section class="panel filters" aria-label="统计筛选">
+        <div class="filter-field">
+          <label for="fromDate">开始日期</label>
+          <input type="date" id="fromDate" name="from">
+        </div>
+        <div class="filter-field">
+          <label for="toDate">结束日期</label>
+          <input type="date" id="toDate" name="to">
+        </div>
+        <div class="filter-field">
+          <label for="functionFilter">功能</label>
+          <select id="functionFilter" name="function"></select>
+        </div>
+        <div class="filter-field">
+          <label for="modelFilter">模型</label>
+          <select id="modelFilter" name="model"></select>
+        </div>
+        <button class="btn btn-quiet" id="applyFilters" type="button">更新汇总</button>
+        <div class="filter-note" id="timezoneNote">时区 Asia/Shanghai</div>
+      </section>
+
+      <section class="kpi-grid" id="kpiGrid" aria-label="用量核心指标">
+        <article class="kpi-card kpi-calls">
+          <span class="kpi-icon">↗</span>
+          <p>调用次数</p>
+          <strong id="kpiCalls">—</strong>
+          <small id="kpiCallsFoot">按 usage_event.calls 汇总</small>
+        </article>
+        <article class="kpi-card kpi-tokens">
+          <span class="kpi-icon">T</span>
+          <p>Token 总量</p>
+          <strong id="kpiTokens">—</strong>
+          <small id="kpiTokensFoot">输入 / 输出明细</small>
+        </article>
+        <article class="kpi-card kpi-cache">
+          <span class="kpi-icon">◈</span>
+          <p>缓存命中 Token</p>
+          <strong id="kpiCache">—</strong>
+          <small id="kpiCacheFoot">缓存费用单独计价</small>
+        </article>
+        <article class="kpi-card kpi-tools">
+          <span class="kpi-icon">⌘</span>
+          <p>工具费用</p>
+          <strong id="kpiTools">—</strong>
+          <small id="kpiToolsFoot">上游工具账单微元累加</small>
+        </article>
+        <article class="kpi-card kpi-total">
+          <span class="kpi-icon">¥</span>
+          <p>合计费用</p>
+          <strong id="kpiTotal">—</strong>
+          <small id="kpiTotalFoot">调用 + Token + 缓存 + 工具</small>
+        </article>
+      </section>
+
+      <div class="split-layout">
+        <section class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-eyebrow">DAILY VOLUME</p>
+              <h2>每日调用分布</h2>
+            </div>
+            <span class="soft-badge" id="chartRange">—</span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="dailyChart" class="daily-chart" viewBox="0 0 760 210" role="img" aria-label="每日调用趋势"></svg>
+          </div>
+        </section>
+
+        <section class="panel action-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-eyebrow">EXPORT CONTROL</p>
+              <h2>导出版本</h2>
+            </div>
+            <span class="status-chip" id="exportStatus">待生成</span>
+          </div>
+          <p class="action-copy" id="exportHint">按当前筛选生成不可变导出文件，口径按生成时点绑定。</p>
+          <div class="action-buttons">
+            <button class="btn btn-primary" id="generateBtn" type="button">生成标准导出</button>
+            <button class="btn btn-ghost" id="refreshBtn" type="button">刷新</button>
+          </div>
+          <div class="mini-facts">
+            <div><span>生成时点口径</span><strong id="caliberFact">—</strong></div>
+            <div><span>下一次版本</span><strong id="versionFact">—</strong></div>
+            <div><span>待补充迟到数据</span><strong id="pendingFact">—</strong></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel table-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-eyebrow">DIMENSION BREAKDOWN</p>
+            <h2>时间 · 功能 · 模型明细</h2>
+          </div>
+          <span class="soft-badge" id="rowCount">0 行</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="breakdownTable">
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>功能</th>
+                <th>模型</th>
+                <th class="num">调用</th>
+                <th class="num">输入 Token</th>
+                <th class="num">输出 Token</th>
+                <th class="num">缓存 Token</th>
+                <th class="num">工具费用</th>
+                <th class="num">总费用</th>
+              </tr>
+            </thead>
+            <tbody id="breakdownBody"></tbody>
+            <tfoot id="breakdownFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <div class="split-layout lower">
+        <section class="panel late-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-eyebrow">LATE ARRIVALS</p>
+              <h2>迟到数据</h2>
+            </div>
+            <span class="status-chip" id="lateStatus">—</span>
+          </div>
+          <p class="action-copy">迟到数据不会改写已生成的导出。生成时自动进入新的补充版本，并以基准导出的生成时点切分增量。</p>
+          <div class="late-list" id="lateList"></div>
+          <button class="btn btn-ghost btn-wide" id="simulateLateBtn" type="button">模拟一条迟到数据到达</button>
+          <div class="callout" id="lateCallout">本地 mock 响应会写入 data/late_events.json。</div>
+        </section>
+
+        <section class="panel caliber-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="panel-eyebrow">CALIBER SNAPSHOT</p>
+              <h2>导出口径</h2>
+            </div>
+            <span class="soft-badge" id="caliberVersion">—</span>
+          </div>
+          <div class="caliber-current">
+            <span class="caliber-orbit" aria-hidden="true"></span>
+            <div>
+              <small>当前生成时点绑定</small>
+              <strong id="caliberLabel">—</strong>
+              <span id="caliberEffective">—</span>
+            </div>
+          </div>
+          <div class="caliber-timeline" id="caliberTimeline"></div>
+          <div class="callout">口径快照连同生成时点写入 JSON 与 CSV 文件；之后新增口径版本不会回写历史导出。</div>
+        </section>
+      </div>
+
+      <section class="panel exports-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-eyebrow">EXPORT OUTPUTS</p>
+            <h2>导出记录与文件</h2>
+          </div>
+          <span class="soft-badge" id="exportCount">0 个版本</span>
+        </div>
+        <div class="export-list" id="exportList"></div>
+      </section>
+
+      <footer class="footer">
+        <span>Go 1.24 标准库 · 本地 JSON 存储 · 多租户 Mock 隔离样例</span>
+        <span>仅展示当前租户；其他租户响应在服务端过滤。</span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="export-dialog" id="exportDialog">
+    <div class="dialog-head">
+      <div>
+        <p class="panel-eyebrow">EXPORT DETAIL</p>
+        <h2 id="dialogTitle">导出详情</h2>
+      </div>
+      <button class="icon-btn" id="closeDialog" type="button" aria-label="关闭">×</button>
+    </div>
+    <div id="dialogContent"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "schema": "usage-caliber-versions/v1",
+  "description": "口径版本按生效时间排序。每次导出按生成时点选择当时生效的最新版本，并写入文件快照。",
+  "versions": [
+    {
+      "version": "caliber-2026-11",
+      "label": "2026 年 11 月计费口径",
+      "effectiveFrom": "2026-11-01T00:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "currency": "CNY",
+      "rates": {
+        "callMicros": 180,
+        "inputMicrosPerK": 1500,
+        "outputMicrosPerK": 6000,
+        "cacheMicrosPerK": 600
+      },
+      "rules": {
+        "time": "按用量发生时间 occurredAt 归属自然日，时区取本口径时区。",
+        "calls": "累加事件 calls 字段；批处理会话内每次模型请求仍单独计数。",
+        "tokens": "输入 Token + 输出 Token；缓存命中的 Token 同时计入输入 Token，但在费用中单独按缓存费率计算。",
+        "cache": "缓存指标为缓存命中 Token 数，来源于事件 cachedTokens 字段。",
+        "toolFee": "工具费用由上游工具账单以微元提供，服务端仅做累加，不根据工具次数二次估算。",
+        "cost": "调用费、Token 费、缓存费和工具费基于汇总结果计算，金额使用微元存储并展示到分。",
+        "late": "迟到数据按 receivedAt 判定；原导出文件保持不变，生成补充版本记录迟到增量。"
+      }
+    },
+    {
+      "version": "caliber-2026-12",
+      "label": "2026 年 12 月计费口径",
+      "effectiveFrom": "2026-12-01T00:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "currency": "CNY",
+      "rates": {
+        "callMicros": 220,
+        "inputMicrosPerK": 1200,
+        "outputMicrosPerK": 4800,
+        "cacheMicrosPerK": 480
+      },
+      "rules": {
+        "time": "按用量发生时间 occurredAt 归属自然日，时区取本口径时区。",
+        "calls": "累加事件 calls 字段；模型重试同样计入调用。",
+        "tokens": "输入 Token + 输出 Token；缓存命中的 Token 包含在输入 Token 内，不重复计入总量。",
+        "cache": "缓存指标为缓存命中 Token 数；缓存费按 cacheMicrosPerK 单独计算。",
+        "toolFee": "工具费用由上游工具账单以微元提供，服务端仅做累加，不根据工具次数二次估算。",
+        "cost": "调用费、Token 费、缓存费和工具费基于汇总结果计算，金额使用微元存储并展示到分。",
+        "late": "迟到的 usage 事件在补充版本中按迟到期收到时间排序；不重写历史导出。"
+      }
+    }
+  ]
+}

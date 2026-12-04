@@ -1,0 +1,66 @@
+{
+  "schema": "usage-late-events/v1",
+  "description": "本地 mock 的迟到数据批次。服务端按租户过滤，迟到数据不覆盖原导出。",
+  "events": [
+    {
+      "id": "evt_late_alpha_001",
+      "tenantId": "tenant_alpha",
+      "occurredAt": "2026-12-02T14:40:00+08:00",
+      "receivedAt": "2026-12-04T09:15:00+08:00",
+      "function": "chat",
+      "model": "gpt-4.1-mini",
+      "calls": 44,
+      "inputTokens": 28600,
+      "outputTokens": 7200,
+      "cachedTokens": 9100,
+      "toolCalls": 13,
+      "toolCostMicros": 39000,
+      "late": true
+    },
+    {
+      "id": "evt_late_alpha_002",
+      "tenantId": "tenant_alpha",
+      "occurredAt": "2026-12-03T16:20:00+08:00",
+      "receivedAt": "2026-12-05T02:10:00+08:00",
+      "function": "code",
+      "model": "gpt-4.1",
+      "calls": 19,
+      "inputTokens": 88400,
+      "outputTokens": 19300,
+      "cachedTokens": 29600,
+      "toolCalls": 9,
+      "toolCostMicros": 90000,
+      "late": true
+    },
+    {
+      "id": "evt_late_beta_001",
+      "tenantId": "tenant_beta",
+      "occurredAt": "2026-12-03T18:50:00+08:00",
+      "receivedAt": "2026-12-05T01:25:00+08:00",
+      "function": "analysis",
+      "model": "o4-mini",
+      "calls": 8,
+      "inputTokens": 41200,
+      "outputTokens": 9700,
+      "cachedTokens": 6300,
+      "toolCalls": 5,
+      "toolCostMicros": 50000,
+      "late": true
+    },
+    {
+      "id": "evt_late_demo_9b021dc6",
+      "tenantId": "tenant_alpha",
+      "occurredAt": "2026-12-05T02:37:00+08:00",
+      "receivedAt": "2026-12-04T20:07:50.77357626Z",
+      "function": "chat",
+      "model": "gpt-4.1-mini",
+      "calls": 17,
+      "inputTokens": 12600,
+      "outputTokens": 3100,
+      "cachedTokens": 4200,
+      "toolCalls": 6,
+      "toolCostMicros": 45000,
+      "late": true
+    }
+  ]
+}

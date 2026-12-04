@@ -1,0 +1,96 @@
+{
+  "schema": "usage-export/v1",
+  "exportId": "ue_20261204T200812_v2_e7dc7f",
+  "kind": "supplement",
+  "version": 2,
+  "baseExportId": "ue_20261204T200620_v1_d48543",
+  "tenant": {
+    "id": "tenant_alpha",
+    "name": "星澜科技"
+  },
+  "generatedAt": "2026-12-04T20:08:12.165735907Z",
+  "period": {
+    "from": "2026-12-01",
+    "to": "2026-12-05",
+    "timezone": "Asia/Shanghai"
+  },
+  "filters": {
+    "function": "all",
+    "model": "all"
+  },
+  "caliber": {
+    "version": "caliber-2026-12",
+    "label": "2026 年 12 月计费口径",
+    "effectiveFrom": "2026-12-01T00:00:00+08:00",
+    "boundAt": "2026-12-04T20:08:12.165735907Z",
+    "timezone": "Asia/Shanghai",
+    "currency": "CNY",
+    "rates": {
+      "callMicros": 220,
+      "inputMicrosPerK": 1200,
+      "outputMicrosPerK": 4800,
+      "cacheMicrosPerK": 480
+    },
+    "rules": {
+      "cache": "缓存指标为缓存命中 Token 数；缓存费按 cacheMicrosPerK 单独计算。",
+      "calls": "累加事件 calls 字段；模型重试同样计入调用。",
+      "cost": "调用费、Token 费、缓存费和工具费基于汇总结果计算，金额使用微元存储并展示到分。",
+      "late": "迟到的 usage 事件在补充版本中按迟到期收到时间排序；不重写历史导出。",
+      "time": "按用量发生时间 occurredAt 归属自然日，时区取本口径时区。",
+      "tokens": "输入 Token + 输出 Token；缓存命中的 Token 包含在输入 Token 内，不重复计入总量。",
+      "toolFee": "工具费用由上游工具账单以微元提供，服务端仅做累加，不根据工具次数二次估算。"
+    },
+    "selectionRule": "按生成时点 boundAt 选择 effectiveFrom 不晚于 boundAt 的最新版本，并冻结为本次导出快照。"
+  },
+  "lateData": {
+    "eventCount": 1,
+    "events": [
+      {
+        "id": "evt_late_demo_9b021dc6",
+        "occurredAt": "2026-12-05T02:37:00+08:00",
+        "receivedAt": "2026-12-04T20:07:50.77357626Z",
+        "function": "chat",
+        "model": "gpt-4.1-mini",
+        "calls": 17,
+        "cachedTokens": 4200,
+        "toolCostMicros": 45000
+      }
+    ]
+  },
+  "eventCount": 1,
+  "summary": {
+    "calls": 17,
+    "inputTokens": 12600,
+    "outputTokens": 3100,
+    "totalTokens": 15700,
+    "cachedTokens": 4200,
+    "toolCalls": 6,
+    "callCostMicros": 3740,
+    "tokenCostMicros": 24960,
+    "cacheCostMicros": 2016,
+    "toolCostMicros": 45000,
+    "totalCostMicros": 75716
+  },
+  "rows": [
+    {
+      "date": "2026-12-05",
+      "function": "chat",
+      "functionName": "智能问答",
+      "model": "gpt-4.1-mini",
+      "calls": 17,
+      "inputTokens": 12600,
+      "outputTokens": 3100,
+      "totalTokens": 15700,
+      "cachedTokens": 4200,
+      "toolCalls": 6,
+      "callCostMicros": 3740,
+      "tokenCostMicros": 24960,
+      "cacheCostMicros": 2016,
+      "toolCostMicros": 45000,
+      "totalCostMicros": 75716
+    }
+  ],
+  "sourceEventIds": [
+    "evt_late_demo_9b021dc6"
+  ]
+}
