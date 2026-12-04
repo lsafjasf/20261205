@@ -1,0 +1,13 @@
+{
+  "deleted_at": "2026-12-04T16:36:50.628840238Z",
+  "deleted_ids": [
+    "rec-000006",
+    "rec-000007",
+    "rec-000008",
+    "rec-000009",
+    "rec-000010"
+  ],
+  "kind": "delete_tombstone",
+  "segment": 1,
+  "tenant_id": "t-1001"
+}

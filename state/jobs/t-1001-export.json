@@ -1,0 +1,99 @@
+{
+  "tenant_id": "t-1001",
+  "kind": "export",
+  "status": "completed",
+  "segment_size": 5,
+  "total_segments": 5,
+  "total_records": 23,
+  "segments": [
+    {
+      "index": 0,
+      "status": "done",
+      "record_ids": [
+        "rec-000001",
+        "rec-000002",
+        "rec-000003",
+        "rec-000004",
+        "rec-000005"
+      ],
+      "records": 5,
+      "attempts": 1,
+      "checksum": "2d2191976da374b95940aeb7a98d6659bf2b3220b1acf9d7a7c18bd749dc7e90",
+      "artifact": "exports/t-1001/segment-000.jsonl",
+      "updated_at": "2026-12-05T00:36:50.58336636+08:00"
+    },
+    {
+      "index": 1,
+      "status": "done",
+      "record_ids": [
+        "rec-000006",
+        "rec-000007",
+        "rec-000008",
+        "rec-000009",
+        "rec-000010"
+      ],
+      "records": 5,
+      "attempts": 1,
+      "checksum": "5e5d9ef4609c4e9f70a79daf80ee2d51f92b019248661bb3fcb7732cba3a4066",
+      "artifact": "exports/t-1001/segment-001.jsonl",
+      "updated_at": "2026-12-05T00:36:50.588041848+08:00"
+    },
+    {
+      "index": 2,
+      "status": "done",
+      "record_ids": [
+        "rec-000011",
+        "rec-000012",
+        "rec-000013",
+        "rec-000014",
+        "rec-000015"
+      ],
+      "records": 5,
+      "attempts": 2,
+      "checksum": "4a8a30057b65f6f1fb540172e73fedbbe1d5675e8e069204083f3dbdeca0a0c0",
+      "artifact": "exports/t-1001/segment-002.jsonl",
+      "updated_at": "2026-12-05T00:36:50.60318655+08:00"
+    },
+    {
+      "index": 3,
+      "status": "done",
+      "record_ids": [
+        "rec-000016",
+        "rec-000017",
+        "rec-000018",
+        "rec-000019",
+        "rec-000020"
+      ],
+      "records": 5,
+      "attempts": 1,
+      "checksum": "5d84ff41adb387e8eb1c9e55a7518aab493ad2849ed682d269c1bf1f4f93b7db",
+      "artifact": "exports/t-1001/segment-003.jsonl",
+      "updated_at": "2026-12-05T00:36:50.607815227+08:00"
+    },
+    {
+      "index": 4,
+      "status": "done",
+      "record_ids": [
+        "rec-000021",
+        "rec-000022",
+        "rec-000023"
+      ],
+      "records": 3,
+      "attempts": 1,
+      "checksum": "bbf0d59ad735ac568f961db75cbc278971ccd2f7997d20b19396e138e6957c32",
+      "artifact": "exports/t-1001/segment-004.jsonl",
+      "updated_at": "2026-12-05T00:36:50.612610563+08:00"
+    }
+  ],
+  "failures": [
+    {
+      "stage": "export_segment",
+      "segment": 2,
+      "attempt": 1,
+      "error": "导出分段 #2 第 1 次尝试触发注入故障（该规则前 1 次失败）",
+      "at": "2026-12-05T00:36:50.591480266+08:00"
+    }
+  ],
+  "created_at": "2026-12-05T00:36:50.578273309+08:00",
+  "updated_at": "2026-12-05T00:36:50.615019894+08:00"
+}

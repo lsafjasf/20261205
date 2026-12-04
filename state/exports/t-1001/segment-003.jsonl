@@ -1,0 +1,40 @@
+{
+  "id": "rec-000016",
+  "tenant_id": "t-1001",
+  "seq": 16,
+  "type": "demo_record",
+  "created_at": "2026-11-20T09:16:00Z",
+  "content": "租户 t-1001 的第 16 条示例数据，用于验证分段导出与分段删除。"
+}
+{
+  "id": "rec-000017",
+  "tenant_id": "t-1001",
+  "seq": 17,
+  "type": "demo_record",
+  "created_at": "2026-11-20T09:17:00Z",
+  "content": "租户 t-1001 的第 17 条示例数据，用于验证分段导出与分段删除。"
+}
+{
+  "id": "rec-000018",
+  "tenant_id": "t-1001",
+  "seq": 18,
+  "type": "demo_record",
+  "created_at": "2026-11-20T09:18:00Z",
+  "content": "租户 t-1001 的第 18 条示例数据，用于验证分段导出与分段删除。"
+}
+{
+  "id": "rec-000019",
+  "tenant_id": "t-1001",
+  "seq": 19,
+  "type": "demo_record",
+  "created_at": "2026-11-20T09:19:00Z",
+  "content": "租户 t-1001 的第 19 条示例数据，用于验证分段导出与分段删除。"
+}
+{
+  "id": "rec-000020",
+  "tenant_id": "t-1001",
+  "seq": 20,
+  "type": "demo_record",
+  "created_at": "2026-11-20T09:20:00Z",
+  "content": "租户 t-1001 的第 20 条示例数据，用于验证分段导出与分段删除。"
+}

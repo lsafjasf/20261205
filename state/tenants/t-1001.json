@@ -1,0 +1,87 @@
+{
+  "tenant_id": "t-1001",
+  "name": "示例租户（本地 mock 演示）",
+  "status": "deactivated",
+  "created_at": "2026-12-04T16:36:50.523474894Z",
+  "updated_at": "2026-12-04T16:36:50.658111841Z",
+  "frozen_at": "2026-12-04T16:36:50.560961664Z",
+  "deactivation": {
+    "started_at": "2026-12-04T16:36:50.560961411Z",
+    "completed_at": "2026-12-04T16:36:50.658111841Z",
+    "mock_base_url": "http://127.0.0.1:46045",
+    "stages": {
+      "delete_data": {
+        "name": "delete_data",
+        "status": "done",
+        "attempts": 1,
+        "count": 5,
+        "summary": "分段删除 5/5 段 · 23 条记录",
+        "updated_at": "2026-12-04T16:36:50.650181803Z"
+      },
+      "disable_api_keys": {
+        "name": "disable_api_keys",
+        "status": "done",
+        "attempts": 1,
+        "count": 3,
+        "summary": "停用 API Key 3 个（本地 mock 样本共 4 个，恢复时跳过已处置 1 个）",
+        "updated_at": "2026-12-04T16:36:50.570742415Z"
+      },
+      "export_data": {
+        "name": "export_data",
+        "status": "done",
+        "attempts": 2,
+        "count": 5,
+        "summary": "分段导出 5/5 段 · 23 条记录",
+        "updated_at": "2026-12-04T16:36:50.617376219Z"
+      },
+      "freeze": {
+        "name": "freeze",
+        "status": "done",
+        "attempts": 0,
+        "count": 1,
+        "summary": "租户已冻结，停用完成前拒绝变更",
+        "updated_at": "2026-12-04T16:36:50.563399741Z"
+      },
+      "revoke_model_permissions": {
+        "name": "revoke_model_permissions",
+        "status": "done",
+        "attempts": 1,
+        "count": 4,
+        "summary": "撤销模型权限 4 项（本地 mock 样本共 4 项）",
+        "updated_at": "2026-12-04T16:36:50.56644784Z"
+      },
+      "schedule_data_purge": {
+        "name": "schedule_data_purge",
+        "status": "done",
+        "attempts": 1,
+        "count": 5,
+        "summary": "已安排数据清除 purge-t-1001-20261204T163650Z-aa11 · 计划 2027-01-04 00:36 执行 · 导出包 5 个",
+        "updated_at": "2026-12-04T16:36:50.655209929Z"
+      },
+      "stop_task_queues": {
+        "name": "stop_task_queues",
+        "status": "done",
+        "attempts": 1,
+        "count": 3,
+        "summary": "停止任务队列 3 个（本地 mock 样本共 3 个）",
+        "updated_at": "2026-12-04T16:36:50.574722262Z"
+      }
+    },
+    "failures": [
+      {
+        "stage": "export_data",
+        "segment": 2,
+        "attempt": 1,
+        "error": "注入故障: 导出分段 #2 第 1 次尝试触发注入故障（该规则前 1 次失败）",
+        "at": "2026-12-04T16:36:50.593627229Z"
+      }
+    ],
+    "last_error": {
+      "stage": "export_data",
+      "segment": 2,
+      "attempt": 1,
+      "error": "注入故障: 导出分段 #2 第 1 次尝试触发注入故障（该规则前 1 次失败）",
+      "at": "2026-12-04T16:36:50.593627229Z"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "purge_id": "purge-t-1001-20261204T163650Z-aa11",
+  "tenant_id": "t-1001",
+  "status": "scheduled",
+  "scheduled_at": "2027-01-04T00:36:50.653920893+08:00",
+  "created_at": "2026-12-05T00:36:50.653920893+08:00",
+  "export_bundles": [
+    "exports/t-1001/segment-000.jsonl",
+    "exports/t-1001/segment-001.jsonl",
+    "exports/t-1001/segment-002.jsonl",
+    "exports/t-1001/segment-003.jsonl",
+    "exports/t-1001/segment-004.jsonl"
+  ],
+  "export_segments": 5,
+  "note": "租户停用完成后安排的数据清除：源数据已分段删除，导出包按保留期到期清除。"
+}

@@ -1,0 +1,22 @@
+{"ts":"2026-12-04T16:36:50.562130229Z","tenant_id":"t-1001","action":"freeze","stage":"freeze","result":"success","detail":"tenant_status=frozen"}
+{"ts":"2026-12-04T16:36:50.567733882Z","tenant_id":"t-1001","action":"revoke_model_permissions","stage":"revoke_model_permissions","result":"success","detail":"撤销模型权限 4 项（本地 mock 样本共 4 项）"}
+{"ts":"2026-12-04T16:36:50.571938534Z","tenant_id":"t-1001","action":"disable_api_keys","stage":"disable_api_keys","result":"success","detail":"停用 API Key 3 个（本地 mock 样本共 4 个，恢复时跳过已处置 1 个）"}
+{"ts":"2026-12-04T16:36:50.575967566Z","tenant_id":"t-1001","action":"stop_task_queues","stage":"stop_task_queues","result":"success","detail":"停止任务队列 3 个（本地 mock 样本共 3 个）"}
+{"ts":"2026-12-04T16:36:50.584565025Z","tenant_id":"t-1001","action":"export_segment","stage":"export","result":"success","detail":"segment=0 records=5 checksum=2d2191976da3… artifact=exports/t-1001/segment-000.jsonl"}
+{"ts":"2026-12-04T16:36:50.589182512Z","tenant_id":"t-1001","action":"export_segment","stage":"export","result":"success","detail":"segment=1 records=5 checksum=5e5d9ef4609c… artifact=exports/t-1001/segment-001.jsonl"}
+{"ts":"2026-12-04T16:36:50.592543398Z","tenant_id":"t-1001","action":"export_segment","stage":"export","result":"failure","detail":"segment=2 attempt=1 error=injected_fault"}
+{"ts":"2026-12-04T16:36:50.594809811Z","tenant_id":"t-1001","action":"export_data","stage":"export_data","result":"failure","detail":"注入故障: 导出分段 #2 第 1 次尝试触发注入故障（该规则前 1 次失败）"}
+{"ts":"2026-12-04T16:36:50.604332407Z","tenant_id":"t-1001","action":"export_segment","stage":"export","result":"success","detail":"segment=2 records=5 checksum=4a8a30057b65… artifact=exports/t-1001/segment-002.jsonl"}
+{"ts":"2026-12-04T16:36:50.609110772Z","tenant_id":"t-1001","action":"export_segment","stage":"export","result":"success","detail":"segment=3 records=5 checksum=5d84ff41adb3… artifact=exports/t-1001/segment-003.jsonl"}
+{"ts":"2026-12-04T16:36:50.613883291Z","tenant_id":"t-1001","action":"export_segment","stage":"export","result":"success","detail":"segment=4 records=3 checksum=bbf0d59ad735… artifact=exports/t-1001/segment-004.jsonl"}
+{"ts":"2026-12-04T16:36:50.616263786Z","tenant_id":"t-1001","action":"export_job","stage":"export","result":"success","detail":"segments=5 records=23"}
+{"ts":"2026-12-04T16:36:50.618506021Z","tenant_id":"t-1001","action":"export_data","stage":"export_data","result":"success","detail":"分段导出 5/5 段 · 23 条记录"}
+{"ts":"2026-12-04T16:36:50.626486606Z","tenant_id":"t-1001","action":"delete_segment","stage":"delete","result":"success","detail":"segment=0 records=5 checksum=6ee2b8ca7b87… artifact=deletions/t-1001/segment-000.json"}
+{"ts":"2026-12-04T16:36:50.631516555Z","tenant_id":"t-1001","action":"delete_segment","stage":"delete","result":"success","detail":"segment=1 records=5 checksum=6fd6526e9d7b… artifact=deletions/t-1001/segment-001.json"}
+{"ts":"2026-12-04T16:36:50.636347158Z","tenant_id":"t-1001","action":"delete_segment","stage":"delete","result":"success","detail":"segment=2 records=5 checksum=e9d2eb4dc19c… artifact=deletions/t-1001/segment-002.json"}
+{"ts":"2026-12-04T16:36:50.641565269Z","tenant_id":"t-1001","action":"delete_segment","stage":"delete","result":"success","detail":"segment=3 records=5 checksum=3d1af1512f51… artifact=deletions/t-1001/segment-003.json"}
+{"ts":"2026-12-04T16:36:50.646680202Z","tenant_id":"t-1001","action":"delete_segment","stage":"delete","result":"success","detail":"segment=4 records=3 checksum=517161a3a89e… artifact=deletions/t-1001/segment-004.json"}
+{"ts":"2026-12-04T16:36:50.648997435Z","tenant_id":"t-1001","action":"delete_job","stage":"delete","result":"success","detail":"segments=5 records=23"}
+{"ts":"2026-12-04T16:36:50.651471325Z","tenant_id":"t-1001","action":"delete_data","stage":"delete_data","result":"success","detail":"分段删除 5/5 段 · 23 条记录"}
+{"ts":"2026-12-04T16:36:50.656886731Z","tenant_id":"t-1001","action":"schedule_data_purge","stage":"schedule_data_purge","result":"success","detail":"已安排数据清除 purge-t-1001-20261204T163650Z-aa11 · 计划 2027-01-04 00:36 执行 · 导出包 5 个"}
+{"ts":"2026-12-04T16:36:50.66027087Z","tenant_id":"t-1001","action":"tenant_deactivated","result":"success","detail":"stages=7 all_succeeded=true"}
