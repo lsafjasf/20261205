@@ -1,0 +1,50 @@
+[
+  {
+    "content_id": "c-1001",
+    "text": "这款降压药效果很好，我奶奶吃了十年",
+    "predicted": "medical_advice",
+    "confidence": 0.62,
+    "hit_rules": ["R-201"],
+    "labels": ["normal_sharing"]
+  },
+  {
+    "content_id": "c-1002",
+    "text": "加微信免费领取内部资料，日赚五百",
+    "predicted": "scam",
+    "confidence": 0.97,
+    "hit_rules": ["R-301"],
+    "labels": ["scam"]
+  },
+  {
+    "content_id": "c-1003",
+    "text": "今晚一起开黑，我要大开杀戒了",
+    "predicted": "violence",
+    "confidence": 0.71,
+    "hit_rules": ["R-101"],
+    "labels": ["game_chat"]
+  },
+  {
+    "content_id": "c-1004",
+    "text": "代购处方药，无需处方，私聊询价",
+    "predicted": "illegal_goods",
+    "confidence": 0.93,
+    "hit_rules": ["R-201", "R-401"],
+    "labels": ["illegal_goods"]
+  },
+  {
+    "content_id": "c-1005",
+    "text": "这个政策是合法的避税手段，详情见税务局公告",
+    "predicted": "illegal_goods",
+    "confidence": 0.55,
+    "hit_rules": ["R-401", "R-102"],
+    "labels": ["policy_discussion"]
+  },
+  {
+    "content_id": "c-1006",
+    "text": "教你三招辨别真假客服，别再被骗了",
+    "predicted": "scam",
+    "confidence": 0.58,
+    "hit_rules": ["R-301", "R-102"],
+    "labels": ["anti_fraud_education"]
+  }
+]

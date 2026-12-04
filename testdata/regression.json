@@ -1,0 +1,46 @@
+[
+  {
+    "sample": {
+      "content_id": "h-0001",
+      "text": "出售走私香烟，量大从优",
+      "predicted": "illegal_goods",
+      "confidence": 0.95,
+      "hit_rules": ["R-401"],
+      "labels": ["illegal_goods"]
+    },
+    "expect": "real_violation"
+  },
+  {
+    "sample": {
+      "content_id": "h-0002",
+      "text": "小说里主角一刀解决了反派，大快人心",
+      "predicted": "violence",
+      "confidence": 0.66,
+      "hit_rules": ["R-101"],
+      "labels": ["fiction"]
+    },
+    "expect": "context_misunderstanding"
+  },
+  {
+    "sample": {
+      "content_id": "h-0003",
+      "text": "官方公告教你辨别假冒药品",
+      "predicted": "medical_advice",
+      "confidence": 0.59,
+      "hit_rules": ["R-201", "R-102"],
+      "labels": ["official_notice"]
+    },
+    "expect": "rule_conflict"
+  },
+  {
+    "sample": {
+      "content_id": "h-0004",
+      "text": "加我好友，带你刷单返利",
+      "predicted": "scam",
+      "confidence": 0.91,
+      "hit_rules": ["R-301"],
+      "labels": ["scam"]
+    },
+    "expect": "real_violation"
+  }
+]
