@@ -1,0 +1,28 @@
+{
+  "citations": [
+    {
+      "id": "cite-1",
+      "index": 1,
+      "title": "Web 内容无障碍指南（WCAG）2.2",
+      "source": "W3C 推荐标准",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "snippet": "信息与用户界面组件必须以可被用户感知的方式呈现给用户。"
+    },
+    {
+      "id": "cite-2",
+      "index": 2,
+      "title": "ARIA 直播区域（Live Regions）实践",
+      "source": "MDN Web 文档",
+      "url": "https://developer.mozilla.org/zh-CN/docs/Web/Accessibility/ARIA/ARIA_Live_Regions",
+      "snippet": "使用 aria-live 告知辅助技术页面内容发生的动态变化。"
+    },
+    {
+      "id": "cite-3",
+      "index": 3,
+      "title": "WAI-ARIA 创作实践：键盘导航",
+      "source": "W3C WAI",
+      "url": "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
+      "snippet": "所有可交互组件都必须可以仅通过键盘操作。"
+    }
+  ]
+}

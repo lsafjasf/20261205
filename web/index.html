@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>可访问 AI 输出页面</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="site-header">
+    <h1>可访问 AI 输出页面</h1>
+    <p class="subtitle">支持屏幕阅读器、键盘导航与高对比模式</p>
+  </header>
+
+  <nav class="toolbar" aria-label="页面控制区">
+    <button id="start-btn" type="button" aria-describedby="start-desc">开始流式输出</button>
+    <button id="reconnect-btn" type="button" disabled>重新连接</button>
+    <button id="contrast-btn" type="button" aria-pressed="false">高对比模式：关</button>
+    <p id="start-desc" class="sr-only">按下后将通过服务器发送事件接收 AI 输出，新内容会自动朗读，已读内容不会重复播报。</p>
+  </nav>
+
+  <main id="main-content" tabindex="-1">
+    <section class="panel" aria-labelledby="status-heading">
+      <h2 id="status-heading">连接与工具状态</h2>
+      <p id="connection-status" class="status-badge" role="status" aria-live="polite">未连接</p>
+      <ul id="tool-list" class="tool-list" aria-label="工具执行状态列表"></ul>
+      <div id="alert-region" role="alert" aria-live="assertive"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="output-heading">
+      <h2 id="output-heading">AI 流式输出</h2>
+      <div id="stream-output" class="stream-output" role="log" aria-live="polite"
+           aria-label="AI 输出日志，新段落将自动朗读" aria-relevant="additions"></div>
+      <p id="stream-summary" class="sr-only" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="structured-heading">
+      <h2 id="structured-heading">结构化输出</h2>
+      <div id="structured-output"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="citation-heading">
+      <h2 id="citation-heading">引用来源</h2>
+      <ol id="citation-list" class="citation-list"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>引用与错误提示文本来自本地 mock 文件；流式事件与工具状态已归档到服务器 JSON 文件。</p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

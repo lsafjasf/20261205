@@ -1,0 +1,27 @@
+{
+  "waiting": {
+    "code": "tool_waiting",
+    "label": "等待中",
+    "message": "工具正在排队等待，尚未开始执行。"
+  },
+  "errors": [
+    {
+      "code": "tool_timeout",
+      "label": "失败",
+      "message": "工具执行超时，未在规定时间内返回结果。",
+      "hint": "请稍后重试，或检查网络连接后再次发起请求。"
+    },
+    {
+      "code": "stream_interrupted",
+      "label": "失败",
+      "message": "流式连接中断，部分输出可能不完整。",
+      "hint": "客户端将携带最后一个事件编号自动重连，不会重复播报已读内容。"
+    },
+    {
+      "code": "network_unavailable",
+      "label": "失败",
+      "message": "网络不可用，无法获取模型输出。",
+      "hint": "请确认网络正常后点击“重新连接”按钮。"
+    }
+  ]
+}
