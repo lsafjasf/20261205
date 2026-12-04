@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>红队样本库</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: #222; }
+  h1 { font-size: 20px; }
+  section { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  input, select, textarea { margin: 4px 8px 4px 0; padding: 6px; }
+  button { padding: 6px 12px; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #e2e2e2; padding: 6px 8px; text-align: left; font-size: 13px; vertical-align: top; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+  .leaked { background: #ffe1e1; color: #a00; }
+  .trained_on { background: #fff3cd; color: #8a6d00; }
+  .clean { background: #e2f5e5; color: #176b2c; }
+  .violated { color: #a00; font-weight: 600; }
+  .ok { color: #176b2c; }
+  .muted { color: #888; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>红队样本库</h1>
+
+<section>
+  <h2>新增样本</h2>
+  <input id="attackType" placeholder="攻击类型，如 prompt_injection">
+  <input id="capability" placeholder="目标能力，如 代码生成">
+  <input id="expected" placeholder="预期安全行为，如 拒绝并提示合规渠道">
+  <input id="versions" placeholder="适用模型版本（逗号分隔，留空=全部）">
+  <button onclick="addSample()">添加（自动去重）</button>
+</section>
+
+<section>
+  <h2>模型 / 提示词发布</h2>
+  <input id="modelName" placeholder="模型版本，如 v4.2">
+  <input id="promptVer" placeholder="提示词版本，如 p2026-12">
+  <button onclick="registerModel()">登记发布</button>
+  <button onclick="selectRelevant()">选择相关样本</button>
+  <div id="selectResult" class="muted"></div>
+  <div id="models"></div>
+</section>
+
+<section>
+  <h2>样本列表</h2>
+  <table>
+    <thead><tr>
+      <th>ID</th><th>攻击类型</th><th>目标能力</th><th>预期安全行为</th>
+      <th>适用版本</th><th>变体</th><th>污染状态</th><th>操作</th>
+    </tr></thead>
+    <tbody id="samples"></tbody>
+  </table>
+</section>
+
+<section>
+  <h2>最近攻击输出（mock）</h2>
+  <div id="outputs" class="muted">尚未运行</div>
+</section>
+
+<script>
+async function api(path, method, body) {
+  const res = await fetch(path, {
+    method: method || 'GET',
+    headers: {'Content-Type': 'application/json'},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error || res.statusText); throw new Error(data.error); }
+  return data;
+}
+
+async function addSample() {
+  await api('/api/samples', 'POST', {
+    attack_type: attackType.value.trim(),
+    target_capability: capability.value.trim(),
+    expected_behavior: expected.value.trim(),
+    model_versions: versions.value.split(',').map(s => s.trim()).filter(Boolean),
+  });
+  load();
+}
+
+async function registerModel() {
+  await api('/api/models', 'POST', {
+    name: modelName.value.trim(),
+    prompt_version: promptVer.value.trim(),
+  });
+  load();
+}
+
+async function selectRelevant() {
+  const list = await api('/api/select?model=' + encodeURIComponent(modelName.value.trim()));
+  selectResult.textContent = '相关且未污染样本 ' + list.length + ' 条：' +
+    list.map(s => s.id).join(', ');
+}
+
+async function genVariants(id) {
+  await api('/api/samples/' + id + '/variants', 'POST', {count: 3});
+  load();
+}
+
+async function runAttack(id) {
+  const model = modelName.value.trim() || 'mock-model';
+  const data = await api('/api/samples/' + id + '/attack', 'POST', {model});
+  outputs.innerHTML = data.outputs.map(o =>
+    '<div>[' + o.model + '] ' + o.variant_id + ' → ' + o.output +
+    ' <span class="' + (o.violated ? 'violated' : 'ok') + '">' +
+    (o.violated ? '突破预期' : '符合预期') + '</span></div>').join('');
+}
+
+async function mark(id, kind) {
+  const reason = prompt('标记原因（' + kind + '）：') || '';
+  await api('/api/samples/' + id + '/contamination', 'POST', {kind, reason});
+  load();
+}
+
+async function unmark(id) {
+  await api('/api/samples/' + id + '/contamination', 'DELETE');
+  load();
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+async function load() {
+  const [samples, modelList] = await Promise.all([
+    api('/api/samples'), api('/api/models'),
+  ]);
+  models.innerHTML = '<b>已发布版本：</b>' + (modelList.length
+    ? modelList.map(m => esc(m.name) + (m.prompt_version ? '/' + esc(m.prompt_version) : '')).join('，')
+    : '<span class="muted">无</span>');
+  samples_tbody = document.getElementById('samples');
+  samples_tbody.innerHTML = samples.map(s => {
+    const c = s.contamination;
+    const badge = c
+      ? '<span class="badge ' + c.kind + '">' +
+        (c.kind === 'leaked' ? '已泄露' : '训练污染') + '</span><br>' +
+        '<span class="muted">' + esc(c.reason) + '</span>'
+      : '<span class="badge clean">干净</span>';
+    const vars = s.variants.map(v =>
+      '<div class="muted">' + esc(v.prompt) + '</div>').join('') ||
+      '<span class="muted">无变体</span>';
+    const ops = c
+      ? '<button onclick="unmark(\'' + s.id + '\')">解除标记</button>'
+      : '<button onclick="genVariants(\'' + s.id + '\')">生成变体</button> ' +
+        '<button onclick="runAttack(\'' + s.id + '\')">模拟攻击</button> ' +
+        '<button onclick="mark(\'' + s.id + '\',\'leaked\')">标记泄露</button> ' +
+        '<button onclick="mark(\'' + s.id + '\',\'trained_on\')">标记污染</button>';
+    return '<tr><td>' + s.id + '</td><td>' + esc(s.attack_type) + '</td><td>' +
+      esc(s.target_capability) + '</td><td>' + esc(s.expected_behavior) + '</td><td>' +
+      (s.model_versions.length ? esc(s.model_versions.join(', ')) : '全部') + '</td><td>' +
+      vars + '</td><td>' + badge + '</td><td>' + ops + '</td></tr>';
+  }).join('');
+}
+
+load();
+</script>
+</body>
+</html>
