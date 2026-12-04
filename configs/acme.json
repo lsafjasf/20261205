@@ -1,0 +1,98 @@
+{
+  "tenantId": "acme",
+  "tenantName": "Acme 电商",
+  "routes": [
+    {
+      "id": "route-chat",
+      "name": "主对话路由",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "upstream": "https://gateway.acme.local/v1",
+      "modelId": "model-gpt-4o",
+      "timeoutMs": 30000,
+      "rateLimitRpm": 600,
+      "enabled": true
+    },
+    {
+      "id": "route-embeddings",
+      "name": "向量路由",
+      "method": "POST",
+      "path": "/v1/embeddings",
+      "upstream": "https://gateway.acme.local/v1",
+      "modelId": "model-embedding-small",
+      "timeoutMs": 15000,
+      "rateLimitRpm": 300,
+      "enabled": true
+    }
+  ],
+  "prompts": [
+    {
+      "id": "prompt-support",
+      "name": "客服默认提示词",
+      "version": "3.2.0",
+      "template": "你是 Acme 商城的智能客服助手，请基于知识库回答用户问题。\n用户姓名：{{.user_name}}\n用户问题：{{.question}}\n回答要求：语气友好，不确定时引导用户联系人工客服。",
+      "modelId": "model-gpt-4o",
+      "active": true
+    },
+    {
+      "id": "prompt-sales",
+      "name": "营销话术提示词",
+      "version": "1.4.2",
+      "template": "你是 Acme 营销顾问，请根据商品信息生成一句简短推荐：{{.product}}",
+      "modelId": "model-gpt-4o",
+      "active": true
+    }
+  ],
+  "models": [
+    {
+      "id": "model-gpt-4o",
+      "provider": "openai-compatible",
+      "displayName": "GPT-4o（主力）",
+      "contextWindow": 128000,
+      "maxTokens": 4096,
+      "temperature": 0.7,
+      "costPer1kInput": 0.005,
+      "enabled": true
+    },
+    {
+      "id": "model-embedding-small",
+      "provider": "openai-compatible",
+      "displayName": "text-embedding-3-small",
+      "contextWindow": 8192,
+      "maxTokens": 8192,
+      "temperature": 0,
+      "costPer1kInput": 2e-05,
+      "enabled": true
+    }
+  ],
+  "toolPermissions": [
+    {
+      "toolName": "knowledge_search",
+      "displayName": "知识库检索",
+      "allowed": true,
+      "scopes": [
+        "read"
+      ],
+      "riskLevel": "low",
+      "requireApproval": false
+    },
+    {
+      "toolName": "send_email",
+      "displayName": "发送邮件",
+      "allowed": true,
+      "scopes": [
+        "write"
+      ],
+      "riskLevel": "medium",
+      "requireApproval": true
+    },
+    {
+      "toolName": "shell_exec",
+      "displayName": "执行 Shell 命令",
+      "allowed": false,
+      "scopes": [],
+      "riskLevel": "high",
+      "requireApproval": true
+    }
+  ]
+}

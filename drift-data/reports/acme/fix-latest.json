@@ -1,0 +1,64 @@
+{
+  "tenantId": "acme",
+  "startedAt": "2026-12-05T04:17:57+08:00",
+  "detectedAt": "2026-12-05T04:17:57+08:00",
+  "previewStartedAt": "2026-12-05T04:17:57+08:00",
+  "previewCompletedAt": "2026-12-05T04:17:57+08:00",
+  "fixStartedAt": "2026-12-05T04:17:57+08:00",
+  "completedAt": "2026-12-05T04:17:57+08:00",
+  "dryRun": false,
+  "baselineVersion": 1,
+  "baselineSha256": "550620a6e104c5dbfbb1777b1b1a3b8ea6e81c533b5624441d2262ad2026bc22",
+  "baselineFile": "drift-data/baselines/acme/v0001.json",
+  "baselineHashBefore": "1560a8ca08fe98d703ac777dfa550a87ba3671d73cf4e13ef95a9aebcec7b5bc",
+  "baselineHashAfter": "1560a8ca08fe98d703ac777dfa550a87ba3671d73cf4e13ef95a9aebcec7b5bc",
+  "baselinePreserved": true,
+  "actualFile": "drift-data/tenants/acme/actual.json",
+  "actualBackup": "drift-data/tenants/acme/backups/actual-20261205-041757.json",
+  "previewArtifact": "drift-data/reports/acme/impact-preview-20261205-041757.json",
+  "driftArtifact": "drift-data/reports/acme/drift-20261205-041757.json",
+  "approvalFile": "drift-data/approvals/acme/pending-approvals.json",
+  "applied": [
+    {
+      "driftId": "DRF-63136526DC16",
+      "dimension": "route",
+      "entityId": "route-chat",
+      "field": "timeoutMs",
+      "from": 120000,
+      "to": 30000,
+      "action": "restore-baseline-value",
+      "appliedAt": "2026-12-05T04:17:57+08:00"
+    },
+    {
+      "driftId": "DRF-64AA0F5B748A",
+      "dimension": "route",
+      "entityId": "route-embeddings",
+      "field": "rateLimitRpm",
+      "from": 900,
+      "to": 300,
+      "action": "restore-baseline-value",
+      "appliedAt": "2026-12-05T04:17:57+08:00"
+    },
+    {
+      "driftId": "DRF-D8B9025E2B6F",
+      "dimension": "model",
+      "entityId": "model-gpt-4o",
+      "field": "maxTokens",
+      "from": 16384,
+      "to": 4096,
+      "action": "restore-baseline-value",
+      "appliedAt": "2026-12-05T04:17:57+08:00"
+    }
+  ],
+  "approvalCount": 7,
+  "approvalIds": [
+    "APV-8849025C98A8",
+    "APV-9FE023B74489",
+    "APV-87FC4E609FDF",
+    "APV-E98A29ABEBE8",
+    "APV-319592AAF291",
+    "APV-3CA8E25DCB39",
+    "APV-FD3A86C41902"
+  ],
+  "message": "正式修复：自动恢复 3 项护栏漂移，7 项无法自动修复的差异已进入审批 JSON；基线保留=true"
+}

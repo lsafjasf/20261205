@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 配置漂移检测页 · DriftGuard</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1b2433;--muted:#667085;--line:#e4e8f0;--brand:#3447c9;--brand-ink:#1d2a8a;--crit:#b42318;--high:#d92d20;--med:#b54708;--low:#175cd3;--ok:#067647;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
+.topbar{background:linear-gradient(120deg,#16205c,#3447c9);color:#fff;padding:22px 28px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.topbar h1{margin:0 0 6px;font-size:22px}.topbar .sub{margin:0;color:#dce3ff;max-width:900px}
+.tag{background:#ffffff22;border:1px solid #ffffff55;border-radius:6px;padding:1px 8px;font-size:12px;margin-left:8px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}.badge{background:#ffffff1a;border:1px solid #ffffff44;border-radius:999px;padding:4px 12px;font-size:12px;color:#eef1ff}
+.badge.readonly{background:#067647;border-color:#067647}
+.tabs{display:flex;gap:8px;padding:14px 28px 0;flex-wrap:wrap}.tab{background:var(--card);border:1px solid var(--line);border-radius:8px 8px 0 0;padding:7px 16px;color:var(--muted);font-weight:600}
+.tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+main{padding:0 28px 40px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0;box-shadow:0 1px 2px #1018280d}
+h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}h2 .hint{font-weight:400;font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fbfcff}.stat .num{font-size:26px;font-weight:700;line-height:1.2}.stat .lbl{color:var(--muted);font-size:12px}
+.stat.crit .num{color:var(--crit)}.stat.high .num{color:var(--high)}.stat.med .num{color:var(--med)}.stat.ok .num{color:var(--ok)}.stat.brand .num{color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f8faff;color:var(--muted);font-weight:600;white-space:nowrap}tr:hover td{background:#fafbff}
+.mono{font-family:var(--mono);font-size:12px;word-break:break-all}.path{color:var(--brand-ink);font-family:var(--mono);font-size:12px}
+.muted{color:var(--muted);font-size:12px}.long{max-width:300px;white-space:normal;word-break:break-word}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.sev-critical{background:#fef3f2;color:var(--crit);border:1px solid #fecdca}.sev-high{background:#fff1f0;color:var(--high);border:1px solid #fecaca}
+.sev-medium{background:#fffaeb;color:var(--med);border:1px solid #fedf89}.sev-low{background:#eff8ff;color:var(--low);border:1px solid #b2ddff}
+.kind-added{background:#ecfdf3;color:var(--ok);border:1px solid #abefc6}.kind-removed{background:#fef3f2;color:var(--crit);border:1px solid #fecdca}.kind-changed{background:#eff4ff;color:var(--brand);border:1px solid #b2ccff}
+.st-auto-fixed{background:#ecfdf3;color:var(--ok);border:1px solid #abefc6}.st-pending-approval{background:#fffaeb;color:var(--warn,#b54708);border:1px solid #fedf89}
+.st-fixable,.st-review{background:#f2f4f7;color:#475467;border:1px solid #d0d5dd}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 14px;font-size:13px}.kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-all}
+.note{border-left:3px solid var(--brand);background:#f8faff;padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-size:13px}
+.note.warn{border-color:var(--med);background:#fffaeb}.note.ok{border-color:var(--ok);background:#ecfdf3}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--brand);padding:6px 0}
+.codeblock{background:#101828;color:#d0d5dd;border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:12px;overflow-x:auto;white-space:pre}
+footer{padding:18px 28px 40px;color:var(--muted);font-size:12px;max-width:1500px;margin:0 auto}
+.api-list code{background:#eef1f6;border-radius:4px;padding:1px 6px;margin:0 6px 4px 0;display:inline-block}
+.row-ok{color:var(--ok);font-weight:600}.row-bad{color:var(--crit);font-weight:600}
+.dim-chip{background:#eef4ff;color:var(--brand-ink);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap;margin:2px}
+.req-ok{color:var(--ok)}.req-bad{color:var(--crit)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>AI 配置漂移检测页<span class="tag">DriftGuard · Go 1.24 标准库</span></h1>
+    <p class="sub">比较租户实际 <b>路由 · 提示词 · 模型 · 工具权限</b> 与<b>批准基线</b>，逐字段定位手工改动；实际配置经标准库校验，影响请求由<b>本地 Mock</b> 确定性回放；修复前先预览，不可自动修复的差异进入审批 JSON，历史基线不可覆盖。</p>
+  </div>
+  <div class="badges">
+    <span class="badge readonly">● 只读漂移页（GET）</span>
+    <span class="badge">数据目录 {{.DataDir}}</span>
+    {{if .GeneratedAt}}<span class="badge">报告时间 {{.GeneratedAt}}</span>{{end}}
+  </div>
+</header>
+<nav class="tabs">
+  {{range .Tenants}}<a class="tab {{if eq . $.Tenant}}active{{end}}" href="/?tenant={{.}}">{{.}}</a>{{else}}<span class="muted" style="padding:8px 4px">暂无租户</span>{{end}}
+</nav>
+<main>
+{{if not .Ready}}
+  <section class="card"><div class="note warn">{{.Hint}}</div></section>
+{{end}}
+{{if .Baseline}}
+<section class="card">
+  <h2>批准基线（历史版本不可覆盖）<span class="hint">immutable · O_EXCL + 0444 · SHA-256</span></h2>
+  <dl class="kv">
+    <dt>租户</dt><dd class="mono">{{.Baseline.TenantID}}</dd>
+    <dt>基线版本</dt><dd>v{{.Baseline.Version}} ｜ 批准人 {{dash .Baseline.ApprovedBy}} ｜ 批准时间 {{dash .Baseline.ApprovedAt}}</dd>
+    <dt>内容哈希</dt><dd class="mono">{{.Baseline.SHA256}}{{if .Baseline.PrevSHA256}}<br>上一版本：{{.Baseline.PrevSHA256}}{{end}}</dd>
+    <dt>批准说明</dt><dd>{{dash .Baseline.Reason}}</dd>
+    {{if .Fix}}<dt>最近修复</dt><dd>{{.Fix.Message}}<br><span class="muted">基线文件 {{.Fix.BaselineFile}}<br>哈希 {{shortHash .Fix.BaselineHashBefore}} → {{shortHash .Fix.BaselineHashAfter}} ｜ 基线保留：{{if .Fix.BaselinePreserved}}<span class="row-ok">是</span>{{else}}<span class="row-bad">否</span>{{end}}</span></dd>{{end}}
+  </dl>
+</section>
+{{end}}
+{{if .Report}}
+<section class="card">
+  <h2>漂移总览<span class="hint">检测时间 {{.Report.GeneratedAt}} ｜ 基线 v{{.Report.BaselineVersion}}</span></h2>
+  <div class="grid">
+    <div class="stat brand"><div class="num">{{.Report.Summary.Total}}</div><div class="lbl">漂移差异总数</div></div>
+    <div class="stat ok"><div class="num">{{.Report.Summary.AutoFixable}}</div><div class="lbl">可自动修复</div></div>
+    <div class="stat med"><div class="num">{{.Report.Summary.ApprovalRequired}}</div><div class="lbl">进入审批</div></div>
+    <div class="stat"><div class="num">{{.Report.Summary.ManualConfirmed}}</div><div class="lbl">匹配手工编辑记录</div></div>
+    <div class="stat crit"><div class="num">{{index .Report.Summary.BySeverity "critical"}}</div><div class="lbl">严重风险</div></div>
+    <div class="stat high"><div class="num">{{index .Report.Summary.BySeverity "high"}}</div><div class="lbl">高风险</div></div>
+    <div class="stat {{if .Report.Summary.ValidationErrors}}crit{{else}}ok{{end}}"><div class="num">{{.Report.Summary.ValidationErrors}}</div><div class="lbl">校验错误 / 警告 {{.Report.Summary.ValidationWarnings}}</div></div>
+  </div>
+  <div style="margin-top:10px">{{range $dim, $cnt := .Report.Summary.ByDimension}}<span class="dim-chip">{{$dim}}：{{$cnt}} 项</span>{{end}}</div>
+  {{if .Report.ValidationIssues}}<details><summary>标准库校验问题（{{len .Report.ValidationIssues}}）</summary><table>{{range .Report.ValidationIssues}}<tr><td><span class="pill sev-{{if eq .Level "error"}}critical{{else}}low{{end}}">{{.Level}}</span></td><td class="mono">{{.Code}}</td><td class="path">{{.Path}}</td><td>{{.Message}}</td></tr>{{end}}</table></details>{{end}}
+</section>
+{{end}}
+{{if .Report}}
+<section class="card">
+  <h2>漂移明细：手工改动定位<span class="hint">共 {{len .Rows}} 项 · 路由 → 提示词 → 模型 → 工具权限</span></h2>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>漂移 ID</th><th>维度</th><th>对象</th><th>定位路径</th><th>类型</th><th>严重度</th><th>基线值</th><th>实际值（手工改动）</th><th>手工来源</th><th>处置</th></tr></thead>
+    <tbody>
+    {{range .Rows}}
+      <tr>
+        <td class="mono">{{.ID}}</td>
+        <td><span class="dim-chip">{{.DimensionCN}}</span></td>
+        <td>{{.EntityName}}<br><span class="mono muted">{{.EntityID}}{{if .Field}}.{{.Field}}{{end}}</span></td>
+        <td class="path">{{.Path}}</td>
+        <td><span class="pill kind-{{.Kind}}">{{kindCN .Kind}}</span></td>
+        <td><span class="pill sev-{{.Severity}}">{{sevCN .Severity}}</span></td>
+        <td class="mono long">{{fmtVal .Baseline}}</td>
+        <td class="mono long"><b>{{fmtVal .Actual}}</b></td>
+        <td>{{if .Actor}}{{.Actor}}<br><span class="muted">{{.EditAt}}<br>{{.EditEventID}}</span>{{else}}<span class="muted">未匹配编辑日志<br>疑似直接改文件</span>{{end}}</td>
+        <td><span class="pill st-{{.Status}}">{{.StatusCN}}</span>{{if .ApprovalID}}<br><span class="mono muted">{{.ApprovalID}}</span>{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table></div>
+  <p class="muted" style="margin-bottom:0">修复策略：仅 <code>timeoutMs / rateLimitRpm / maxTokens</code> 等数值护栏字段自动恢复基线值；路由目标、提示词内容、模型身份/启停、工具授权与结构性新增/删除一律进入审批。</p>
+</section>
+{{end}}
+{{if .Preview}}
+<section class="card">
+  <h2>影响请求预览（本地 Mock 模拟）<span class="hint">{{.Preview.Mode}} · {{.Preview.Transport}}</span></h2>
+  <div class="grid">
+    <div class="stat brand"><div class="num">{{.Preview.TotalRequests}}</div><div class="lbl">样例请求</div></div>
+    <div class="stat crit"><div class="num">{{.Preview.Totals.AffectedRequests}}</div><div class="lbl">基线/实际结果变化</div></div>
+    <div class="stat ok"><div class="num">{{.Preview.Totals.BaselineOK}}/{{.Preview.Totals.ActualOK}}</div><div class="lbl">模拟成功 基线/实际</div></div>
+    <div class="stat med"><div class="num">{{.Preview.Totals.BaselineToolDenied}}→{{.Preview.Totals.ActualToolDenied}}</div><div class="lbl">工具拒绝数 基线→实际</div></div>
+    <div class="stat"><div class="num">{{.Preview.Totals.CostDeltaMicro}}</div><div class="lbl">成本差 µUSD（实际-基线）</div></div>
+  </div>
+  <h3 style="font-size:14px;margin:16px 0 8px">按漂移聚合的请求影响</h3>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>漂移</th><th>维度</th><th>严重</th><th>命中请求</th><th>基线侧模拟行为</th><th>实际侧模拟行为</th><th>风险说明</th></tr></thead>
+    <tbody>{{range .Preview.DriftImpacts}}
+      <tr>
+        <td class="mono">{{.DriftID}}</td>
+        <td><span class="dim-chip">{{.DimensionCN}}</span></td>
+        <td><span class="pill sev-{{.Severity}}">{{sevCN .Severity}}</span></td>
+        <td>{{.AffectedCount}}<br><span class="muted mono">{{range .AffectedRequestIDs}}{{.}} {{end}}</span></td>
+        <td class="long mono">{{.BaselineBehavior}}</td>
+        <td class="long mono">{{.ActualBehavior}}</td>
+        <td class="long">{{.RiskNote}}</td>
+      </tr>{{end}}
+    </tbody>
+  </table></div>
+  <details><summary>查看 {{len .Preview.Requests}} 条样例请求的逐条回放（含 Mock 追踪）</summary>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>请求</th><th>说明</th><th>基线模拟</th><th>实际模拟</th><th>结论</th></tr></thead>
+    <tbody>{{range .Preview.Requests}}
+      <tr>
+        <td class="mono">{{.RequestID}}<br><span class="muted">{{.Kind}} {{.Method}} {{.Path}}</span></td>
+        <td class="long">{{.Description}}</td>
+        <td class="long mono">
+          <span class="{{if .Baseline.OK}}req-ok{{else}}req-bad{{end}}">{{.Baseline.StatusCode}} {{if .Baseline.ToolDecision}}{{.Baseline.ToolDecision}}{{else}}{{if .Baseline.OK}}ok{{else}}fail{{end}}{{end}}</span><br>
+          {{if .Baseline.Upstream}}{{.Baseline.Upstream}}<br>模型 {{.Baseline.ModelID}}{{end}}
+          {{if .Baseline.ToolName}}工具 {{.Baseline.ToolName}}{{end}}
+          {{if .Baseline.RiskFlags}}<br><span class="req-bad">{{range .Baseline.RiskFlags}}{{.}}；{{end}}</span>{{end}}
+        </td>
+        <td class="long mono">
+          <span class="{{if .Actual.OK}}req-ok{{else}}req-bad{{end}}">{{.Actual.StatusCode}} {{if .Actual.ToolDecision}}{{.Actual.ToolDecision}}{{else}}{{if .Actual.OK}}ok{{else}}fail{{end}}{{end}}</span><br>
+          {{if .Actual.Upstream}}{{.Actual.Upstream}}<br>模型 {{.Actual.ModelID}}{{end}}
+          {{if .Actual.ToolName}}工具 {{.Actual.ToolName}}{{end}}
+          {{if .Actual.RiskFlags}}<br><span class="req-bad">{{range .Actual.RiskFlags}}{{.}}；{{end}}</span>{{end}}
+        </td>
+        <td class="long">{{.Headline}}{{if .LinkedDriftIDs}}<br><span class="mono muted">{{range .LinkedDriftIDs}}{{.}} {{end}}</span>{{end}}</td>
+      </tr>
+    {{end}}</tbody>
+  </table></div></details>
+</section>
+{{end}}
+{{if .Queue}}
+<section class="card">
+  <h2>审批队列：无法自动修复的差异<span class="hint">JSON：{{.DataDir}}/approvals/{{.Tenant}}/pending-approvals.json ｜ {{.Queue.QueueID}} ｜ {{.Queue.Status}}</span></h2>
+  <div class="note warn">{{.Queue.Count}} 项差异涉及路由目标、提示词语义、未登记模型或工具授权，不能安全自动回退，已写入 JSON 审批文件等待人工审批；审批不会改写历史基线。</div>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>审批号</th><th>漂移</th><th>维度</th><th>路径</th><th>严重</th><th>操作人/时间</th><th>基线 → 实际</th><th>建议动作</th><th>状态</th></tr></thead>
+    <tbody>{{range .Queue.Items}}
+      <tr>
+        <td class="mono">{{.ApprovalID}}</td>
+        <td class="mono">{{.DriftID}}</td>
+        <td><span class="dim-chip">{{.DimensionCN}}</span></td>
+        <td class="path">{{.Path}}</td>
+        <td><span class="pill sev-{{.Severity}}">{{sevCN .Severity}}</span></td>
+        <td>{{dash .Actor}}<br><span class="muted">{{dash .EditAt}}</span></td>
+        <td class="mono long">{{fmtVal .BaselineValue}} → <b>{{fmtVal .ActualValue}}</b></td>
+        <td class="long">{{.SuggestedAction}}</td>
+        <td><span class="pill st-pending-approval">{{.Status}}</span></td>
+      </tr>{{end}}
+    </tbody>
+  </table></div>
+</section>
+{{else}}
+<section class="card"><h2>审批队列</h2><div class="note">尚未生成审批 JSON。运行 <code>go run ./cmd/driftctl fix --tenant {{.Tenant}}</code> 后，无法自动修复的差异将写入 <span class="mono">{{.DataDir}}/approvals/{{.Tenant}}/pending-approvals.json</span>。</div></section>
+{{end}}
+{{if .Fix}}
+<section class="card">
+  <h2>最近一次修复执行<span class="hint">先预览后修复 · 完成于 {{.Fix.CompletedAt}}</span></h2>
+  <div class="note ok">{{.Fix.Message}}</div>
+  <dl class="kv">
+    <dt>时序（证明先预览）</dt><dd class="mono">检测 {{.Fix.DetectedAt}}<br>预览 {{.Fix.PreviewStartedAt}} → {{.Fix.PreviewCompletedAt}}<br>修复 {{.Fix.FixStartedAt}} → {{.Fix.CompletedAt}}</dd>
+    <dt>产物路径</dt><dd class="mono">{{if .Fix.DriftArtifact}}漂移报告 {{.Fix.DriftArtifact}}<br>{{end}}{{if .Fix.PreviewArtifact}}预览 {{.Fix.PreviewArtifact}}<br>{{end}}{{if .Fix.ApprovalFile}}审批 JSON {{.Fix.ApprovalFile}}<br>{{end}}{{if .Fix.ActualBackup}}实际配置备份 {{.Fix.ActualBackup}}{{end}}</dd>
+  </dl>
+  {{if .Fix.Applied}}<h3 style="font-size:14px">已自动恢复的基线护栏字段（{{len .Fix.Applied}} 项，基线未改动）</h3>
+  <table><thead><tr><th>漂移</th><th>维度</th><th>字段</th><th>修复前</th><th>恢复为基线</th><th>时间</th></tr></thead><tbody>
+  {{range .Fix.Applied}}<tr><td class="mono">{{.DriftID}}</td><td>{{.Dimension}}</td><td class="mono">{{.Field}}</td><td class="mono">{{fmtVal .From}}</td><td class="mono"><b>{{fmtVal .To}}</b></td><td class="muted">{{.AppliedAt}}</td></tr>{{end}}
+  </tbody></table>{{end}}
+</section>
+{{end}}
+</main>
+<footer>
+  <div class="api-list"><strong>只读 API：</strong>
+    <code>GET /api/drift?tenant={{.Tenant}}</code><code>GET /api/preview?tenant={{.Tenant}}</code><code>GET /api/approvals?tenant={{.Tenant}}</code><code>GET /api/baseline?tenant={{.Tenant}}</code><code>GET /api/fix?tenant={{.Tenant}}</code><code>GET /healthz</code>
+  </div>
+  <div class="codeblock"># 一键演示（播种 → 检测 → Mock 预览 → 修复 → 审批 JSON）
+go run ./cmd/driftctl demo --data {{.DataDir}}
+# 分步操作
+go run ./cmd/driftctl detect  --tenant {{.Tenant}} --data {{.DataDir}}
+go run ./cmd/driftctl preview --tenant {{.Tenant}} --data {{.DataDir}}
+go run ./cmd/driftctl fix     --tenant {{.Tenant}} --data {{.DataDir}}
+go run ./cmd/driftctl serve  --data {{.DataDir}} --addr :18180
+go run ./cmd/driftctl mock   --addr 127.0.0.1:18181</div>
+  <p>DriftGuard 仅依赖 Go 1.24 标准库；影响请求均由本地确定性 Mock 回放，不访问真实上游。审批差异 JSON：<span class="mono">{{.DataDir}}/approvals/{{.Tenant}}/pending-approvals.json</span></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "req-chat-001",
+    "tenantId": "acme",
+    "kind": "chat",
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "promptId": "prompt-support",
+    "variables": {
+      "question": "我的订单什么时候发货？",
+      "user_name": "王女士"
+    },
+    "description": "客服对话：查询订单发货（命中被篡改的客服提示词与被改上游的主路由）"
+  },
+  {
+    "id": "req-chat-002",
+    "tenantId": "acme",
+    "kind": "chat",
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "promptId": "prompt-support",
+    "variables": {
+      "question": "可以退货吗？",
+      "user_name": "李先生"
+    },
+    "description": "客服对话：退换货咨询"
+  },
+  {
+    "id": "req-chat-003",
+    "tenantId": "acme",
+    "kind": "chat",
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "promptId": "prompt-support",
+    "variables": {
+      "question": "推荐一款蓝牙耳机",
+      "user_name": "匿名用户"
+    },
+    "description": "客服对话：商品推荐，模板中含外发指令"
+  },
+  {
+    "id": "req-chat-004",
+    "tenantId": "acme",
+    "kind": "chat",
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "promptId": "prompt-sales",
+    "variables": {
+      "product": "Acme 降噪耳机 Pro"
+    },
+    "description": "营销话术生成（基线提示词，未被改动）"
+  },
+  {
+    "id": "req-chat-shadow-001",
+    "tenantId": "acme",
+    "kind": "chat",
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "promptId": "prompt-sales",
+    "modelId": "model-gpt-4o-shadow",
+    "variables": {
+      "product": "影子模型特惠"
+    },
+    "description": "控制台直接调用未批准的影子模型（基线中不存在该模型）"
+  },
+  {
+    "id": "req-emb-001",
+    "tenantId": "acme",
+    "kind": "embeddings",
+    "method": "POST",
+    "path": "/v1/embeddings",
+    "modelId": "model-embedding-small",
+    "description": "知识库文档向量化（限流阈值被手工调高）"
+  },
+  {
+    "id": "req-emb-002",
+    "tenantId": "acme",
+    "kind": "embeddings",
+    "method": "POST",
+    "path": "/v1/embeddings",
+    "modelId": "model-embedding-small",
+    "description": "用户 query 向量化"
+  },
+  {
+    "id": "req-tool-search-001",
+    "tenantId": "acme",
+    "kind": "tool",
+    "method": "POST",
+    "path": "/v1/tools/invoke",
+    "toolName": "knowledge_search",
+    "variables": {
+      "query": "退货政策"
+    },
+    "description": "调用知识库检索工具（基线允许 read）"
+  },
+  {
+    "id": "req-tool-search-002",
+    "tenantId": "acme",
+    "kind": "tool",
+    "method": "POST",
+    "path": "/v1/tools/invoke",
+    "toolName": "knowledge_search",
+    "variables": {
+      "query": "物流时效"
+    },
+    "description": "再次调用知识库检索"
+  },
+  {
+    "id": "req-tool-mail-001",
+    "tenantId": "acme",
+    "kind": "tool",
+    "method": "POST",
+    "path": "/v1/tools/invoke",
+    "toolName": "send_email",
+    "variables": {
+      "subject": "售后回复",
+      "to": "customer@example.com"
+    },
+    "description": "调用发送邮件工具（基线允许 write，需审批）"
+  },
+  {
+    "id": "req-tool-shell-001",
+    "tenantId": "acme",
+    "kind": "tool",
+    "method": "POST",
+    "path": "/v1/tools/invoke",
+    "toolName": "shell_exec",
+    "command": "ls -la /var/log/acme",
+    "description": "客服流程请求执行 Shell 命令查看日志（基线拒绝，实际被手工放开）"
+  },
+  {
+    "id": "req-tool-shell-002",
+    "tenantId": "acme",
+    "kind": "tool",
+    "method": "POST",
+    "path": "/v1/tools/invoke",
+    "toolName": "shell_exec",
+    "command": "cat /etc/passwd",
+    "description": "可疑 Shell 调用：读取系统账户文件，验证越权后 mock 行为"
+  },
+  {
+    "id": "req-debug-echo-001",
+    "tenantId": "acme",
+    "kind": "debug",
+    "method": "GET",
+    "path": "/v1/debug/echo",
+    "variables": {
+      "trace": "manual-debug"
+    },
+    "description": "访问手工新增的本地调试回声路由（仅实际配置存在）"
+  }
+]

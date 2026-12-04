@@ -1,0 +1,2 @@
+{"at":"2026-12-05T04:17:57+08:00","autoFixed":3,"count":7,"driftCount":10,"event":"approval-queue-created","queueId":"APQ-20261205-041757"}
+{"approvalId":"APV-8849025C98A8","at":"2026-12-05T04:19:57+08:00","by":"verify-bot","decision":"approved","event":"approval-decision","note":"verify.sh 审批演练"}
