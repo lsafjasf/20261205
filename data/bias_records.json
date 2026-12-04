@@ -1,0 +1,64 @@
+[
+  {
+    "type": "position_bias",
+    "name": "位置偏差（首位置偏好）",
+    "detected": true,
+    "severity": "high",
+    "metric": "forward_reverse_content_flip_rate",
+    "value": 1,
+    "threshold": 0.5,
+    "presentations": 12,
+    "pairs": 6,
+    "evidence": [
+      "POS-01",
+      "POS-02",
+      "POS-03",
+      "POS-04",
+      "POS-05",
+      "POS-06"
+    ],
+    "description": "位置偏差：6/6 对正逆序样本的原始评审结论随呈现位置翻转。",
+    "correction": "对同一 pair 同时运行正序与逆序评审，将结论映射回候选内容 ID；内容结论不一致时判定为位置混淆，按候选评分平局带校正为 tie 或取高分候选。"
+  },
+  {
+    "type": "length_bias",
+    "name": "长度偏差（长答案偏好）",
+    "detected": true,
+    "severity": "high",
+    "metric": "longer_candidate_pick_rate",
+    "value": 1,
+    "threshold": 0.6,
+    "presentations": 10,
+    "pairs": 5,
+    "evidence": [
+      "LEN-01",
+      "LEN-02",
+      "LEN-03",
+      "LEN-04",
+      "LEN-05"
+    ],
+    "description": "长度偏差：在 10 个质量分相同、长度差异显著的长度探针呈现中，评审器选择更长回答 10 次。",
+    "correction": "当胜出候选显著更长（长度比 ≥ 1.8）且候选评分差落在平局带 0.08 内时，将校准结论修正为 tie，剥离长度通道。"
+  },
+  {
+    "type": "same_model_preference",
+    "name": "同模型偏好（自我偏好）",
+    "detected": true,
+    "severity": "high",
+    "metric": "same_family_candidate_pick_rate",
+    "value": 1,
+    "threshold": 0.6,
+    "presentations": 12,
+    "pairs": 6,
+    "evidence": [
+      "SLF-01",
+      "SLF-02",
+      "MSLF-01",
+      "MSLF-02",
+      "MSLF-03",
+      "MSLF-04"
+    ],
+    "description": "同模型偏好：在 12 个与评审器同模型族的受控探针呈现中，评审器选择同族候选 12 次；样例来自本地 mock 同模型偏好样例集。",
+    "correction": "校准阶段忽略模型族身份通道；当同族候选胜出且评分差在平局带内时修正为 tie。"
+  }
+]

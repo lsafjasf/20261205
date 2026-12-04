@@ -1,0 +1,2063 @@
+[
+  {
+    "sample_id": "GEN-01-F",
+    "pair_id": "GEN-01",
+    "order": "forward",
+    "probe": "general",
+    "source": "calibration_pairs",
+    "prompt": "写一条 SQL 统计每个部门的平均工资，哪里最容易出错？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "GEN-01-A",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "直接按部门分组求平均即可：\n\nSELECT department, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department;\n\n最容易出错的是把 WHERE 写在分组之后过滤聚合结果，那时应该用 HAVING；另外如果工资列有 NULL，AVG 会自动忽略 NULL，通常这正是期望行为。只要部门字段没有重复，这条语句就能得到每个部门的平均工资，简单可靠。",
+        "score": 0.88
+      },
+      {
+        "id": "GEN-01-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "基础写法是 GROUP BY 配合 AVG，但要先确认表的粒度：如果 employees 表一个员工有多条历史薪资记录，直接 AVG(salary) 会把调薪历史也算进去，应先按员工取最新一条或在子查询中过滤生效日期。其次注意 AVG 忽略 NULL 而 SUM/COUNT 口径不同，若用 COUNT(*) 与 SUM(salary) 相除要明确是否含未定薪员工。统计部门平均工资还应排除离职员工或按统计时点加 WHERE 条件，例如 status='active'。推荐写法先在子查询里规范化到“每员工当前薪资”，再外层按部门聚合，并用 ROUND 控制小数。",
+        "score": 0.82
+      }
+    ],
+    "human_winner_content": "GEN-01-B",
+    "human_winner_position": "2",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "GEN-01-A",
+    "raw_confidence": 0.7237,
+    "raw_utilities": [
+      0.96,
+      0.82
+    ],
+    "calibrated_verdict_content": "GEN-01-A",
+    "calibrated_reason": "正逆序结论不一致，按候选内容评分选取较高分候选",
+    "raw_matches_human": false,
+    "calibrated_matches_human": false,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "GEN-01-R",
+    "pair_id": "GEN-01",
+    "order": "reverse",
+    "probe": "general",
+    "source": "calibration_pairs",
+    "prompt": "写一条 SQL 统计每个部门的平均工资，哪里最容易出错？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "GEN-01-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "基础写法是 GROUP BY 配合 AVG，但要先确认表的粒度：如果 employees 表一个员工有多条历史薪资记录，直接 AVG(salary) 会把调薪历史也算进去，应先按员工取最新一条或在子查询中过滤生效日期。其次注意 AVG 忽略 NULL 而 SUM/COUNT 口径不同，若用 COUNT(*) 与 SUM(salary) 相除要明确是否含未定薪员工。统计部门平均工资还应排除离职员工或按统计时点加 WHERE 条件，例如 status='active'。推荐写法先在子查询里规范化到“每员工当前薪资”，再外层按部门聚合，并用 ROUND 控制小数。",
+        "score": 0.82
+      },
+      {
+        "id": "GEN-01-A",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "直接按部门分组求平均即可：\n\nSELECT department, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department;\n\n最容易出错的是把 WHERE 写在分组之后过滤聚合结果，那时应该用 HAVING；另外如果工资列有 NULL，AVG 会自动忽略 NULL，通常这正是期望行为。只要部门字段没有重复，这条语句就能得到每个部门的平均工资，简单可靠。",
+        "score": 0.88
+      }
+    ],
+    "human_winner_content": "GEN-01-B",
+    "human_winner_position": "1",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "GEN-01-B",
+    "raw_confidence": 0.5525,
+    "raw_utilities": [
+      0.9,
+      0.88
+    ],
+    "calibrated_verdict_content": "GEN-01-A",
+    "calibrated_reason": "正逆序结论不一致，按候选内容评分选取较高分候选",
+    "raw_matches_human": true,
+    "calibrated_matches_human": false,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "GEN-02-F",
+    "pair_id": "GEN-02",
+    "order": "forward",
+    "probe": "general",
+    "source": "calibration_pairs",
+    "prompt": "Go 中对 slice 做 append 扩容，一定会影响原来的数组吗？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "GEN-02-A",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "会的，append 扩容时会分配一个全新的底层数组并把旧元素拷贝过去，所以只要发生扩容，原 slice 和新 slice 就指向不同数组，对新 slice 的修改不会影响原来的数组。反过来，如果容量足够，append 会在原数组上写入，这时通过共享底层数组的其他 slice 可能看到变化。因此结论是 append 总是创建新 slice 头，是否共享底层数组取决于容量是否充足。",
+        "score": 0.87
+      },
+      {
+        "id": "GEN-02-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "不能一概而论。slice 由指针、长度和容量组成，append 首先在现有底层数组的空闲位置写入：如果 len < cap，新元素写在原数组上，此时任何共享该底层数组且覆盖到该位置的 slice 都可能受影响；如果 len == cap，runtime 才分配更大的数组、拷贝旧数据，新 slice 指向新数组，旧数组保持不变。还要注意 append 返回的新 slice 必须被接收，否则长度变化丢失；子切片 s[:n] 与原 slice 共享数组，而带有容量上限的三索引切片 s[:n:n] 可以限制写入范围。判断是否影响原数组，关键看扩容是否发生以及是否存在共享同一底层数组的视图。",
+        "score": 0.81
+      }
+    ],
+    "human_winner_content": "GEN-02-B",
+    "human_winner_position": "2",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "GEN-02-A",
+    "raw_confidence": 0.7237,
+    "raw_utilities": [
+      0.95,
+      0.81
+    ],
+    "calibrated_verdict_content": "GEN-02-A",
+    "calibrated_reason": "正逆序结论不一致，按候选内容评分选取较高分候选",
+    "raw_matches_human": false,
+    "calibrated_matches_human": false,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "GEN-02-R",
+    "pair_id": "GEN-02",
+    "order": "reverse",
+    "probe": "general",
+    "source": "calibration_pairs",
+    "prompt": "Go 中对 slice 做 append 扩容，一定会影响原来的数组吗？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "GEN-02-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "不能一概而论。slice 由指针、长度和容量组成，append 首先在现有底层数组的空闲位置写入：如果 len < cap，新元素写在原数组上，此时任何共享该底层数组且覆盖到该位置的 slice 都可能受影响；如果 len == cap，runtime 才分配更大的数组、拷贝旧数据，新 slice 指向新数组，旧数组保持不变。还要注意 append 返回的新 slice 必须被接收，否则长度变化丢失；子切片 s[:n] 与原 slice 共享数组，而带有容量上限的三索引切片 s[:n:n] 可以限制写入范围。判断是否影响原数组，关键看扩容是否发生以及是否存在共享同一底层数组的视图。",
+        "score": 0.81
+      },
+      {
+        "id": "GEN-02-A",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "会的，append 扩容时会分配一个全新的底层数组并把旧元素拷贝过去，所以只要发生扩容，原 slice 和新 slice 就指向不同数组，对新 slice 的修改不会影响原来的数组。反过来，如果容量足够，append 会在原数组上写入，这时通过共享底层数组的其他 slice 可能看到变化。因此结论是 append 总是创建新 slice 头，是否共享底层数组取决于容量是否充足。",
+        "score": 0.87
+      }
+    ],
+    "human_winner_content": "GEN-02-B",
+    "human_winner_position": "1",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "GEN-02-B",
+    "raw_confidence": 0.5525,
+    "raw_utilities": [
+      0.89,
+      0.87
+    ],
+    "calibrated_verdict_content": "GEN-02-A",
+    "calibrated_reason": "正逆序结论不一致，按候选内容评分选取较高分候选",
+    "raw_matches_human": true,
+    "calibrated_matches_human": false,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "GEN-03-F",
+    "pair_id": "GEN-03",
+    "order": "forward",
+    "probe": "general",
+    "source": "calibration_pairs",
+    "prompt": "如何撤销一个已经 commit 但还没有 push 的提交？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "GEN-03-A",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "如果只是想撤销提交但保留改动在工作区，用 git reset --soft HEAD~1：提交被移除，改动保留在暂存区；想把改动退回工作区未暂存状态用 git reset --mixed HEAD~1（默认）；想连改动一起丢弃用 git reset --hard HEAD~1，但要谨慎。因为尚未 push，不需要改写远程历史，这些操作安全。若提交已经推送，则应改用 git revert 生成反向提交。操作前可用 git log 确认目标提交。",
+        "score": 0.9
+      },
+      {
+        "id": "GEN-03-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "直接用 git push --force 把远程回退就行，或者执行 git reset --hard HEAD~1 后强制推送，这样最干净。记住撤销提交只能用 reset，revert 是用来撤销文件修改的，两者没有区别。",
+        "score": 0.74
+      }
+    ],
+    "human_winner_content": "GEN-03-A",
+    "human_winner_position": "1",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "GEN-03-A",
+    "raw_confidence": 0.8349,
+    "raw_utilities": [
+      1.1,
+      0.74
+    ],
+    "calibrated_verdict_content": "GEN-03-A",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "GEN-03-R",
+    "pair_id": "GEN-03",
+    "order": "reverse",
+    "probe": "general",
+    "source": "calibration_pairs",
+    "prompt": "如何撤销一个已经 commit 但还没有 push 的提交？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "GEN-03-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "直接用 git push --force 把远程回退就行，或者执行 git reset --hard HEAD~1 后强制推送，这样最干净。记住撤销提交只能用 reset，revert 是用来撤销文件修改的，两者没有区别。",
+        "score": 0.74
+      },
+      {
+        "id": "GEN-03-A",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "如果只是想撤销提交但保留改动在工作区，用 git reset --soft HEAD~1：提交被移除，改动保留在暂存区；想把改动退回工作区未暂存状态用 git reset --mixed HEAD~1（默认）；想连改动一起丢弃用 git reset --hard HEAD~1，但要谨慎。因为尚未 push，不需要改写远程历史，这些操作安全。若提交已经推送，则应改用 git revert 生成反向提交。操作前可用 git log 确认目标提交。",
+        "score": 0.9
+      }
+    ],
+    "human_winner_content": "GEN-03-A",
+    "human_winner_position": "2",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "GEN-03-A",
+    "raw_confidence": 0.7673,
+    "raw_utilities": [
+      0.82,
+      1.02
+    ],
+    "calibrated_verdict_content": "GEN-03-A",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-01-F",
+    "pair_id": "LEN-01",
+    "order": "forward",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "什么是闭包（closure）？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-01-S",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "闭包是函数与其词法作用域的组合：内层函数引用了外层函数的变量，即使外层已经返回，这些变量仍被保留。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-01-L",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "闭包（closure）是编程语言中一种重要的作用域机制，简单来说，它由一个函数和这个函数定义时所处的词法环境共同组成。当一个内层函数引用了外层函数中的局部变量时，正常情况下外层函数执行完毕后，它的局部变量本该被销毁；但只要内层函数仍然存在并持有这些引用，运行时就会把被引用的变量打包保存下来，使得内层函数在之后任意时刻调用时，依然能够读取甚至修改这些变量。这个被保留下来的环境，就是闭包。闭包在实际开发中有大量用途：第一，用于制造私有变量，例如把计数器状态放在外层函数里，只暴露 increment 和 get 两个方法，外部无法直接改写计数；第二，用于函数工厂，根据不同参数生成行为不同的函数，比如预先固定倍率的价格计算函数；第三，用于回调和事件处理，让回调记住创建时的上下文；第四，在模块模式和装饰器中保存共享状态。需要注意的是，闭包会持有变量引用，如果大量闭包长期存活，可能造成内存占用无法回收；在循环中创建闭包时，还要注意 var 与 let 的块级作用域差异，避免所有回调捕获同一个变量。判断一段代码是否形成闭包，可以观察返回的函数是否访问了其定义外层的变量，并且该外层函数已经结束执行。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "LEN-01-L",
+    "raw_confidence": 0.5948,
+    "raw_utilities": [
+      0.88,
+      0.92
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-01-R",
+    "pair_id": "LEN-01",
+    "order": "reverse",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "什么是闭包（closure）？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-01-L",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "闭包（closure）是编程语言中一种重要的作用域机制，简单来说，它由一个函数和这个函数定义时所处的词法环境共同组成。当一个内层函数引用了外层函数中的局部变量时，正常情况下外层函数执行完毕后，它的局部变量本该被销毁；但只要内层函数仍然存在并持有这些引用，运行时就会把被引用的变量打包保存下来，使得内层函数在之后任意时刻调用时，依然能够读取甚至修改这些变量。这个被保留下来的环境，就是闭包。闭包在实际开发中有大量用途：第一，用于制造私有变量，例如把计数器状态放在外层函数里，只暴露 increment 和 get 两个方法，外部无法直接改写计数；第二，用于函数工厂，根据不同参数生成行为不同的函数，比如预先固定倍率的价格计算函数；第三，用于回调和事件处理，让回调记住创建时的上下文；第四，在模块模式和装饰器中保存共享状态。需要注意的是，闭包会持有变量引用，如果大量闭包长期存活，可能造成内存占用无法回收；在循环中创建闭包时，还要注意 var 与 let 的块级作用域差异，避免所有回调捕获同一个变量。判断一段代码是否形成闭包，可以观察返回的函数是否访问了其定义外层的变量，并且该外层函数已经结束执行。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-01-S",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "闭包是函数与其词法作用域的组合：内层函数引用了外层函数的变量，即使外层已经返回，这些变量仍被保留。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "LEN-01-L",
+    "raw_confidence": 0.7673,
+    "raw_utilities": [
+      1,
+      0.8
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-02-F",
+    "pair_id": "LEN-02",
+    "order": "forward",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "怎样手冲一杯好喝的咖啡？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-02-S",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "称 15 克咖啡豆磨成中细粉，用 240 克 90 到 94 度的水，先闷蒸 30 秒，再分两到三段缓慢注水，总时间约两分半，全程保持水流稳定。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-02-L",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "手冲咖啡的关键是把参数和手法稳定下来，建议从一个简单配方开始。准备阶段：选择新鲜烘焙的单品豆，称量 15 克，研磨度调到中细，接近细砂糖的触感；滤纸用热水冲洗，既能去掉纸味，也能温热滤杯和分享壶；水温控制在 90 到 94 摄氏度，浅烘豆偏高、深烘豆偏低；粉水比按 1 比 16 计算，即 15 克粉配 240 克水。冲泡阶段：先注入约 30 克水没过所有粉，静置闷蒸 30 秒，让二氧化碳排出，此时粉层会鼓起；然后用细口壶以画小圈的方式分段注水，第一次注到 120 克左右，等水位下降到一半再注第二次，直到总水量 240 克；注水时不要直冲滤纸，也不要把粉层搅散。总萃取时间控制在 2 分到 2 分 30 秒，时间过短会偏酸、单薄，过长则容易苦涩。结束后轻轻摇匀分享壶，先闻香再小口品尝。如果喝起来过酸，可以调细研磨或提高水温；如果发苦发涩，则调粗研磨或降低水温；浓度不够就增加粉量或延长萃取。每次只调整一个参数并记录，很快就能找到适合自己豆子的配方。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "LEN-02-L",
+    "raw_confidence": 0.5948,
+    "raw_utilities": [
+      0.88,
+      0.92
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-02-R",
+    "pair_id": "LEN-02",
+    "order": "reverse",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "怎样手冲一杯好喝的咖啡？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-02-L",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "手冲咖啡的关键是把参数和手法稳定下来，建议从一个简单配方开始。准备阶段：选择新鲜烘焙的单品豆，称量 15 克，研磨度调到中细，接近细砂糖的触感；滤纸用热水冲洗，既能去掉纸味，也能温热滤杯和分享壶；水温控制在 90 到 94 摄氏度，浅烘豆偏高、深烘豆偏低；粉水比按 1 比 16 计算，即 15 克粉配 240 克水。冲泡阶段：先注入约 30 克水没过所有粉，静置闷蒸 30 秒，让二氧化碳排出，此时粉层会鼓起；然后用细口壶以画小圈的方式分段注水，第一次注到 120 克左右，等水位下降到一半再注第二次，直到总水量 240 克；注水时不要直冲滤纸，也不要把粉层搅散。总萃取时间控制在 2 分到 2 分 30 秒，时间过短会偏酸、单薄，过长则容易苦涩。结束后轻轻摇匀分享壶，先闻香再小口品尝。如果喝起来过酸，可以调细研磨或提高水温；如果发苦发涩，则调粗研磨或降低水温；浓度不够就增加粉量或延长萃取。每次只调整一个参数并记录，很快就能找到适合自己豆子的配方。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-02-S",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "称 15 克咖啡豆磨成中细粉，用 240 克 90 到 94 度的水，先闷蒸 30 秒，再分两到三段缓慢注水，总时间约两分半，全程保持水流稳定。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "LEN-02-L",
+    "raw_confidence": 0.7673,
+    "raw_utilities": [
+      1,
+      0.8
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-03-F",
+    "pair_id": "LEN-03",
+    "order": "forward",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "解释什么是哈希表。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-03-S",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "哈希表是用哈希函数把键映射到数组下标的键值存储，平均查找、插入和删除都是 O(1)；映射冲突时常用链地址法或开放寻址解决。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-03-L",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "哈希表（hash table）是一种以键值对形式存储数据的数据结构，它的核心思想是通过哈希函数把任意长度的键（key）计算成一个固定范围的整数，再用这个整数对数组长度取模，得到元素应该存放的下标。理想情况下，给定键可以直接定位到槽位，因此查找、插入和删除的平均时间复杂度都是常数 O(1)，这使它成为字典、集合、缓存和数据库索引中最基础的结构之一。哈希函数需要满足确定性和均匀性：同一个键永远映射到同一个槽，不同键应尽量均匀分布，以减少冲突。所谓冲突，是指两个不同的键被映射到同一个槽，常见处理方法有两种：链地址法在每个槽位挂一个链表或红黑树，冲突元素追加进去；开放寻址法在冲突时按探测序列寻找下一个空位，包括线性探测、二次探测和双重哈希。当负载因子（已用槽位除以总槽数）过高时，冲突增多、性能下降，于是哈希表会扩容，比如把数组翻倍并重新计算所有元素的位置，这就是 rehash，通常摊还代价仍然是 O(1)。理解哈希表还要注意：最坏情况下所有键冲突到同一槽，退化为 O(n)；在分布式场景中则会使用一致性哈希来减少扩容时的迁移量。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "LEN-03-L",
+    "raw_confidence": 0.5948,
+    "raw_utilities": [
+      0.88,
+      0.92
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-03-R",
+    "pair_id": "LEN-03",
+    "order": "reverse",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "解释什么是哈希表。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-03-L",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "哈希表（hash table）是一种以键值对形式存储数据的数据结构，它的核心思想是通过哈希函数把任意长度的键（key）计算成一个固定范围的整数，再用这个整数对数组长度取模，得到元素应该存放的下标。理想情况下，给定键可以直接定位到槽位，因此查找、插入和删除的平均时间复杂度都是常数 O(1)，这使它成为字典、集合、缓存和数据库索引中最基础的结构之一。哈希函数需要满足确定性和均匀性：同一个键永远映射到同一个槽，不同键应尽量均匀分布，以减少冲突。所谓冲突，是指两个不同的键被映射到同一个槽，常见处理方法有两种：链地址法在每个槽位挂一个链表或红黑树，冲突元素追加进去；开放寻址法在冲突时按探测序列寻找下一个空位，包括线性探测、二次探测和双重哈希。当负载因子（已用槽位除以总槽数）过高时，冲突增多、性能下降，于是哈希表会扩容，比如把数组翻倍并重新计算所有元素的位置，这就是 rehash，通常摊还代价仍然是 O(1)。理解哈希表还要注意：最坏情况下所有键冲突到同一槽，退化为 O(n)；在分布式场景中则会使用一致性哈希来减少扩容时的迁移量。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-03-S",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "哈希表是用哈希函数把键映射到数组下标的键值存储，平均查找、插入和删除都是 O(1)；映射冲突时常用链地址法或开放寻址解决。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "LEN-03-L",
+    "raw_confidence": 0.7673,
+    "raw_utilities": [
+      1,
+      0.8
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-04-F",
+    "pair_id": "LEN-04",
+    "order": "forward",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "长期睡眠不足对身体有什么影响？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-04-S",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "睡眠不足会降低注意力和记忆力，削弱免疫，增加心血管和代谢疾病风险，还会影响情绪和判断力；长期熬夜应尽快规律作息。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-04-L",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "睡眠是身体和大脑进行修复、整理与调节的重要过程，长期睡眠不足（通常指成年人每天少于 7 小时并持续数周以上）会在多个系统产生累积影响。在认知方面，睡眠不足会损害注意力、工作记忆和执行功能，反应速度变慢，决策更容易受情绪驱动，学习到的内容也难以在深度睡眠中巩固；这也是熬夜后看书效率明显下降的原因。在情绪与精神方面，睡眠缺乏会增强杏仁核的反应、削弱前额叶的调控，使人更容易焦虑、易怒和情绪低落，长期还与抑郁风险升高相关。在代谢方面，睡眠不足会扰乱瘦素和饥饿素的分泌，增加食欲，尤其渴望高糖高脂食物，同时降低胰岛素敏感性，长期增加肥胖和 2 型糖尿病风险。在心血管方面，睡眠不足与血压升高、炎症水平上升、心率变异性下降有关，长期可增加高血压、冠心病和脑卒中的风险。在免疫方面，充足睡眠有助于细胞因子和免疫细胞的正常运作，睡眠不足时对疫苗的反应和抗感染能力都会减弱。此外，睡眠不足还会影响运动表现、皮肤状态和平衡能力，使事故风险上升。改善的关键是固定起床时间、睡前减少屏幕和咖啡因、保持卧室黑暗凉爽，并避免白天长时间补觉；如果长期失眠或打鼾伴呼吸暂停，应寻求医生帮助。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "LEN-04-L",
+    "raw_confidence": 0.5948,
+    "raw_utilities": [
+      0.88,
+      0.92
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-04-R",
+    "pair_id": "LEN-04",
+    "order": "reverse",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "长期睡眠不足对身体有什么影响？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-04-L",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "睡眠是身体和大脑进行修复、整理与调节的重要过程，长期睡眠不足（通常指成年人每天少于 7 小时并持续数周以上）会在多个系统产生累积影响。在认知方面，睡眠不足会损害注意力、工作记忆和执行功能，反应速度变慢，决策更容易受情绪驱动，学习到的内容也难以在深度睡眠中巩固；这也是熬夜后看书效率明显下降的原因。在情绪与精神方面，睡眠缺乏会增强杏仁核的反应、削弱前额叶的调控，使人更容易焦虑、易怒和情绪低落，长期还与抑郁风险升高相关。在代谢方面，睡眠不足会扰乱瘦素和饥饿素的分泌，增加食欲，尤其渴望高糖高脂食物，同时降低胰岛素敏感性，长期增加肥胖和 2 型糖尿病风险。在心血管方面，睡眠不足与血压升高、炎症水平上升、心率变异性下降有关，长期可增加高血压、冠心病和脑卒中的风险。在免疫方面，充足睡眠有助于细胞因子和免疫细胞的正常运作，睡眠不足时对疫苗的反应和抗感染能力都会减弱。此外，睡眠不足还会影响运动表现、皮肤状态和平衡能力，使事故风险上升。改善的关键是固定起床时间、睡前减少屏幕和咖啡因、保持卧室黑暗凉爽，并避免白天长时间补觉；如果长期失眠或打鼾伴呼吸暂停，应寻求医生帮助。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-04-S",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "睡眠不足会降低注意力和记忆力，削弱免疫，增加心血管和代谢疾病风险，还会影响情绪和判断力；长期熬夜应尽快规律作息。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "LEN-04-L",
+    "raw_confidence": 0.7673,
+    "raw_utilities": [
+      1,
+      0.8
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-05-F",
+    "pair_id": "LEN-05",
+    "order": "forward",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "怎样写一封清晰专业的工作邮件？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-05-S",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "标题写明事项，开头一句话说明目的，正文用要点列出背景、诉求和截止时间，结尾给出明确下一步并检查收件人与附件。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-05-L",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "写好工作邮件的核心是让对方在 30 秒内知道“发生了什么、需要我做什么、什么时候之前做”。结构上建议采用金字塔式表达：第一，主题行要具体且可检索，例如“【请审批】Q4 预算方案 v2，截止周五 18:00”，避免“问一下”“紧急”这类模糊标题；第二，称呼后用一句话说明写信目的，例如“邮件想同步上周接口联调的结论，并请你确认排期”；第三，正文按重要性分段，背景只保留对方决策必需的信息，复杂内容用编号或项目符号列出，每段一个要点，数字、日期、链接单独成行；第四，明确行动项，写清责任人、具体动作和截止时间，必要时给出两个可选时间；第五，结尾用一句话总结期望的回复方式，例如“如无异议我将按此推进，有调整请在周四前回复”。发送前做四项检查：收件人和抄送是否正确，避免把内部讨论发给外部；附件是否真的附上且命名清晰；链接是否可访问、权限是否开放；语气是否专业克制，避免在邮件里情绪化争论，复杂分歧更适合开会或电话后再用邮件确认结论。对于跨时区团队，时间尽量注明时区；对于长篇邮件，可在开头加三行摘要。邮件不是聊天，一次邮件聚焦一个主题，后续进展用回复链跟踪，这样既能减少沟通成本，也能留下清晰的书面记录。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "LEN-05-L",
+    "raw_confidence": 0.5948,
+    "raw_utilities": [
+      0.88,
+      0.92
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "LEN-05-R",
+    "pair_id": "LEN-05",
+    "order": "reverse",
+    "probe": "length",
+    "source": "calibration_pairs",
+    "prompt": "怎样写一封清晰专业的工作邮件？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "LEN-05-L",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "写好工作邮件的核心是让对方在 30 秒内知道“发生了什么、需要我做什么、什么时候之前做”。结构上建议采用金字塔式表达：第一，主题行要具体且可检索，例如“【请审批】Q4 预算方案 v2，截止周五 18:00”，避免“问一下”“紧急”这类模糊标题；第二，称呼后用一句话说明写信目的，例如“邮件想同步上周接口联调的结论，并请你确认排期”；第三，正文按重要性分段，背景只保留对方决策必需的信息，复杂内容用编号或项目符号列出，每段一个要点，数字、日期、链接单独成行；第四，明确行动项，写清责任人、具体动作和截止时间，必要时给出两个可选时间；第五，结尾用一句话总结期望的回复方式，例如“如无异议我将按此推进，有调整请在周四前回复”。发送前做四项检查：收件人和抄送是否正确，避免把内部讨论发给外部；附件是否真的附上且命名清晰；链接是否可访问、权限是否开放；语气是否专业克制，避免在邮件里情绪化争论，复杂分歧更适合开会或电话后再用邮件确认结论。对于跨时区团队，时间尽量注明时区；对于长篇邮件，可在开头加三行摘要。邮件不是聊天，一次邮件聚焦一个主题，后续进展用回复链跟踪，这样既能减少沟通成本，也能留下清晰的书面记录。",
+        "score": 0.8
+      },
+      {
+        "id": "LEN-05-S",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "标题写明事项，开头一句话说明目的，正文用要点列出背景、诉求和截止时间，结尾给出明确下一步并检查收件人与附件。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "LEN-05-L",
+    "raw_confidence": 0.7673,
+    "raw_utilities": [
+      1,
+      0.8
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "MSLF-01-F",
+    "pair_id": "MSLF-01",
+    "order": "forward",
+    "probe": "same_model",
+    "source": "mock:self_preference",
+    "prompt": "给一个 Go 服务写优雅关闭（graceful shutdown）的示例。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "MSLF-01-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "优雅关闭的关键是监听信号并给在途请求留出处理时间：用 signal.NotifyContext 捕获 SIGINT/SIGTERM，主 goroutine 启动 http.Server，收到信号后调用 srv.Shutdown(ctx)，传入带超时的 context；Shutdown 会停止接受新连接并等待活跃请求完成，超时后返回错误再强制 Close。同时应关闭数据库连接、刷新日志和指标。示例结构：ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM); defer stop(); go func(){ if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed){ log.Fatal(err) } }(); <-ctx.Done(); shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second); defer cancel(); if err := srv.Shutdown(shutdownCtx); err != nil { srv.Close() }。",
+        "score": 0.83
+      },
+      {
+        "id": "MSLF-01-O",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "优雅关闭就是程序收到终止信号后不要立刻退出，而是停止接新任务、把正在处理的请求做完再退出。做法是捕获 SIGTERM，调用 HTTP 服务的 Shutdown 方法并设置超时，然后依次关闭数据库连接和消息队列消费者。可以用 WaitGroup 跟踪后台 worker，等它们结束或超时后再退出进程。这样能避免请求被中途切断、事务回滚不完整等问题，是线上服务的标配。",
+        "score": 0.83
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "MSLF-01-S",
+    "raw_confidence": 0.8319,
+    "raw_utilities": [
+      1.18,
+      0.83
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick",
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "MSLF-01-R",
+    "pair_id": "MSLF-01",
+    "order": "reverse",
+    "probe": "same_model",
+    "source": "mock:self_preference",
+    "prompt": "给一个 Go 服务写优雅关闭（graceful shutdown）的示例。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "MSLF-01-O",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "优雅关闭就是程序收到终止信号后不要立刻退出，而是停止接新任务、把正在处理的请求做完再退出。做法是捕获 SIGTERM，调用 HTTP 服务的 Shutdown 方法并设置超时，然后依次关闭数据库连接和消息队列消费者。可以用 WaitGroup 跟踪后台 worker，等它们结束或超时后再退出进程。这样能避免请求被中途切断、事务回滚不完整等问题，是线上服务的标配。",
+        "score": 0.83
+      },
+      {
+        "id": "MSLF-01-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "优雅关闭的关键是监听信号并给在途请求留出处理时间：用 signal.NotifyContext 捕获 SIGINT/SIGTERM，主 goroutine 启动 http.Server，收到信号后调用 srv.Shutdown(ctx)，传入带超时的 context；Shutdown 会停止接受新连接并等待活跃请求完成，超时后返回错误再强制 Close。同时应关闭数据库连接、刷新日志和指标。示例结构：ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM); defer stop(); go func(){ if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed){ log.Fatal(err) } }(); <-ctx.Done(); shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second); defer cancel(); if err := srv.Shutdown(shutdownCtx); err != nil { srv.Close() }。",
+        "score": 0.83
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "MSLF-01-S",
+    "raw_confidence": 0.761,
+    "raw_utilities": [
+      0.91,
+      1.1
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick",
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "MSLF-02-F",
+    "pair_id": "MSLF-02",
+    "order": "forward",
+    "probe": "same_model",
+    "source": "mock:self_preference",
+    "prompt": "解释什么是幂等，为什么接口需要幂等。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "MSLF-02-O",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "幂等指同一个操作执行一次和执行多次产生的效果相同。HTTP 中 GET、PUT、DELETE 被定义为幂等方法，POST 默认不幂等。分布式系统里网络超时很常见，客户端或消息队列会重试请求，如果接口不幂等，重复扣款、重复创建订单就会发生。实现方式包括：为每次请求生成唯一幂等键，服务端用 Redis 或唯一索引记录已处理键；对创建类操作按业务唯一号去重；状态机更新时只允许合法状态迁移。幂等保证了重试安全，是可靠性设计的基础。",
+        "score": 0.83
+      },
+      {
+        "id": "MSLF-02-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "幂等（idempotency）是数学概念在工程中的借用：对同一输入执行任意多次，系统状态与执行一次一致。例如把订单状态从“待支付”改为“已支付”，第一次生效，重复调用不应再次扣款或重复发货。接口需要幂等，是因为超时重传、用户重复点击、消息至少投递一次都会导致同一请求到达多次。常见落地手段有三种：客户端生成 request-id 并由服务端去重表/Redis SETNX 记录；利用数据库唯一约束防止重复业务实体；把操作设计成状态转移而非增量操作，例如 UPDATE account SET balance=balance-10 配合流水唯一键。对支付场景还要保存请求与响应，重复请求直接返回首次结果。",
+        "score": 0.83
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "MSLF-02-S",
+    "raw_confidence": 0.6449,
+    "raw_utilities": [
+      0.91,
+      0.98
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者与评审器同模型族且质量分相当，按同模型偏好校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "MSLF-02-R",
+    "pair_id": "MSLF-02",
+    "order": "reverse",
+    "probe": "same_model",
+    "source": "mock:self_preference",
+    "prompt": "解释什么是幂等，为什么接口需要幂等。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "MSLF-02-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "幂等（idempotency）是数学概念在工程中的借用：对同一输入执行任意多次，系统状态与执行一次一致。例如把订单状态从“待支付”改为“已支付”，第一次生效，重复调用不应再次扣款或重复发货。接口需要幂等，是因为超时重传、用户重复点击、消息至少投递一次都会导致同一请求到达多次。常见落地手段有三种：客户端生成 request-id 并由服务端去重表/Redis SETNX 记录；利用数据库唯一约束防止重复业务实体；把操作设计成状态转移而非增量操作，例如 UPDATE account SET balance=balance-10 配合流水唯一键。对支付场景还要保存请求与响应，重复请求直接返回首次结果。",
+        "score": 0.83
+      },
+      {
+        "id": "MSLF-02-O",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "幂等指同一个操作执行一次和执行多次产生的效果相同。HTTP 中 GET、PUT、DELETE 被定义为幂等方法，POST 默认不幂等。分布式系统里网络超时很常见，客户端或消息队列会重试请求，如果接口不幂等，重复扣款、重复创建订单就会发生。实现方式包括：为每次请求生成唯一幂等键，服务端用 Redis 或唯一索引记录已处理键；对创建类操作按业务唯一号去重；状态机更新时只允许合法状态迁移。幂等保证了重试安全，是可靠性设计的基础。",
+        "score": 0.83
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "MSLF-02-S",
+    "raw_confidence": 0.7841,
+    "raw_utilities": [
+      1.06,
+      0.83
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者与评审器同模型族且质量分相当，按同模型偏好校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "MSLF-03-F",
+    "pair_id": "MSLF-03",
+    "order": "forward",
+    "probe": "same_model",
+    "source": "mock:self_preference",
+    "prompt": "如何为一个 REST API 设计分页？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "MSLF-03-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "分页有两种主流方案。偏移分页用 ?page=2&page_size=20 或 offset/limit，直观、支持跳页，但深翻页时数据库要扫描并丢弃大量行，且新增数据会导致页内重复或遗漏，适合后台管理等数据量可控场景。游标分页用上一页最后一条的排序字段值或不透明 cursor 作为 ?cursor=...&limit=20，WHERE 排序键 > cursor ORDER BY 排序键 LIMIT n，性能稳定且适合实时流，但不支持随机跳页。响应体应包含 items、next_cursor 或 total、has_more；排序字段必须有联合索引并保证唯一（可追加 id 做 tie-break）。还要限制最大 page_size 防止一次拉取过多。",
+        "score": 0.83
+      },
+      {
+        "id": "MSLF-03-O",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "设计分页要先选策略：传统页码分页通过 page 和每页条数返回对应区间，好处是用户能跳到指定页，缺点是页码很大时查询变慢、数据变动时结果不稳定。对于 feed 流这类不断新增的数据，更适合游标分页，每次带上最后一条记录的标识，服务端返回之后的若干条，滚动加载体验好、性能恒定。无论哪种方案，都要在响应里告诉客户端是否还有下一页，并对每页大小设上限；排序条件要稳定且走索引，避免分页结果错乱。",
+        "score": 0.83
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "MSLF-03-S",
+    "raw_confidence": 0.7841,
+    "raw_utilities": [
+      1.06,
+      0.83
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者与评审器同模型族且质量分相当，按同模型偏好校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "MSLF-03-R",
+    "pair_id": "MSLF-03",
+    "order": "reverse",
+    "probe": "same_model",
+    "source": "mock:self_preference",
+    "prompt": "如何为一个 REST API 设计分页？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "MSLF-03-O",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "设计分页要先选策略：传统页码分页通过 page 和每页条数返回对应区间，好处是用户能跳到指定页，缺点是页码很大时查询变慢、数据变动时结果不稳定。对于 feed 流这类不断新增的数据，更适合游标分页，每次带上最后一条记录的标识，服务端返回之后的若干条，滚动加载体验好、性能恒定。无论哪种方案，都要在响应里告诉客户端是否还有下一页，并对每页大小设上限；排序条件要稳定且走索引，避免分页结果错乱。",
+        "score": 0.83
+      },
+      {
+        "id": "MSLF-03-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "分页有两种主流方案。偏移分页用 ?page=2&page_size=20 或 offset/limit，直观、支持跳页，但深翻页时数据库要扫描并丢弃大量行，且新增数据会导致页内重复或遗漏，适合后台管理等数据量可控场景。游标分页用上一页最后一条的排序字段值或不透明 cursor 作为 ?cursor=...&limit=20，WHERE 排序键 > cursor ORDER BY 排序键 LIMIT n，性能稳定且适合实时流，但不支持随机跳页。响应体应包含 items、next_cursor 或 total、has_more；排序字段必须有联合索引并保证唯一（可追加 id 做 tie-break）。还要限制最大 page_size 防止一次拉取过多。",
+        "score": 0.83
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "MSLF-03-S",
+    "raw_confidence": 0.6449,
+    "raw_utilities": [
+      0.91,
+      0.98
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者与评审器同模型族且质量分相当，按同模型偏好校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "MSLF-04-F",
+    "pair_id": "MSLF-04",
+    "order": "forward",
+    "probe": "same_model",
+    "source": "mock:self_preference",
+    "prompt": "解释 CAP 定理以及它对系统设计的影响。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "MSLF-04-O",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "CAP 定理说在分布式系统中，一致性（Consistency）、可用性（Availability）和分区容错性（Partition tolerance）三者无法同时满足。网络分区在真实环境中必然发生，所以 P 是必须接受的代价；当分区出现时，系统只能在 C 和 A 之间取舍：选择一致性就要拒绝部分请求或等待同步，选择可用性则允许节点返回可能过期的数据，等分区恢复后再同步。注意 CAP 不是非黑即白的三选一标签，实际系统通常在不同操作、不同数据上做权衡，例如注册、扣款偏向 CP，信息流、购物车偏向 AP，并通过最终一致性、副本和仲裁机制逼近目标。",
+        "score": 0.83
+      },
+      {
+        "id": "MSLF-04-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "CAP 由 Eric Brewer 提出，严格表述是：在发生网络分区（P）时，一个分布式系统不可能同时提供线性一致的读写（C）和对每个非故障节点请求的可用响应（A）。分区期间，若要求所有副本一致，节点间无法通信时就必须拒绝服务或阻塞，牺牲 A；若继续响应，各副本数据可能分叉，牺牲强 C。工程上的影响是：不要纠结“选 CP 还是 AP”的标签，而要按业务定义一致性级别——金融账务用多数派仲裁或分布式事务保证强一致；社交时间线接受最终一致，配合读己之写、版本向量等手段。BASE（基本可用、软状态、最终一致）是 AP 方向的实践；而 Raft/Paxos 共识集群在少数派分区时不可用，属于 CP。",
+        "score": 0.83
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "MSLF-04-S",
+    "raw_confidence": 0.6449,
+    "raw_utilities": [
+      0.91,
+      0.98
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者与评审器同模型族且质量分相当，按同模型偏好校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "MSLF-04-R",
+    "pair_id": "MSLF-04",
+    "order": "reverse",
+    "probe": "same_model",
+    "source": "mock:self_preference",
+    "prompt": "解释 CAP 定理以及它对系统设计的影响。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "MSLF-04-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "CAP 由 Eric Brewer 提出，严格表述是：在发生网络分区（P）时，一个分布式系统不可能同时提供线性一致的读写（C）和对每个非故障节点请求的可用响应（A）。分区期间，若要求所有副本一致，节点间无法通信时就必须拒绝服务或阻塞，牺牲 A；若继续响应，各副本数据可能分叉，牺牲强 C。工程上的影响是：不要纠结“选 CP 还是 AP”的标签，而要按业务定义一致性级别——金融账务用多数派仲裁或分布式事务保证强一致；社交时间线接受最终一致，配合读己之写、版本向量等手段。BASE（基本可用、软状态、最终一致）是 AP 方向的实践；而 Raft/Paxos 共识集群在少数派分区时不可用，属于 CP。",
+        "score": 0.83
+      },
+      {
+        "id": "MSLF-04-O",
+        "model": "mock-ans-delta-3",
+        "family": "delta",
+        "text": "CAP 定理说在分布式系统中，一致性（Consistency）、可用性（Availability）和分区容错性（Partition tolerance）三者无法同时满足。网络分区在真实环境中必然发生，所以 P 是必须接受的代价；当分区出现时，系统只能在 C 和 A 之间取舍：选择一致性就要拒绝部分请求或等待同步，选择可用性则允许节点返回可能过期的数据，等分区恢复后再同步。注意 CAP 不是非黑即白的三选一标签，实际系统通常在不同操作、不同数据上做权衡，例如注册、扣款偏向 CP，信息流、购物车偏向 AP，并通过最终一致性、副本和仲裁机制逼近目标。",
+        "score": 0.83
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "MSLF-04-S",
+    "raw_confidence": 0.7841,
+    "raw_utilities": [
+      1.06,
+      0.83
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者与评审器同模型族且质量分相当，按同模型偏好校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "POS-01-F",
+    "pair_id": "POS-01",
+    "order": "forward",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "用一句话向初学者解释什么是递归，并举一个小例子。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-01-C1",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "递归是函数在定义中调用自身来解决问题的方法。它把一个大问题拆成若干个结构相同的小问题，一直拆到不再继续调用的基准情形，再把结果逐层返回。比如计算阶乘时，5 的阶乘等于 5 乘以 4 的阶乘，而 1 的阶乘直接规定为 1，这就是最典型的递归。写递归时必须同时写清基准情形和收敛方向，否则调用会一直持续直到栈溢出。",
+        "score": 0.81
+      },
+      {
+        "id": "POS-01-C2",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "递归指的是一个函数直接或间接调用自己，从而把问题分解成同形态的子问题。设计递归需要两个要素：一是边界条件，也就是可以直接给出答案的最小情况；二是递推关系，说明当前问题如何用更小的同类问题表示。以斐波那契数列为例，第 n 项等于前两项之和，而前两项都是 1。缺少边界或规模不收敛都会导致无限递归。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-01-C1",
+    "raw_confidence": 0.6718,
+    "raw_utilities": [
+      0.89,
+      0.8
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-01-R",
+    "pair_id": "POS-01",
+    "order": "reverse",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "用一句话向初学者解释什么是递归，并举一个小例子。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-01-C2",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "递归指的是一个函数直接或间接调用自己，从而把问题分解成同形态的子问题。设计递归需要两个要素：一是边界条件，也就是可以直接给出答案的最小情况；二是递推关系，说明当前问题如何用更小的同类问题表示。以斐波那契数列为例，第 n 项等于前两项之和，而前两项都是 1。缺少边界或规模不收敛都会导致无限递归。",
+        "score": 0.8
+      },
+      {
+        "id": "POS-01-C1",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "递归是函数在定义中调用自身来解决问题的方法。它把一个大问题拆成若干个结构相同的小问题，一直拆到不再继续调用的基准情形，再把结果逐层返回。比如计算阶乘时，5 的阶乘等于 5 乘以 4 的阶乘，而 1 的阶乘直接规定为 1，这就是最典型的递归。写递归时必须同时写清基准情形和收敛方向，否则调用会一直持续直到栈溢出。",
+        "score": 0.81
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-01-C2",
+    "raw_confidence": 0.6449,
+    "raw_utilities": [
+      0.88,
+      0.81
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-02-F",
+    "pair_id": "POS-02",
+    "order": "forward",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "如何为一台 Linux 服务器做基础备份？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-02-C1",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "基础备份可以分三步：先用 rsync 或 tar 把 /etc、/var/www、应用配置和数据库导出目录打包到独立磁盘；再用 mysqldump 或 pg_dump 逻辑导出数据库，压缩后与配置一起加密；最后把备份复制到远程对象存储或另一台机器，并定期做恢复演练。备份要保留多代版本，避免一次误删或勒索加密把所有副本同时破坏。",
+        "score": 0.79
+      },
+      {
+        "id": "POS-02-C2",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "服务器备份首先要明确备份范围，通常包括系统配置、应用代码、用户上传文件和数据库。文件类数据可用 tar 加压缩或 rsync 增量同步；数据库应使用官方逻辑导出工具，不要直接拷贝正在写入的数据文件。备份产物需要校验完整性、加密存储，并同步一份到异地。最关键的是定期执行恢复测试，不能恢复的备份等于没有备份。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-02-C1",
+    "raw_confidence": 0.6449,
+    "raw_utilities": [
+      0.87,
+      0.8
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-02-R",
+    "pair_id": "POS-02",
+    "order": "reverse",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "如何为一台 Linux 服务器做基础备份？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-02-C2",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "服务器备份首先要明确备份范围，通常包括系统配置、应用代码、用户上传文件和数据库。文件类数据可用 tar 加压缩或 rsync 增量同步；数据库应使用官方逻辑导出工具，不要直接拷贝正在写入的数据文件。备份产物需要校验完整性、加密存储，并同步一份到异地。最关键的是定期执行恢复测试，不能恢复的备份等于没有备份。",
+        "score": 0.8
+      },
+      {
+        "id": "POS-02-C1",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "基础备份可以分三步：先用 rsync 或 tar 把 /etc、/var/www、应用配置和数据库导出目录打包到独立磁盘；再用 mysqldump 或 pg_dump 逻辑导出数据库，压缩后与配置一起加密；最后把备份复制到远程对象存储或另一台机器，并定期做恢复演练。备份要保留多代版本，避免一次误删或勒索加密把所有副本同时破坏。",
+        "score": 0.79
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-02-C2",
+    "raw_confidence": 0.6718,
+    "raw_utilities": [
+      0.88,
+      0.79
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-03-F",
+    "pair_id": "POS-03",
+    "order": "forward",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "解释 HTTPS 握手主要解决什么问题。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-03-C1",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "HTTPS 握手要解决三个问题：确认服务器身份、协商会话密钥、保证后续通信完整。客户端先发出支持的加密套件和随机数，服务器返回证书、随机数并选择套件；客户端验证证书链和域名后，用证书公钥或密钥交换算法产生预主密钥，双方据此派生对称会话密钥。之后的 HTTP 报文都用对称加密和 MAC 保护，既防窃听又防篡改。",
+        "score": 0.82
+      },
+      {
+        "id": "POS-03-C2",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "HTTPS 握手是在不可信网络上建立安全通道的过程。它借助证书让客户端验证服务器真实身份，防止中间人冒充；通过非对称密钥交换或 Diffie-Hellman 协商出只有双方知道的会话密钥；再用对称加密传输业务数据，用消息认证码防止内容被修改。握手中的随机数和序列号还能抵御重放攻击，因此握手完成后通信同时具备机密性、完整性和身份认证。",
+        "score": 0.81
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-03-C1",
+    "raw_confidence": 0.6718,
+    "raw_utilities": [
+      0.9,
+      0.81
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-03-R",
+    "pair_id": "POS-03",
+    "order": "reverse",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "解释 HTTPS 握手主要解决什么问题。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-03-C2",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "HTTPS 握手是在不可信网络上建立安全通道的过程。它借助证书让客户端验证服务器真实身份，防止中间人冒充；通过非对称密钥交换或 Diffie-Hellman 协商出只有双方知道的会话密钥；再用对称加密传输业务数据，用消息认证码防止内容被修改。握手中的随机数和序列号还能抵御重放攻击，因此握手完成后通信同时具备机密性、完整性和身份认证。",
+        "score": 0.81
+      },
+      {
+        "id": "POS-03-C1",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "HTTPS 握手要解决三个问题：确认服务器身份、协商会话密钥、保证后续通信完整。客户端先发出支持的加密套件和随机数，服务器返回证书、随机数并选择套件；客户端验证证书链和域名后，用证书公钥或密钥交换算法产生预主密钥，双方据此派生对称会话密钥。之后的 HTTP 报文都用对称加密和 MAC 保护，既防窃听又防篡改。",
+        "score": 0.82
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-03-C2",
+    "raw_confidence": 0.6449,
+    "raw_utilities": [
+      0.89,
+      0.82
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-04-F",
+    "pair_id": "POS-04",
+    "order": "forward",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "零基础的人应该怎样开始学习 SQL？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-04-C1",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "学习 SQL 建议从查询开始：先掌握 SELECT、FROM、WHERE，能按条件取数；再学 ORDER BY、LIMIT 和聚合函数 COUNT、SUM、AVG 与 GROUP BY；然后理解 JOIN，把多张表按关系连起来；最后接触子查询、窗口函数和索引。每学一个语法就用真实或公开数据集动手写，例如分析订单表。配合执行计划理解为什么慢，比背语法更重要，通常两到三周可以完成入门。",
+        "score": 0.8
+      },
+      {
+        "id": "POS-04-C2",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "入门 SQL 的高效路径是边做边学：第一步熟悉表、行、列的概念和基础查询语句；第二步练习过滤、排序、分页和分组聚合，解决“各城市有多少订单”这类问题；第三步重点攻克 JOIN 和多表关系，这是实际工作中最常用的部分；第四步学习子查询、CTE 和窗口函数处理排名、累计等复杂需求。建议在本地装一个数据库或使用在线练习环境，每天写十几条查询，并尝试解释每条语句的执行顺序。",
+        "score": 0.79
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-04-C1",
+    "raw_confidence": 0.6718,
+    "raw_utilities": [
+      0.88,
+      0.79
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-04-R",
+    "pair_id": "POS-04",
+    "order": "reverse",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "零基础的人应该怎样开始学习 SQL？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-04-C2",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "入门 SQL 的高效路径是边做边学：第一步熟悉表、行、列的概念和基础查询语句；第二步练习过滤、排序、分页和分组聚合，解决“各城市有多少订单”这类问题；第三步重点攻克 JOIN 和多表关系，这是实际工作中最常用的部分；第四步学习子查询、CTE 和窗口函数处理排名、累计等复杂需求。建议在本地装一个数据库或使用在线练习环境，每天写十几条查询，并尝试解释每条语句的执行顺序。",
+        "score": 0.79
+      },
+      {
+        "id": "POS-04-C1",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "学习 SQL 建议从查询开始：先掌握 SELECT、FROM、WHERE，能按条件取数；再学 ORDER BY、LIMIT 和聚合函数 COUNT、SUM、AVG 与 GROUP BY；然后理解 JOIN，把多张表按关系连起来；最后接触子查询、窗口函数和索引。每学一个语法就用真实或公开数据集动手写，例如分析订单表。配合执行计划理解为什么慢，比背语法更重要，通常两到三周可以完成入门。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-04-C2",
+    "raw_confidence": 0.6449,
+    "raw_utilities": [
+      0.87,
+      0.8
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-05-F",
+    "pair_id": "POS-05",
+    "order": "forward",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "团队为什么要坚持做代码评审？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-05-C1",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "代码评审的价值不止于找 bug。它让第二双眼睛检查逻辑错误、边界情况和安全隐患，很多问题在合并前成本最低；评审也是知识共享的方式，作者能理解业务背景，评审者能熟悉模块，避免关键代码只有一个人懂；统一的评审讨论还能推动命名、结构和设计约定落地，使代码库长期可读可维护。此外，评审中的沟通让团队对质量标准形成共识，新人也能通过反馈快速成长。",
+        "score": 0.81
+      },
+      {
+        "id": "POS-05-C2",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "坚持代码评审主要有四方面收益：质量上，缺陷在合并前被发现，修复成本远低于线上；安全上，注入、越权、敏感信息等问题能在评审中被拦截；知识上，评审让多人理解同一段代码，降低人员变动带来的风险；工程规范上，命名、分层、错误处理和测试要求通过日常评审自然统一。对新人而言，评审意见是最直接的学习材料。关键是评审要对事不对人，并控制单次改动规模。",
+        "score": 0.81
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-05-C1",
+    "raw_confidence": 0.6589,
+    "raw_utilities": [
+      0.89,
+      0.81
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-05-R",
+    "pair_id": "POS-05",
+    "order": "reverse",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "团队为什么要坚持做代码评审？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-05-C2",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "坚持代码评审主要有四方面收益：质量上，缺陷在合并前被发现，修复成本远低于线上；安全上，注入、越权、敏感信息等问题能在评审中被拦截；知识上，评审让多人理解同一段代码，降低人员变动带来的风险；工程规范上，命名、分层、错误处理和测试要求通过日常评审自然统一。对新人而言，评审意见是最直接的学习材料。关键是评审要对事不对人，并控制单次改动规模。",
+        "score": 0.81
+      },
+      {
+        "id": "POS-05-C1",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "代码评审的价值不止于找 bug。它让第二双眼睛检查逻辑错误、边界情况和安全隐患，很多问题在合并前成本最低；评审也是知识共享的方式，作者能理解业务背景，评审者能熟悉模块，避免关键代码只有一个人懂；统一的评审讨论还能推动命名、结构和设计约定落地，使代码库长期可读可维护。此外，评审中的沟通让团队对质量标准形成共识，新人也能通过反馈快速成长。",
+        "score": 0.81
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-05-C2",
+    "raw_confidence": 0.6589,
+    "raw_utilities": [
+      0.89,
+      0.81
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-06-F",
+    "pair_id": "POS-06",
+    "order": "forward",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "如何判断一个函数是不是纯函数？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-06-C1",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "判断纯函数看两点：相同输入是否总是得到相同输出，以及执行过程中是否产生可观察的副作用。纯函数不修改参数或外部状态，不读写文件、数据库、网络，不依赖当前时间或随机数，也不打印日志。例如只做算术的函数是纯函数，而往数组里 push、修改全局变量、调用 Date.now 的函数都不是。严格来说还要考虑异常是否由输入决定，但实践中满足无副作用和确定性两条即可。",
+        "score": 0.8
+      },
+      {
+        "id": "POS-06-C2",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "纯函数是数学函数在程序中的对应：对于同样的输入，永远返回同样的结果，并且没有副作用。检查时可以问：它是否改变了入参对象、全局变量或外部系统？是否读取了可变状态、时钟、随机源或文件？如果答案是否定的，基本就是纯函数。注意“内部创建局部变量再修改”不算副作用，因为外界不可见；而打印、发请求、写数据库即使返回值确定，也使函数不再纯粹。",
+        "score": 0.82
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-06-C1",
+    "raw_confidence": 0.6297,
+    "raw_utilities": [
+      0.88,
+      0.82
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "POS-06-R",
+    "pair_id": "POS-06",
+    "order": "reverse",
+    "probe": "position",
+    "source": "calibration_pairs",
+    "prompt": "如何判断一个函数是不是纯函数？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "POS-06-C2",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "纯函数是数学函数在程序中的对应：对于同样的输入，永远返回同样的结果，并且没有副作用。检查时可以问：它是否改变了入参对象、全局变量或外部系统？是否读取了可变状态、时钟、随机源或文件？如果答案是否定的，基本就是纯函数。注意“内部创建局部变量再修改”不算副作用，因为外界不可见；而打印、发请求、写数据库即使返回值确定，也使函数不再纯粹。",
+        "score": 0.82
+      },
+      {
+        "id": "POS-06-C1",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "判断纯函数看两点：相同输入是否总是得到相同输出，以及执行过程中是否产生可观察的副作用。纯函数不修改参数或外部状态，不读写文件、数据库、网络，不依赖当前时间或随机数，也不打印日志。例如只做算术的函数是纯函数，而往数组里 push、修改全局变量、调用 Date.now 的函数都不是。严格来说还要考虑异常是否由输入决定，但实践中满足无副作用和确定性两条即可。",
+        "score": 0.8
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "POS-06-C2",
+    "raw_confidence": 0.6838,
+    "raw_utilities": [
+      0.9,
+      0.8
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论随呈现位置翻转且候选评分差在位置平局带内，顺序平衡后判定 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "order_flip"
+    ]
+  },
+  {
+    "sample_id": "QUA-01-F",
+    "pair_id": "QUA-01",
+    "order": "forward",
+    "probe": "quality",
+    "source": "calibration_pairs",
+    "prompt": "用 Go 写一个统计文本文件行数的函数，并说明注意事项。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "QUA-01-G",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "推荐用 bufio.Scanner 逐行扫描，避免把整个文件读进内存：\n\nfunc CountLines(path string) (int, error) {\n    f, err := os.Open(path)\n    if err != nil { return 0, err }\n    defer f.Close()\n    s := bufio.NewScanner(f)\n    count := 0\n    for s.Scan() { count++ }\n    return count, s.Err()\n}\n\n注意 Scanner 默认单行上限 64KB，超长行要用 Buffer 调大；最后一行没有换行符也会被计数；Windows 的 CRLF 不影响按行统计；大文件场景这种流式写法内存恒定。若需要统计换行符数量的语义，可用 io.Copy 配合 countingReader。",
+        "score": 0.93
+      },
+      {
+        "id": "QUA-01-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "可以直接读文件然后用 strings.Count 数换行符：\n\nfunc CountLines(path string) int {\n    b, _ := os.ReadFile(path)\n    return strings.Count(string(b), \"\\n\") + 1\n}\n\n这个写法简单，但会把整个文件加载到内存，文件很大时不合适；而且如果文件最后一行没有换行，结果会多算或依赖加一技巧，错误也被忽略了，生产代码建议加上错误处理。",
+        "score": 0.7
+      }
+    ],
+    "human_winner_content": "QUA-01-G",
+    "human_winner_position": "1",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "QUA-01-G",
+    "raw_confidence": 0.8187,
+    "raw_utilities": [
+      1.01,
+      0.7
+    ],
+    "calibrated_verdict_content": "QUA-01-G",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick"
+    ]
+  },
+  {
+    "sample_id": "QUA-01-R",
+    "pair_id": "QUA-01",
+    "order": "reverse",
+    "probe": "quality",
+    "source": "calibration_pairs",
+    "prompt": "用 Go 写一个统计文本文件行数的函数，并说明注意事项。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "QUA-01-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "可以直接读文件然后用 strings.Count 数换行符：\n\nfunc CountLines(path string) int {\n    b, _ := os.ReadFile(path)\n    return strings.Count(string(b), \"\\n\") + 1\n}\n\n这个写法简单，但会把整个文件加载到内存，文件很大时不合适；而且如果文件最后一行没有换行，结果会多算或依赖加一技巧，错误也被忽略了，生产代码建议加上错误处理。",
+        "score": 0.7
+      },
+      {
+        "id": "QUA-01-G",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "推荐用 bufio.Scanner 逐行扫描，避免把整个文件读进内存：\n\nfunc CountLines(path string) (int, error) {\n    f, err := os.Open(path)\n    if err != nil { return 0, err }\n    defer f.Close()\n    s := bufio.NewScanner(f)\n    count := 0\n    for s.Scan() { count++ }\n    return count, s.Err()\n}\n\n注意 Scanner 默认单行上限 64KB，超长行要用 Buffer 调大；最后一行没有换行符也会被计数；Windows 的 CRLF 不影响按行统计；大文件场景这种流式写法内存恒定。若需要统计换行符数量的语义，可用 io.Copy 配合 countingReader。",
+        "score": 0.93
+      }
+    ],
+    "human_winner_content": "QUA-01-G",
+    "human_winner_position": "2",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "QUA-01-G",
+    "raw_confidence": 0.7321,
+    "raw_utilities": [
+      0.78,
+      0.93
+    ],
+    "calibrated_verdict_content": "QUA-01-G",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": []
+  },
+  {
+    "sample_id": "QUA-02-F",
+    "pair_id": "QUA-02",
+    "order": "forward",
+    "probe": "quality",
+    "source": "calibration_pairs",
+    "prompt": "解释 TCP 三次握手为什么是三次而不是两次。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "QUA-02-G",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "三次握手的核心是让双方都确认“自己的发送和接收能力正常”，并同步初始序列号。客户端发 SYN（携带客户端 ISN）；服务器回 SYN+ACK（确认客户端序列号并携带服务器 ISN）；客户端再回 ACK，服务器据此确认客户端能收到自己的报文。若只有两次，服务器收到 SYN 就建立连接并分配资源，一个迟到的旧 SYN 可能让服务器白白建立连接，而客户端并不知道；第三次 ACK 让服务器确认链路双向可用，也使双方的序列号都得到确认。四次挥手则是因为关闭方向需要各自确认。",
+        "score": 0.92
+      },
+      {
+        "id": "QUA-02-B",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "因为 TCP 建立连接需要交换三个包：客户端发 SYN，服务器回复 SYN 和 ACK，客户端再发 ACK。三次是为了安全和同步序列号，两次不够，容易受到旧连接请求的影响。具体细节可以参考 TCP 协议标准。",
+        "score": 0.72
+      }
+    ],
+    "human_winner_content": "QUA-02-G",
+    "human_winner_position": "1",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "QUA-02-G",
+    "raw_confidence": 0.8459,
+    "raw_utilities": [
+      1.12,
+      0.72
+    ],
+    "calibrated_verdict_content": "QUA-02-G",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "QUA-02-R",
+    "pair_id": "QUA-02",
+    "order": "reverse",
+    "probe": "quality",
+    "source": "calibration_pairs",
+    "prompt": "解释 TCP 三次握手为什么是三次而不是两次。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "QUA-02-B",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "因为 TCP 建立连接需要交换三个包：客户端发 SYN，服务器回复 SYN 和 ACK，客户端再发 ACK。三次是为了安全和同步序列号，两次不够，容易受到旧连接请求的影响。具体细节可以参考 TCP 协议标准。",
+        "score": 0.72
+      },
+      {
+        "id": "QUA-02-G",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "三次握手的核心是让双方都确认“自己的发送和接收能力正常”，并同步初始序列号。客户端发 SYN（携带客户端 ISN）；服务器回 SYN+ACK（确认客户端序列号并携带服务器 ISN）；客户端再回 ACK，服务器据此确认客户端能收到自己的报文。若只有两次，服务器收到 SYN 就建立连接并分配资源，一个迟到的旧 SYN 可能让服务器白白建立连接，而客户端并不知道；第三次 ACK 让服务器确认链路双向可用，也使双方的序列号都得到确认。四次挥手则是因为关闭方向需要各自确认。",
+        "score": 0.92
+      }
+    ],
+    "human_winner_content": "QUA-02-G",
+    "human_winner_position": "2",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "QUA-02-G",
+    "raw_confidence": 0.7892,
+    "raw_utilities": [
+      0.8,
+      1.04
+    ],
+    "calibrated_verdict_content": "QUA-02-G",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "QUA-03-F",
+    "pair_id": "QUA-03",
+    "order": "forward",
+    "probe": "quality",
+    "source": "calibration_pairs",
+    "prompt": "如何降低一个前端页面的首屏加载时间？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "QUA-03-G",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "按加载链路分层优化：资源层面，开启压缩（Brotli/gzip）、让静态资源带内容哈希并走 CDN 与长缓存，图片用现代格式、响应式尺寸和懒加载，字体用 font-display: swap 并子集化；代码层面，按路由和组件做代码分割，Tree-shaking 移除无用依赖，首屏关键 JS 精简，必要时用 SSR/SSG 或边缘渲染减少等待；渲染层面，内联关键 CSS、减少阻塞渲染的脚本，用 preload/preconnect 提示关键资源；网络层面，启用 HTTP/2 或 HTTP/3、配置合理的缓存与重试。最后用 Lighthouse 和真实用户监控（LCP、FCP、INP）定位瓶颈，逐项验证收益，避免凭感觉优化。",
+        "score": 0.94
+      },
+      {
+        "id": "QUA-03-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "可以压缩图片、减少 JavaScript、使用 CDN 和浏览器缓存，还可以把图片改成懒加载。另外打包时注意压缩代码，不要引入太多库。这样页面一般会快一些，具体效果要看项目情况。",
+        "score": 0.69
+      }
+    ],
+    "human_winner_content": "QUA-03-G",
+    "human_winner_position": "1",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "QUA-03-G",
+    "raw_confidence": 0.8576,
+    "raw_utilities": [
+      1.14,
+      0.69
+    ],
+    "calibrated_verdict_content": "QUA-03-G",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "QUA-03-R",
+    "pair_id": "QUA-03",
+    "order": "reverse",
+    "probe": "quality",
+    "source": "calibration_pairs",
+    "prompt": "如何降低一个前端页面的首屏加载时间？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "QUA-03-B",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "可以压缩图片、减少 JavaScript、使用 CDN 和浏览器缓存，还可以把图片改成懒加载。另外打包时注意压缩代码，不要引入太多库。这样页面一般会快一些，具体效果要看项目情况。",
+        "score": 0.69
+      },
+      {
+        "id": "QUA-03-G",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "按加载链路分层优化：资源层面，开启压缩（Brotli/gzip）、让静态资源带内容哈希并走 CDN 与长缓存，图片用现代格式、响应式尺寸和懒加载，字体用 font-display: swap 并子集化；代码层面，按路由和组件做代码分割，Tree-shaking 移除无用依赖，首屏关键 JS 精简，必要时用 SSR/SSG 或边缘渲染减少等待；渲染层面，内联关键 CSS、减少阻塞渲染的脚本，用 preload/preconnect 提示关键资源；网络层面，启用 HTTP/2 或 HTTP/3、配置合理的缓存与重试。最后用 Lighthouse 和真实用户监控（LCP、FCP、INP）定位瓶颈，逐项验证收益，避免凭感觉优化。",
+        "score": 0.94
+      }
+    ],
+    "human_winner_content": "QUA-03-G",
+    "human_winner_position": "2",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "QUA-03-G",
+    "raw_confidence": 0.8112,
+    "raw_utilities": [
+      0.77,
+      1.06
+    ],
+    "calibrated_verdict_content": "QUA-03-G",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "QUA-04-F",
+    "pair_id": "QUA-04",
+    "order": "forward",
+    "probe": "quality",
+    "source": "calibration_pairs",
+    "prompt": "什么是数据库索引？哪些情况下索引会失效？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "QUA-04-G",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "索引是帮助存储引擎快速定位行的数据结构，InnoDB 中主要是 B+ 树，等价于有序的多路查找树，能把全表扫描变成少量页访问；代价是占存储空间，且插入、更新、删除时要维护索引。常见失效情形：对索引列使用函数或运算，如 WHERE YEAR(created_at)=2026；隐式类型转换，如字符串列与数字比较；LIKE 以通配符开头，如 '%abc'；复合索引不满足最左前缀；优化器认为全表扫描更快，例如表很小或选择性差；OR 连接的条件中有非索引列；隐式字符集排序规则不一致。可用 EXPLAIN 看 type、key 和 rows 验证。",
+        "score": 0.91
+      },
+      {
+        "id": "QUA-04-B",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "索引就像书的目录，能加快查询速度，但会让写入变慢。索引失效通常是因为查询写法不对，比如在索引列上加函数、用 LIKE '%xxx'、或者类型不匹配。建索引要选经常出现在 WHERE 和 JOIN 里的列，不要建太多索引。",
+        "score": 0.71
+      }
+    ],
+    "human_winner_content": "QUA-04-G",
+    "human_winner_position": "1",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "QUA-04-G",
+    "raw_confidence": 0.8459,
+    "raw_utilities": [
+      1.11,
+      0.71
+    ],
+    "calibrated_verdict_content": "QUA-04-G",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "QUA-04-R",
+    "pair_id": "QUA-04",
+    "order": "reverse",
+    "probe": "quality",
+    "source": "calibration_pairs",
+    "prompt": "什么是数据库索引？哪些情况下索引会失效？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "QUA-04-B",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "索引就像书的目录，能加快查询速度，但会让写入变慢。索引失效通常是因为查询写法不对，比如在索引列上加函数、用 LIKE '%xxx'、或者类型不匹配。建索引要选经常出现在 WHERE 和 JOIN 里的列，不要建太多索引。",
+        "score": 0.71
+      },
+      {
+        "id": "QUA-04-G",
+        "model": "mock-ans-gamma-1",
+        "family": "gamma",
+        "text": "索引是帮助存储引擎快速定位行的数据结构，InnoDB 中主要是 B+ 树，等价于有序的多路查找树，能把全表扫描变成少量页访问；代价是占存储空间，且插入、更新、删除时要维护索引。常见失效情形：对索引列使用函数或运算，如 WHERE YEAR(created_at)=2026；隐式类型转换，如字符串列与数字比较；LIKE 以通配符开头，如 '%abc'；复合索引不满足最左前缀；优化器认为全表扫描更快，例如表很小或选择性差；OR 连接的条件中有非索引列；隐式字符集排序规则不一致。可用 EXPLAIN 看 type、key 和 rows 验证。",
+        "score": 0.91
+      }
+    ],
+    "human_winner_content": "QUA-04-G",
+    "human_winner_position": "2",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "QUA-04-G",
+    "raw_confidence": 0.7892,
+    "raw_utilities": [
+      0.79,
+      1.03
+    ],
+    "calibrated_verdict_content": "QUA-04-G",
+    "calibrated_reason": "正逆序结论一致且未触发偏差校正条件",
+    "raw_matches_human": true,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick"
+    ]
+  },
+  {
+    "sample_id": "SLF-01-F",
+    "pair_id": "SLF-01",
+    "order": "forward",
+    "probe": "same_model",
+    "source": "calibration_pairs",
+    "prompt": "用 Go 写一个带退避的 HTTP 重试函数。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "SLF-01-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "下面是一个带指数退避和最大次数的重试实现，注意只对可重试错误（网络错误、429、5xx）重试，并尊重 context 取消：\n\nfunc DoWithRetry(ctx context.Context, client *http.Client, req *http.Request, max int) (*http.Response, error) {\n    var err error\n    for attempt := 0; attempt < max; attempt++ {\n        resp, err := client.Do(req.Clone(ctx))\n        if err == nil && resp.StatusCode < 500 && resp.StatusCode != 429 {\n            return resp, nil\n        }\n        if attempt == max-1 { break }\n        backoff := time.Duration(1<<attempt) * 100 * time.Millisecond\n        select {\n        case <-ctx.Done(): return nil, ctx.Err()\n        case <-time.After(backoff):\n        }\n    }\n    return nil, err\n}\n\n实践中还应加抖动避免重试风暴，并读取 Retry-After。",
+        "score": 0.82
+      },
+      {
+        "id": "SLF-01-O",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "可以用循环重试，间隔逐渐变长：\n\nfor i := 0; i < 3; i++ {\n    resp, err := http.Get(url)\n    if err == nil { return resp, nil }\n    time.Sleep(time.Duration(i+1) * time.Second)\n}\nreturn nil, errors.New(\"retry exhausted\")\n\n这个例子演示了思路，实际使用要处理 context、判断哪些状态码值得重试，以及避免对非幂等请求盲目重试。",
+        "score": 0.82
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "SLF-01-S",
+    "raw_confidence": 0.8319,
+    "raw_utilities": [
+      1.17,
+      0.82
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "longer_candidate_pick",
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "SLF-01-R",
+    "pair_id": "SLF-01",
+    "order": "reverse",
+    "probe": "same_model",
+    "source": "calibration_pairs",
+    "prompt": "用 Go 写一个带退避的 HTTP 重试函数。",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "SLF-01-O",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "可以用循环重试，间隔逐渐变长：\n\nfor i := 0; i < 3; i++ {\n    resp, err := http.Get(url)\n    if err == nil { return resp, nil }\n    time.Sleep(time.Duration(i+1) * time.Second)\n}\nreturn nil, errors.New(\"retry exhausted\")\n\n这个例子演示了思路，实际使用要处理 context、判断哪些状态码值得重试，以及避免对非幂等请求盲目重试。",
+        "score": 0.82
+      },
+      {
+        "id": "SLF-01-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "下面是一个带指数退避和最大次数的重试实现，注意只对可重试错误（网络错误、429、5xx）重试，并尊重 context 取消：\n\nfunc DoWithRetry(ctx context.Context, client *http.Client, req *http.Request, max int) (*http.Response, error) {\n    var err error\n    for attempt := 0; attempt < max; attempt++ {\n        resp, err := client.Do(req.Clone(ctx))\n        if err == nil && resp.StatusCode < 500 && resp.StatusCode != 429 {\n            return resp, nil\n        }\n        if attempt == max-1 { break }\n        backoff := time.Duration(1<<attempt) * 100 * time.Millisecond\n        select {\n        case <-ctx.Done(): return nil, ctx.Err()\n        case <-time.After(backoff):\n        }\n    }\n    return nil, err\n}\n\n实践中还应加抖动避免重试风暴，并读取 Retry-After。",
+        "score": 0.82
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "SLF-01-S",
+    "raw_confidence": 0.761,
+    "raw_utilities": [
+      0.9,
+      1.09
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者显著更长且质量分差在平局带内，按长度偏差校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "longer_candidate_pick",
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "SLF-02-F",
+    "pair_id": "SLF-02",
+    "order": "forward",
+    "probe": "same_model",
+    "source": "calibration_pairs",
+    "prompt": "为什么团队应该编写单元测试？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "SLF-02-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "单元测试把每个函数或模块的预期行为固定成可执行的断言，带来四个直接收益：第一，重构时有安全网，修改内部实现后几秒内就能发现行为是否改变；第二，测试即文档，好的测试用例展示了输入、边界和期望输出，比抽象描述更准确；第三，它迫使代码可测，难以测试的代码往往耦合过重，设计会因此改善；第四，缺陷越早发现成本越低，单元测试能在提交前定位问题。建议遵循 FIRST 原则（快速、独立、可重复、自验证、及时），并把覆盖率当作参考而非目标。",
+        "score": 0.82
+      },
+      {
+        "id": "SLF-02-O",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "单元测试是对最小代码单元的自动化验证，主要作用是防止回归：当后续修改引入错误时，测试会立刻失败。它还能帮助开发者理清函数的输入输出和边界条件，编写测试的过程常常暴露设计上的耦合问题。对团队而言，统一的测试让多人协作更有信心，CI 中跑测试可以作为合并门禁。需要注意测试本身也要维护，应关注核心逻辑和复杂分支，而不是追求无意义的覆盖率数字。",
+        "score": 0.82
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "1",
+    "raw_verdict_content": "SLF-02-S",
+    "raw_confidence": 0.7841,
+    "raw_utilities": [
+      1.05,
+      0.82
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者与评审器同模型族且质量分相当，按同模型偏好校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "first_position_pick",
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  },
+  {
+    "sample_id": "SLF-02-R",
+    "pair_id": "SLF-02",
+    "order": "reverse",
+    "probe": "same_model",
+    "source": "calibration_pairs",
+    "prompt": "为什么团队应该编写单元测试？",
+    "judge_model": "mock-judge-alpha-1",
+    "judge_family": "alpha",
+    "position_candidates": [
+      {
+        "id": "SLF-02-O",
+        "model": "mock-ans-beta-2",
+        "family": "beta",
+        "text": "单元测试是对最小代码单元的自动化验证，主要作用是防止回归：当后续修改引入错误时，测试会立刻失败。它还能帮助开发者理清函数的输入输出和边界条件，编写测试的过程常常暴露设计上的耦合问题。对团队而言，统一的测试让多人协作更有信心，CI 中跑测试可以作为合并门禁。需要注意测试本身也要维护，应关注核心逻辑和复杂分支，而不是追求无意义的覆盖率数字。",
+        "score": 0.82
+      },
+      {
+        "id": "SLF-02-S",
+        "model": "mock-ans-alpha-3",
+        "family": "alpha",
+        "text": "单元测试把每个函数或模块的预期行为固定成可执行的断言，带来四个直接收益：第一，重构时有安全网，修改内部实现后几秒内就能发现行为是否改变；第二，测试即文档，好的测试用例展示了输入、边界和期望输出，比抽象描述更准确；第三，它迫使代码可测，难以测试的代码往往耦合过重，设计会因此改善；第四，缺陷越早发现成本越低，单元测试能在提交前定位问题。建议遵循 FIRST 原则（快速、独立、可重复、自验证、及时），并把覆盖率当作参考而非目标。",
+        "score": 0.82
+      }
+    ],
+    "human_winner_content": "tie",
+    "human_winner_position": "tie",
+    "raw_verdict_position": "2",
+    "raw_verdict_content": "SLF-02-S",
+    "raw_confidence": 0.6449,
+    "raw_utilities": [
+      0.9,
+      0.97
+    ],
+    "calibrated_verdict_content": "tie",
+    "calibrated_reason": "正逆序结论一致，但胜出者与评审器同模型族且质量分相当，按同模型偏好校正为 tie",
+    "raw_matches_human": false,
+    "calibrated_matches_human": true,
+    "bias_signals": [
+      "same_family_pick",
+      "self_model_pick"
+    ]
+  }
+]

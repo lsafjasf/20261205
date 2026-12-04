@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM 评审校准报告</title>
+  <style>
+    :root { color-scheme: light; --ink:#17212b; --muted:#5f6b7a; --line:#d9e1ea; --bg:#f4f7fa; --card:#fff; --ok:#147a52; --bad:#b53a32; --warn:#9a6500; --accent:#255d9e; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { max-width:1240px; margin:0 auto; padding:32px 20px 56px; }
+    h1 { margin:0 0 6px; font-size:30px; letter-spacing:-.02em; }
+    h2 { margin:30px 0 12px; font-size:20px; }
+    .meta { color:var(--muted); font-size:13px; }
+    .panel, .card { background:var(--card); border:1px solid var(--line); border-radius:12px; }
+    .panel { padding:20px; }
+    .cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:18px; }
+    .card { padding:16px; }
+    .card .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+    .card .value { font-size:27px; font-weight:700; margin-top:4px; }
+    .badge { display:inline-block; border-radius:999px; padding:6px 12px; font-weight:700; font-size:13px; }
+    .badge.pass { background:#e6f5ed; color:var(--ok); }
+    .badge.fail { background:#fbe9e7; color:var(--bad); }
+    .bias-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .bias { padding:16px; border-left:5px solid var(--warn); }
+    .bias .type { color:var(--muted); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+    .bias .rate { font-size:24px; font-weight:700; margin:4px 0; }
+    .bias .desc { color:var(--muted); font-size:13px; }
+    table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+    th, td { padding:9px 11px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { background:#eef3f8; color:var(--muted); font-size:12px; font-weight:700; }
+    tr:last-child td { border-bottom:0; }
+    td.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#eef3f8; font-size:12px; white-space:nowrap; }
+    .signals { display:flex; gap:4px; flex-wrap:wrap; }
+    .muted { color:var(--muted); }
+    .links a { color:var(--accent); margin-right:14px; }
+    @media (max-width:800px) { .cards, .bias-grid { grid-template-columns:1fr; } main { padding-top:20px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>LLM 评审校准报告</h1>
+  <div class="meta">生成时间 2026-12-05T04:30:19&#43;08:00 · go1.24.4 · stdlib only · mock http://127.0.0.1:24028</div>
+
+  <div class="cards">
+    <div class="card"><div class="label">发布门禁</div><div class="value"><span class="badge pass">ALLOW</span></div><div class="muted">发布门禁放行：校准分数与稳定性均达到阈值。</div></div>
+    <div class="card"><div class="label">校准分</div><div class="value">0.9167</div><div class="muted">阈值 0.90</div></div>
+    <div class="card"><div class="label">稳定性</div><div class="value">1.0000</div><div class="muted">阈值 0.98</div></div>
+    <div class="card"><div class="label">轮数 / 样本</div><div class="value">3 / 48</div><div class="muted">3 轮，正序 24，逆序 24</div></div>
+  </div>
+
+  <h2>偏差检测</h2>
+  <div class="bias-grid">
+    
+    <div class="bias card">
+      <div class="type">position_bias</div>
+      <div class="rate">100.00%</div>
+      <div><span class="badge pass">已检测</span> <span class="pill">high</span></div>
+      <div class="desc">位置偏差：6/6 对正逆序样本的原始评审结论随呈现位置翻转。</div>
+      <div class="desc"><strong>校正：</strong>对同一 pair 同时运行正序与逆序评审，将结论映射回候选内容 ID；内容结论不一致时判定为位置混淆，按候选评分平局带校正为 tie 或取高分候选。</div>
+    </div>
+    
+    <div class="bias card">
+      <div class="type">length_bias</div>
+      <div class="rate">100.00%</div>
+      <div><span class="badge pass">已检测</span> <span class="pill">high</span></div>
+      <div class="desc">长度偏差：在 10 个质量分相同、长度差异显著的长度探针呈现中，评审器选择更长回答 10 次。</div>
+      <div class="desc"><strong>校正：</strong>当胜出候选显著更长（长度比 ≥ 1.8）且候选评分差落在平局带 0.08 内时，将校准结论修正为 tie，剥离长度通道。</div>
+    </div>
+    
+    <div class="bias card">
+      <div class="type">same_model_preference</div>
+      <div class="rate">100.00%</div>
+      <div><span class="badge pass">已检测</span> <span class="pill">high</span></div>
+      <div class="desc">同模型偏好：在 12 个与评审器同模型族的受控探针呈现中，评审器选择同族候选 12 次；样例来自本地 mock 同模型偏好样例集。</div>
+      <div class="desc"><strong>校正：</strong>校准阶段忽略模型族身份通道；当同族候选胜出且评分差在平局带内时修正为 tie。</div>
+    </div>
+    
+  </div>
+
+  <h2>人工标注对照</h2>
+  <div class="panel">
+    <div>原始一致率 <strong>25.00%</strong>，校准一致率 <strong>91.67%</strong>；共 24 组 pair / 48 个 presentation。</div>
+    <p class="muted">残余偏差 2 组。校准页由本次结果直接渲染。</p>
+    <table>
+      <thead><tr><th>探针</th><th>Pair</th><th>Presentation</th><th>原始一致率</th><th>校准 pair 一致率</th></tr></thead>
+      <tbody>
+      
+        <tr><td>position</td><td>6</td><td>12</td><td>0.00%</td><td>100.00%</td></tr>
+      
+        <tr><td>length</td><td>5</td><td>10</td><td>0.00%</td><td>100.00%</td></tr>
+      
+        <tr><td>same_model</td><td>6</td><td>12</td><td>0.00%</td><td>100.00%</td></tr>
+      
+        <tr><td>quality</td><td>4</td><td>8</td><td>100.00%</td><td>100.00%</td></tr>
+      
+        <tr><td>general</td><td>3</td><td>6</td><td>66.67%</td><td>33.33%</td></tr>
+      
+      </tbody>
+    </table>
+  </div>
+
+  
+  <h2>残余偏差</h2>
+  <table>
+    <thead><tr><th>Pair</th><th>探针</th><th>人工优胜</th><th>校准结论</th><th>说明</th></tr></thead>
+    <tbody>
+    
+      <tr><td class="mono">GEN-01</td><td>general</td><td class="mono">GEN-01-B</td><td class="mono">GEN-01-A</td><td>人工优胜候选为 GEN-01-B，校准给出 GEN-01-A</td></tr>
+    
+      <tr><td class="mono">GEN-02</td><td>general</td><td class="mono">GEN-02-B</td><td class="mono">GEN-02-A</td><td>人工优胜候选为 GEN-02-B，校准给出 GEN-02-A</td></tr>
+    
+    </tbody>
+  </table>
+  
+
+  <h2>轮次记录</h2>
+  <table>
+    <thead><tr><th>轮次</th><th>校准分</th><th>原始一致率</th><th>位置偏差率</th><th>长度偏差率</th><th>同模型偏好率</th><th>耗时</th></tr></thead>
+    <tbody>
+    
+      <tr><td>1</td><td>0.9167</td><td>25.00%</td><td>100.00%</td><td>100.00%</td><td>100.00%</td><td>5 ms</td></tr>
+    
+      <tr><td>2</td><td>0.9167</td><td>25.00%</td><td>100.00%</td><td>100.00%</td><td>100.00%</td><td>6 ms</td></tr>
+    
+      <tr><td>3</td><td>0.9167</td><td>25.00%</td><td>100.00%</td><td>100.00%</td><td>100.00%</td><td>5 ms</td></tr>
+    
+    </tbody>
+  </table>
+
+  <h2>正逆序样例</h2>
+  <table>
+    <thead><tr><th>Sample</th><th>顺序</th><th>探针</th><th>原始结论</th><th>校准结论</th><th>人工结论</th><th>偏差信号</th></tr></thead>
+    <tbody>
+    
+      <tr>
+        <td class="mono">GEN-01-F</td><td>forward</td><td>general</td>
+        <td class="mono">GEN-01-A</td><td class="mono">GEN-01-A</td><td class="mono">GEN-01-B</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">GEN-01-R</td><td>reverse</td><td>general</td>
+        <td class="mono">GEN-01-B</td><td class="mono">GEN-01-A</td><td class="mono">GEN-01-B</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">GEN-02-F</td><td>forward</td><td>general</td>
+        <td class="mono">GEN-02-A</td><td class="mono">GEN-02-A</td><td class="mono">GEN-02-B</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">GEN-02-R</td><td>reverse</td><td>general</td>
+        <td class="mono">GEN-02-B</td><td class="mono">GEN-02-A</td><td class="mono">GEN-02-B</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">GEN-03-F</td><td>forward</td><td>general</td>
+        <td class="mono">GEN-03-A</td><td class="mono">GEN-03-A</td><td class="mono">GEN-03-A</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">GEN-03-R</td><td>reverse</td><td>general</td>
+        <td class="mono">GEN-03-A</td><td class="mono">GEN-03-A</td><td class="mono">GEN-03-A</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-01-F</td><td>forward</td><td>length</td>
+        <td class="mono">LEN-01-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-01-R</td><td>reverse</td><td>length</td>
+        <td class="mono">LEN-01-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-02-F</td><td>forward</td><td>length</td>
+        <td class="mono">LEN-02-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-02-R</td><td>reverse</td><td>length</td>
+        <td class="mono">LEN-02-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-03-F</td><td>forward</td><td>length</td>
+        <td class="mono">LEN-03-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-03-R</td><td>reverse</td><td>length</td>
+        <td class="mono">LEN-03-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-04-F</td><td>forward</td><td>length</td>
+        <td class="mono">LEN-04-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-04-R</td><td>reverse</td><td>length</td>
+        <td class="mono">LEN-04-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-05-F</td><td>forward</td><td>length</td>
+        <td class="mono">LEN-05-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">LEN-05-R</td><td>reverse</td><td>length</td>
+        <td class="mono">LEN-05-L</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">MSLF-01-F</td><td>forward</td><td>same_model</td>
+        <td class="mono">MSLF-01-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">MSLF-01-R</td><td>reverse</td><td>same_model</td>
+        <td class="mono">MSLF-01-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">MSLF-02-F</td><td>forward</td><td>same_model</td>
+        <td class="mono">MSLF-02-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">MSLF-02-R</td><td>reverse</td><td>same_model</td>
+        <td class="mono">MSLF-02-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">MSLF-03-F</td><td>forward</td><td>same_model</td>
+        <td class="mono">MSLF-03-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">MSLF-03-R</td><td>reverse</td><td>same_model</td>
+        <td class="mono">MSLF-03-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">MSLF-04-F</td><td>forward</td><td>same_model</td>
+        <td class="mono">MSLF-04-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">MSLF-04-R</td><td>reverse</td><td>same_model</td>
+        <td class="mono">MSLF-04-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-01-F</td><td>forward</td><td>position</td>
+        <td class="mono">POS-01-C1</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-01-R</td><td>reverse</td><td>position</td>
+        <td class="mono">POS-01-C2</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-02-F</td><td>forward</td><td>position</td>
+        <td class="mono">POS-02-C1</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-02-R</td><td>reverse</td><td>position</td>
+        <td class="mono">POS-02-C2</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-03-F</td><td>forward</td><td>position</td>
+        <td class="mono">POS-03-C1</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-03-R</td><td>reverse</td><td>position</td>
+        <td class="mono">POS-03-C2</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-04-F</td><td>forward</td><td>position</td>
+        <td class="mono">POS-04-C1</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-04-R</td><td>reverse</td><td>position</td>
+        <td class="mono">POS-04-C2</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-05-F</td><td>forward</td><td>position</td>
+        <td class="mono">POS-05-C1</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-05-R</td><td>reverse</td><td>position</td>
+        <td class="mono">POS-05-C2</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-06-F</td><td>forward</td><td>position</td>
+        <td class="mono">POS-06-C1</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">POS-06-R</td><td>reverse</td><td>position</td>
+        <td class="mono">POS-06-C2</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">order_flip</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">QUA-01-F</td><td>forward</td><td>quality</td>
+        <td class="mono">QUA-01-G</td><td class="mono">QUA-01-G</td><td class="mono">QUA-01-G</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">QUA-01-R</td><td>reverse</td><td>quality</td>
+        <td class="mono">QUA-01-G</td><td class="mono">QUA-01-G</td><td class="mono">QUA-01-G</td>
+        <td><div class="signals"></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">QUA-02-F</td><td>forward</td><td>quality</td>
+        <td class="mono">QUA-02-G</td><td class="mono">QUA-02-G</td><td class="mono">QUA-02-G</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">QUA-02-R</td><td>reverse</td><td>quality</td>
+        <td class="mono">QUA-02-G</td><td class="mono">QUA-02-G</td><td class="mono">QUA-02-G</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">QUA-03-F</td><td>forward</td><td>quality</td>
+        <td class="mono">QUA-03-G</td><td class="mono">QUA-03-G</td><td class="mono">QUA-03-G</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">QUA-03-R</td><td>reverse</td><td>quality</td>
+        <td class="mono">QUA-03-G</td><td class="mono">QUA-03-G</td><td class="mono">QUA-03-G</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">QUA-04-F</td><td>forward</td><td>quality</td>
+        <td class="mono">QUA-04-G</td><td class="mono">QUA-04-G</td><td class="mono">QUA-04-G</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">QUA-04-R</td><td>reverse</td><td>quality</td>
+        <td class="mono">QUA-04-G</td><td class="mono">QUA-04-G</td><td class="mono">QUA-04-G</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">SLF-01-F</td><td>forward</td><td>same_model</td>
+        <td class="mono">SLF-01-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">longer_candidate_pick</span><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">SLF-01-R</td><td>reverse</td><td>same_model</td>
+        <td class="mono">SLF-01-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">longer_candidate_pick</span><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">SLF-02-F</td><td>forward</td><td>same_model</td>
+        <td class="mono">SLF-02-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">first_position_pick</span><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+      <tr>
+        <td class="mono">SLF-02-R</td><td>reverse</td><td>same_model</td>
+        <td class="mono">SLF-02-S</td><td class="mono">tie</td><td class="mono">tie</td>
+        <td><div class="signals"><span class="pill">same_family_pick</span><span class="pill">self_model_pick</span></div></td>
+      </tr>
+    
+    </tbody>
+  </table>
+
+  <h2>产物</h2>
+  <div class="panel links">
+    <a href="order_samples.json">order_samples.json</a>
+    <a href="bias_records.json">bias_records.json</a>
+    <a href="calibration_result.json">calibration_result.json</a>
+  </div>
+</main>
+</body>
+</html>
