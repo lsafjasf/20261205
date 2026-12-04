@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>模型退役日历</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">MODEL LIFECYCLE CONTROL</span>
+      <h1>模型退役日历</h1>
+      <p>关联提示词、工具、评测与应用，提前发现依赖缺口；迁移、验证、回滚全程留痕。</p>
+    </div>
+    <div class="hero-actions">
+      <label class="simulate-date">
+        <span>模拟日期</span>
+        <input id="simulate-date" type="date">
+      </label>
+      <button id="simulate-btn" class="button primary">模拟缺口并快照</button>
+      <button id="new-model-btn" class="button">新增模型版本</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="stats" class="stats" aria-label="概览"></section>
+
+    <section class="panel calendar-panel">
+      <div class="panel-head">
+        <div>
+          <h2>退役日历</h2>
+          <p class="muted">退役日期可直接修改；能力探测由本机 mock 提供。</p>
+        </div>
+        <span id="calendar-count" class="count-pill"></span>
+      </div>
+      <div id="model-list" class="model-list"></div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel gap-panel">
+        <div class="panel-head">
+          <div>
+            <h2>依赖缺口</h2>
+            <p class="muted">未知能力按“不兼容”处理，不会猜测通过。</p>
+          </div>
+          <span id="gap-total" class="count-pill"></span>
+        </div>
+        <div id="gap-summary" class="gap-summary"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>依赖</th>
+                <th>迁移路径</th>
+                <th>缺口</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody id="gap-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel batch-panel">
+        <div class="panel-head">
+          <div>
+            <h2>迁移批次</h2>
+            <p class="muted">可暂停、继续、回滚；验证后才允许旧模型下线。</p>
+          </div>
+          <button id="new-batch-btn" class="button small">新建批次</button>
+        </div>
+        <div id="batch-list" class="batch-list"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>依赖清单</h2>
+          <p class="muted">提示词、工具、评测和应用共用一张迁移依赖表。</p>
+        </div>
+        <button id="new-dependency-btn" class="button small">新增依赖</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>类型</th>
+              <th>名称</th>
+              <th>当前 / 目标模型</th>
+              <th>所需能力</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="dependency-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="two-col tools">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>能力探测</h2><p class="muted">请求发往本机 /mock/probe。</p></div>
+        </div>
+        <div class="tool-row">
+          <select id="probe-model"></select>
+          <input id="probe-caps" placeholder="能力清单，逗号分隔">
+          <button id="probe-btn" class="button small">探测</button>
+        </div>
+        <pre id="probe-output" class="code-output">等待探测…</pre>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>请求路由检查</h2><p class="muted">只有已迁移依赖会改由目标模型服务。</p></div>
+        </div>
+        <div class="tool-row">
+          <select id="route-dependency"></select>
+          <button id="route-btn" class="button small">检查路由</button>
+        </div>
+        <pre id="route-output" class="code-output">等待检查…</pre>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>JSON 快照</h2>
+          <p class="muted">每次缺口模拟与迁移动作都会保留旧值、新值和操作原因。</p>
+        </div>
+        <span id="snapshot-count" class="count-pill"></span>
+      </div>
+      <ul id="snapshot-list" class="snapshot-list"></ul>
+    </section>
+  </main>
+
+  <dialog id="model-dialog" class="dialog">
+    <form method="dialog" id="model-form">
+      <div class="dialog-head"><h3 id="model-dialog-title">新增模型版本</h3><button type="button" class="icon-button" data-close>×</button></div>
+      <div class="form-grid">
+        <label>模型 ID<input name="id" autocomplete="off" placeholder="留空自动生成"></label>
+        <label>名称<input name="name" required></label>
+        <label>供应商<input name="provider" required></label>
+        <label>家族<input name="family" placeholder="llm / embedding / agent"></label>
+        <label>退役日期<input name="retirement_date" type="date" required></label>
+        <label>状态<select name="status"><option value="active">active</option><option value="retiring">retiring</option><option value="retired">retired</option></select></label>
+        <label class="span-2">声明能力<input name="capabilities" placeholder="text.generate, tool.call"></label>
+        <label>Mock 状态<select name="mock_status"><option value="">从模型能力推导</option><option value="ok">ok</option><option value="unknown">unknown</option></select></label>
+        <label>Mock 未知能力<input name="mock_unknown" placeholder="parallel_tool_call"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="button" data-close>取消</button><button type="submit" class="button primary">保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dependency-dialog" class="dialog">
+    <form method="dialog" id="dependency-form">
+      <div class="dialog-head"><h3 id="dependency-dialog-title">新增依赖</h3><button type="button" class="icon-button" data-close>×</button></div>
+      <div class="form-grid">
+        <label>类型<select name="kind"><option value="prompt">提示词</option><option value="tool">工具</option><option value="eval">评测</option><option value="application">应用</option></select></label>
+        <label>名称<input name="name" required></label>
+        <label>当前模型<select name="model_id" required></select></label>
+        <label>目标模型<select name="target_model_id" required></select></label>
+        <label class="span-2">所需能力<input name="required_capabilities" placeholder="text.generate, json.mode"></label>
+        <label class="span-2">说明<input name="description"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="button" data-close>取消</button><button type="submit" class="button primary">保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="batch-dialog" class="dialog wide">
+    <form method="dialog" id="batch-form">
+      <div class="dialog-head"><h3>新建迁移批次</h3><button type="button" class="icon-button" data-close>×</button></div>
+      <div class="form-grid">
+        <label>批次名称<input name="name" placeholder="可留空"></label>
+        <label>起始模型<select name="from_model_id" required></select></label>
+        <label>目标模型<select name="to_model_id" required></select></label>
+      </div>
+      <p class="muted">仅列出当前模型与目标模型一致、尚未迁移的依赖。</p>
+      <div id="batch-dependency-options" class="check-list"></div>
+      <div class="dialog-actions"><button type="button" class="button" data-close>取消</button><button type="submit" class="button primary">创建批次</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
+
