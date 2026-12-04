@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图像理解校准台 · 原图区域核对</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="eyebrow">VISION DESK / 原图坐标</span>
+      <h1>图像理解校准台</h1>
+    </div>
+    <div class="toolbar">
+      <label class="version-control">
+        <span>图片版本</span>
+        <select id="version-select" aria-label="选择图片版本"></select>
+      </label>
+      <button id="recognize-button" class="button button-accent" type="button">
+        <span class="button-icon">↻</span> 重新识别
+      </button>
+      <a id="service-status" class="status-pill is-checking" href="/services" target="_blank" rel="noreferrer">
+        <span class="status-dot"></span><span>服务检查中</span>
+      </a>
+    </div>
+  </header>
+
+  <div id="global-notice" class="global-notice" role="status" hidden></div>
+
+  <main class="workspace">
+    <section class="canvas-panel" aria-labelledby="image-title">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow" id="image-id">原图</span>
+          <h2 id="image-title">正在加载图片…</h2>
+          <p id="version-note" class="muted">识别结果来自本地 mock，区域坐标固定在原图像素空间。</p>
+        </div>
+        <div class="image-meta">
+          <span id="image-dimensions">—</span>
+          <span id="recognition-run">—</span>
+        </div>
+      </div>
+
+      <div id="image-stage" class="image-stage" tabindex="0" aria-label="原图区域标注画布">
+        <img id="original-image" alt="待核对原图">
+        <div id="region-layer" class="region-layer"></div>
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div id="loading-mask" class="loading-mask"><span>加载原图与区域…</span></div>
+      </div>
+
+      <div class="coordinate-strip">
+        <span id="pointer-coordinate"><strong>指针坐标</strong> 移入原图查看</span>
+        <span class="coordinate-hint">点击区域可定位并核对；缩放不会改变区域原坐标。</span>
+      </div>
+    </section>
+
+    <aside class="review-panel" aria-labelledby="review-title">
+      <div class="review-heading">
+        <div>
+          <span class="eyebrow">HUMAN REVIEW</span>
+          <h2 id="review-title">逐区域核对</h2>
+        </div>
+        <span class="mock-badge">LOCAL MOCK</span>
+      </div>
+
+      <div id="stats" class="stats" aria-label="区域统计"></div>
+
+      <div class="legend" aria-label="状态图例">
+        <span><i class="legend-dot is-pending"></i>待确认</span>
+        <span><i class="legend-dot is-confirmed"></i>已确认</span>
+        <span><i class="legend-dot is-deleted"></i>已删除</span>
+      </div>
+
+      <div id="region-list" class="region-list" aria-live="polite"></div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p>人工确认写入 <code>reviews.json</code>；版本失效引用写入 <code>invalidations.json</code>。</p>
+    <nav>
+      <a href="/api/services" target="_blank" rel="noreferrer">服务 JSON</a>
+      <a href="/services" target="_blank" rel="noreferrer">可核验服务清单</a>
+      <a href="/healthz" target="_blank" rel="noreferrer">存活检查</a>
+    </nav>
+  </footer>
+
+  <dialog id="version-dialog" class="dialog">
+    <div class="dialog-card">
+      <span class="eyebrow">VERSION CHANGE</span>
+      <h2>切换图片版本？</h2>
+      <p id="version-dialog-copy"></p>
+      <ul class="dialog-list">
+        <li>旧版本的人工确认、删除与补充说明将被归档。</li>
+        <li>旧区域引用立即失效，旧页面提交会收到 409。</li>
+        <li>归档记录保存在 <code>invalidations.json</code>，不能回填到新版本。</li>
+      </ul>
+      <div class="dialog-actions">
+        <button id="cancel-version" class="button" type="button">取消</button>
+        <button id="confirm-version" class="button button-danger" type="button">切换并失效旧引用</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

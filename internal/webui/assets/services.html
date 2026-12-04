@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>可核验服务清单 · 图像理解校准台</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body class="services-page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="eyebrow">SERVICE REGISTRY</span>
+      <h1>可核验服务清单</h1>
+    </div>
+    <a class="button" href="/">返回标注页</a>
+  </header>
+  <main class="registry-shell">
+    <section class="registry-summary">
+      <div>
+        <span class="eyebrow">LIVE VERIFICATION</span>
+        <h2 id="registry-title">正在核验服务…</h2>
+        <p id="registry-time" class="muted"></p>
+      </div>
+      <a class="status-pill is-checking" href="/api/services" target="_blank" rel="noreferrer" id="registry-status">
+        <span class="status-dot"></span><span>检查中</span>
+      </a>
+    </section>
+    <div id="checks" class="check-grid"></div>
+    <section class="registry-section">
+      <div class="section-heading">
+        <h2>服务接口</h2>
+        <span class="muted">标注页始终列在本服务清单中</span>
+      </div>
+      <div id="service-list" class="service-list"></div>
+    </section>
+    <section class="registry-section">
+      <div class="section-heading">
+        <h2>JSON 数据文件</h2>
+        <span class="muted">人工状态与失效归档可人工审阅</span>
+      </div>
+      <div id="storage-files" class="storage-list"></div>
+    </section>
+  </main>
+  <script src="/assets/services.js" defer></script>
+</body>
+</html>

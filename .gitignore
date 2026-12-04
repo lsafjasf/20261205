@@ -1,0 +1,5 @@
+/bin/
+/data/*.tmp
+/data/*.json.tmp
+/data/.json-*
+*.log
