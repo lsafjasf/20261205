@@ -1,0 +1,8 @@
+{
+  "reasons": [
+    "transient_error",
+    "config_fixed",
+    "upstream_recovered",
+    "manual_confirmed"
+  ]
+}

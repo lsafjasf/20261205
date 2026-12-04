@@ -1,0 +1,24 @@
+[
+  {
+    "failure_type": "timeout",
+    "advice": "建议直接重试，并将 timeout_ms 上调 50%；若连续超时则降级模型。"
+  },
+  {
+    "failure_type": "tool_failure",
+    "match_field": "tool",
+    "match_value": "web_search",
+    "advice": "web_search 鉴权失效，应用修复配置 fix-tool-web-search 后重跑受影响任务。"
+  },
+  {
+    "failure_type": "tool_failure",
+    "advice": "检查工具错误信息，修复对应配置后仅重跑受影响任务。"
+  },
+  {
+    "failure_type": "structure_error",
+    "advice": "核对提示词输出 schema，修复配置后重跑；必要时降级为宽松解析。"
+  },
+  {
+    "failure_type": "content_blocked",
+    "advice": "内容被策略拦截，需人工复核；确认误报后可关闭，不建议自动重试。"
+  }
+]

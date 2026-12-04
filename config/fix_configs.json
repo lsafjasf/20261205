@@ -1,0 +1,18 @@
+[
+  {
+    "id": "fix-tool-web-search",
+    "failure_type": "tool_failure",
+    "match_field": "tool",
+    "match_value": "web_search",
+    "note": "修复 web_search 工具的鉴权配置",
+    "applied": false
+  },
+  {
+    "id": "fix-structure-summary-schema",
+    "failure_type": "structure_error",
+    "match_field": "field",
+    "match_value": "summary",
+    "note": "修正 summary 字段的输出 schema",
+    "applied": false
+  }
+]
